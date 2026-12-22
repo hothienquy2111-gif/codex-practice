@@ -1,19 +1,21 @@
+const OFFICIAL_CONTACT_NUMBERS = Object.freeze(['0905111223', '0774111223']);
+
 const CONTACT_CHOICES = {
   repair: {
     title: 'Liên hệ sửa chữa tivi',
     globalTitle: 'Sửa chữa tivi',
     description: 'Chọn số kỹ thuật/sửa chữa để Anh Minh Store kiểm tra và tư vấn nhanh hơn.',
     globalDescription: 'Liên hệ kỹ thuật Anh Minh để kiểm tra, sửa chữa hoặc bảo hành sản phẩm.',
-    zaloNumbers: ['0905111223', '0774111223'],
-    callNumbers: ['0905111223', '0774111223'],
+    zaloNumbers: OFFICIAL_CONTACT_NUMBERS,
+    callNumbers: OFFICIAL_CONTACT_NUMBERS,
   },
   sales: {
     title: 'Tư vấn thu hư đổi mới',
     globalTitle: 'Tư vấn mua bán',
     description: 'Chọn số tư vấn mua bán/thu đổi để Anh Minh Store hỗ trợ nhanh hơn.',
     globalDescription: 'Liên hệ Anh Minh Store để được tư vấn mua tivi mới, tivi cũ hoặc sản phẩm phù hợp ngân sách.',
-    zaloNumbers: ['0702386544', '0389660779'],
-    callNumbers: ['0702386544', '0389660779'],
+    zaloNumbers: OFFICIAL_CONTACT_NUMBERS,
+    callNumbers: OFFICIAL_CONTACT_NUMBERS,
   },
 };
 
@@ -62,20 +64,17 @@ const renderZaloChoiceModal = (mode) => {
   const title = modal.querySelector('#zalo-choice-title');
   const subtitle = modal.querySelector('#zalo-choice-subtitle');
   const grid = modal.querySelector('.zalo-choice-grid');
-  const choice = CONTACT_CHOICES[mode];
-
-  if (choice) {
-    title.textContent = choice.title;
-    subtitle.textContent = choice.description;
-    grid.classList.add('zalo-choice-grid--single');
-    grid.innerHTML = renderContactChoiceCard(choice);
-    return modal;
-  }
-
-  title.textContent = 'Bạn muốn nhắn Zalo về nội dung nào?';
-  subtitle.textContent = 'Chọn đúng nhu cầu để Anh Minh Store hỗ trợ nhanh hơn.';
+  title.textContent = 'Liên hệ Anh Minh Store';
+  subtitle.textContent = 'Hỗ trợ mua bán, sửa chữa, bảo hành và thu hư đổi mới tivi.';
   grid.classList.remove('zalo-choice-grid--single');
-  grid.innerHTML = ZALO_CHOICES.map((item) => renderContactChoiceCard(item, true)).join('');
+  grid.innerHTML = OFFICIAL_CONTACT_NUMBERS.map((number) => `
+    <article class="zalo-choice-card">
+      <h3>${number}</h3>
+      <div class="zalo-choice-actions">
+        <a class="zalo-choice-button zalo-choice-button--call" href="tel:${number}">Gọi ngay</a>
+        <a class="zalo-choice-button zalo-choice-button--zalo" href="https://zalo.me/${number}" target="_blank" rel="noopener noreferrer">Nhắn Zalo</a>
+      </div>
+    </article>`).join('');
   return modal;
 };
 
@@ -278,22 +277,7 @@ setMobileSearchVisibility(true);
 
 const BRAND_LOGO_WIDTH = 48;
 const BRAND_LOGO_HEIGHT = 48;
-const BRAND_DATA = [
-  { name: 'Samsung', logo: 'assets/brands/samsung.png', wide: true },
-  { name: 'LG', logo: 'assets/brands/lg.png', wide: true },
-  { name: 'Sony', logo: 'assets/brands/sony.png', wide: true },
-  { name: 'Toshiba', logo: 'assets/brands/toshiba.png', wide: true },
-  { name: 'Hisense', logo: 'assets/brands/hisense.svg', wide: true },
-  { name: 'TCL', logo: 'assets/brands/tcl.png', wide: true },
-  { name: 'Panasonic', logo: 'assets/brands/panasonic.png', wide: true },
-  { name: 'Sharp', logo: 'assets/brands/sharp.png', wide: true },
-  { name: 'Xiaomi', logo: 'assets/brands/xiaomi.png', wide: true },
-  { name: 'Casper', logo: 'casper.jpeg', wide: true },
-  { name: 'Coocaa', logo: 'coocaa.jpeg', wide: true },
-  { name: 'Skyworth', logo: 'skyworth.png', wide: true },
-  { name: 'Philips', logo: 'philips.jpeg', wide: true },
-  { name: 'Hitachi', logo: 'hitachi.jpeg', wide: true },
-];
+const BRAND_DATA = window.AnhMinhCard.brands;
 const TV_SERIES_BY_BRAND = {
   Samsung: [
     { label: 'Crystal UHD', aliases: ['crystal uhd', 'crystal', 'crystal 4k'] },
@@ -707,7 +691,7 @@ const getCompareBar = () => {
   bar.innerHTML = `
     <p data-compare-bar-count>Đang so sánh: 0 sản phẩm</p>
     <div class="compare-bar__actions">
-      <a class="btn btn--primary compare-bar__view" href="compare.html">Xem so sánh</a>
+      <a class="btn btn--primary compare-bar__view" href="/compare.html">Xem so sánh</a>
       <button class="btn btn--secondary compare-bar__clear" type="button" data-compare-clear>Xoá tất cả</button>
     </div>`;
   document.body.appendChild(bar);
@@ -731,7 +715,6 @@ const renderComparePage = () => {
     root.innerHTML = `
       <div class="compare-empty">
         <p>Bạn chưa chọn sản phẩm nào để so sánh.</p>
-        <a class="btn btn--primary" href="index.html#san-pham">Quay lại danh sách sản phẩm</a>
       </div>`;
     return;
   }
@@ -749,7 +732,7 @@ const renderComparePage = () => {
     ['Loại sản phẩm', (item) => renderValue(item.type)],
     ['Giá bán', (item) => renderValue(item.price)],
     ['Giá gạch nếu có', (item) => renderValue(item.original_price || item.oldPrice)],
-    ['Bảo hành', (item) => renderValue(item.warranty)],
+    ['Bảo hành', (item) => renderValue(window.AnhMinhCard.warrantyFor(item))],
     ['Tình trạng / trạng thái nếu có', (item) => renderValue(item.condition || item.status)],
     ['Công nghệ nổi bật / tổng quan nếu có', (item) => renderValue(item.features || item.overview)],
     ['Hệ điều hành nếu có', (item) => renderValue(item.operating_system)],
@@ -794,7 +777,7 @@ const renderComparePage = () => {
           <p><strong>Kích thước:</strong> ${renderValue(item.size)}</p>
           <p><strong>Loại:</strong> ${renderValue(item.type)}</p>
           <p><strong>Giá bán:</strong> ${renderValue(item.price)}</p>
-          <p><strong>Bảo hành:</strong> ${renderValue(item.warranty)}</p>
+          <p><strong>Bảo hành:</strong> ${renderValue(window.AnhMinhCard.warrantyFor(item))}</p>
           <p><strong>Tình trạng:</strong> ${renderValue(item.condition || item.status)}</p>
           <a class="btn btn--primary" href="${escapeHtml(item.detail_url || createProductDetailUrl(item))}">Xem chi tiết</a>
           <button class="btn btn--secondary" type="button" data-compare-remove="${escapeHtml(item.id)}">Xoá khỏi so sánh</button>
@@ -1456,7 +1439,7 @@ const shouldRefreshFocusedSearchPreview = () => Boolean(
 );
 
 const isDedicatedSearchPage = () => document.body.hasAttribute('data-search-page');
-const createSearchPageUrl = (query = '') => `search.html${query ? `?search=${encodeURIComponent(query)}` : ''}`;
+const createSearchPageUrl = (query = '') => `/search.html${query ? `?search=${encodeURIComponent(query)}` : ''}`;
 const dispatchSearchPageSubmit = (query = '') => window.dispatchEvent(new CustomEvent('storefrontsearchsubmit', { detail: { query } }));
 
 const submitSearch = ({ openHighlightedSuggestion = false } = {}) => {
@@ -2253,88 +2236,38 @@ const renderProductCardActions = (product, title) => `
     <button class="btn btn--secondary product-card__compare" type="button" data-compare-product-id="${escapeHtml(product.id)}" data-compare-product-label="${escapeHtml(title)}" aria-label="Thêm ${escapeHtml(title)} vào so sánh">So sánh</button>
   </div>`;
 
-const renderProductListingCard = (product, { classes = 'product-card', dataset = '' } = {}) => {
-  const brand = product.brand || '';
-  const model = product.model || '';
-  const fullName = product.fullName || product.full_name || '';
-  const oldPrice = product.oldPrice || product.old_price || '';
-  const price = product.price || '';
-  const title = fullName || model;
-  const renderedOldPrice = oldPrice ? `<span class="product-price__old">${escapeHtml(oldPrice)}</span>` : '';
-  const detailUrl = getProductCardDetailUrl(product);
-  const clickableClass = detailUrl ? ' product-card--clickable' : '';
+const cardPresentation = (product, type) => ({
+  ...product,
+  type,
+  size: product.size ? formatProductCardSize(product.size) : '',
+  condition: getProductStockStatusLabel(product.stockStatus),
+  inStock: normalizeStockStatus(product.stockStatus) === 'available',
+});
 
-  return `
-    <article class="${classes}${clickableClass}"${renderProductCardLinkAttributes(detailUrl)} ${dataset}>
-      ${renderProductMedia(product, title)}
-      <div class="product-card__body">
-        <div class="product-card-meta">
-          <span class="product-card-brand">${escapeHtml(brand)}</span>
-          <span class="product-card-model">${escapeHtml(model)}</span>
-        </div>
-        <h3 class="product-card-name">${escapeHtml(title)}</h3>
-        <p class="product-size">${escapeHtml(formatProductCardSize(product.size))}</p>
-        <p class="product-type">${escapeHtml(product.type)}</p>
-        <strong class="product-price"><span>Giá:</span> ${renderedOldPrice}<span class="product-price__sale">${escapeHtml(price)}</span></strong>
-      </div>
-      ${renderProductCardActions(product, title)}
-    </article>`;
-};
+const cardStickers = product =>
+  renderCategoryBadge(product, 'am-category-sticker') +
+  renderPromoSticker(product, 'am-promo-sticker');
 
-const renderFeaturedProductCard = (product) => renderProductListingCard(product, { classes: 'product-card' });
-
-const formatCatalogPrice = (value = '') => {
-  const price = String(value || '').trim();
-  if (!price) return '';
-  return /\d$/.test(price) ? `${price}đ` : price;
+const renderFeaturedProductCard = (product) => {
+  const href = getProductCardDetailUrl(product);
+  const title = product.fullName || product.model;
+  return window.AnhMinhCard.render(cardPresentation(product, normalizeProductType(product)), {
+    href,
+    classes: 'product-card product-card--clickable',
+    attrs: renderProductCardLinkAttributes(href),
+    actions: renderProductCardActions(product, title),
+    sticker: cardStickers(product),
+  });
 };
 
 const renderTvCatalogProductCard = (product, dataset, isUsed) => {
-  const brand = product.brand || '';
-  const model = product.model || '';
-  const fullName = product.fullName || product.full_name || '';
-  const title = fullName || model;
-  const size = formatProductCardSize(product.size);
-  const condition = product.condition || getProductStockStatusLabel(product.stockStatus);
-  const typeLabel = isUsed ? 'Tivi cũ' : 'Tivi mới';
-  const oldPrice = formatCatalogPrice(product.oldPrice || product.old_price || '');
-  const price = formatCatalogPrice(product.price || '');
-  const detailUrl = getProductCardDetailUrl(product);
-  const clickableClass = detailUrl ? ' product-card--clickable' : '';
-  const placeholder = renderTvPlaceholder(title);
-  const media = product.image
-    ? `<div class="product-card__media tv-catalog-card__media">
-        <span class="tv-catalog-card__type-badge">${escapeHtml(typeLabel)}</span>
-        <img class="product-card__image tv-catalog-card__image" src="${escapeHtml(product.image)}" alt="${escapeHtml(title)}" loading="lazy" decoding="async" />
-        <div class="product-card__fallback" aria-hidden="true">${placeholder}</div>
-      </div>`
-    : `<div class="product-card__media product-card__media--placeholder tv-catalog-card__media">
-        <span class="tv-catalog-card__type-badge">${escapeHtml(typeLabel)}</span>
-        ${placeholder}
-      </div>`;
-  const oldPriceMarkup = oldPrice ? `<del>${escapeHtml(oldPrice)}</del>` : '';
-  const cardTag = detailUrl ? 'a' : 'article';
-  const linkAttributes = detailUrl
-    ? ` href="${escapeHtml(detailUrl)}" aria-label="Xem chi tiết ${escapeHtml(title)}"${renderProductCardLinkAttributes(detailUrl)}`
-    : '';
-  const typeClass = isUsed ? 'tv-catalog-card--used' : 'tv-catalog-card--new new-tv-card';
-
-  return `
-    <${cardTag} class="used-tv-card used-tv-card--catalog tv-catalog-card ${typeClass}${clickableClass}"${linkAttributes} ${dataset}>
-      ${media}
-      <div class="tv-catalog-card__body">
-        <div class="tv-catalog-card__identity">
-          <span class="tv-catalog-card__brand">${escapeHtml(brand)}</span>
-          <span class="tv-catalog-card__model">${escapeHtml(model)}</span>
-        </div>
-        <h3 class="tv-catalog-card__name">${escapeHtml(title)}</h3>
-        <p class="tv-catalog-card__summary">${escapeHtml([size, condition].filter(Boolean).join(' · '))}</p>
-        <div class="tv-catalog-card__price">
-          <strong>${escapeHtml(price)}</strong>
-          ${oldPriceMarkup}
-        </div>
-      </div>
-    </${cardTag}>`;
+  const href = getProductCardDetailUrl(product);
+  return window.AnhMinhCard.render(cardPresentation(product, isUsed ? 'Tivi cũ' : 'Tivi mới'), {
+    href,
+    classes: 'tv-catalog-card',
+    attrs: dataset,
+    sticker: cardStickers(product),
+  });
 };
 
 const renderSectionProductCard = (product, sectionType) => {
@@ -2349,6 +2282,15 @@ const renderSectionProductCard = (product, sectionType) => {
 const renderTvSection = ({ grid, empty, count, sectionKey, filterState, sectionType, loadMoreButton }) => {
   if (!grid) return;
   const filteredProducts = getSectionProducts(sectionKey, filterState);
+  const order = grid.closest('.tv-catalog-section')?.querySelector('[data-am-sort]')?.value;
+  if (order === 'ascending' || order === 'descending') {
+    filteredProducts.sort((a,b) => {
+      const first = window.AnhMinhCard.priceAmount(a.price);
+      const second = window.AnhMinhCard.priceAmount(b.price);
+      if (first === null || second === null) return Number(first === null) - Number(second === null);
+      return order === 'ascending' ? first - second : second - first;
+    });
+  }
   const visibleProducts = filteredProducts.slice(0, visibleCounts[sectionKey]);
   const cards = visibleProducts.map((product) => renderSectionProductCard(product, sectionType)).join('');
   const emptyMarkup = `<p class="empty-state used-tv-empty${sectionType === 'new' ? ' new-tv-empty' : ''}" ${sectionType === 'new' ? 'data-new-tv-empty' : 'data-used-tv-empty'}${filteredProducts.length ? ' hidden' : ''}>${PUBLIC_PRODUCTS_EMPTY_MESSAGE}</p>`;
@@ -2362,6 +2304,15 @@ const renderTvSection = ({ grid, empty, count, sectionKey, filterState, sectionT
 
 const renderUsedTvSection = () => renderTvSection({ grid: dom.usedTvGrid, empty: dom.usedTvEmpty, count: dom.usedTvCount, sectionKey: 'oldTv', filterState: oldTvFilters, sectionType: 'used', loadMoreButton: dom.usedTvLoadMoreButton });
 const renderNewTvSection = () => renderTvSection({ grid: dom.newTvGrid, empty: dom.newTvEmpty, count: dom.newTvCount, sectionKey: 'newTv', filterState: newTvFilters, sectionType: 'new', loadMoreButton: dom.newTvLoadMoreButton });
+
+document.querySelectorAll('[data-am-sort]').forEach(select => {
+  select.addEventListener('change', () => {
+    const key = select.dataset.amSort;
+    resetVisibleCount(key);
+    if (key === 'newTv') renderNewTvSection();
+    else renderUsedTvSection();
+  });
+});
 
 const syncSectionBrandRows = () => {
   dom.usedTvBrandRow?.querySelectorAll('.old-tv-brand-card').forEach((button) => {
@@ -2587,7 +2538,7 @@ const createProductDetailUrl = (product = {}) => {
   if (!id) return '';
   const mappedUrl = window.AnhMinhProductUrlMap?.[id]?.url;
   if (typeof mappedUrl === 'string' && /^\/san-pham\/[a-z0-9-]+\.html$/.test(mappedUrl)) return mappedUrl;
-  return `product-detail.html?id=${encodeURIComponent(id)}`;
+  return `/product-detail.html?id=${encodeURIComponent(id)}`;
 };
 
 const getProductCardDetailUrl = (product = {}) => {
@@ -3000,12 +2951,25 @@ const refreshPublicProductsFromSupabase = async () => {
     if (!Array.isArray(data)) return;
 
     products = normalizeSourceProducts(data);
+    const saved = window.amNavigation?.saved.catalog;
+    const sections = {oldTv: oldTvFilters, newTv: newTvFilters};
+    const sort = key => document.querySelector('[data-am-sort="'+key+'"]');
+    window.amNavigation?.register('catalog', () => Object.fromEntries(Object.entries(sections).map(
+      ([key,filters]) => [key, {filters, count:visibleCounts[key], order:sort(key)?.value}]
+    )));
+    for (const [key,filters] of Object.entries(sections)) {
+      const item = saved?.[key];
+      if (!item) continue;
+      for (const field of Object.keys(filters)) filters[field] = item.filters[field];
+      if (sort(key)) sort(key).value = item.order;
+      if (Number.isInteger(item.count) && item.count > 0) visibleCounts[key] = item.count;
+    }
     publishProductsForChatbot();
     renderBrandFilterRow({ container: dom.usedTvBrandRow, sectionType: 'used' });
     renderBrandFilterRow({ container: dom.newTvBrandRow, sectionType: 'new' });
     syncBrandPanelActive();
     syncSectionBrandRows();
-    applyProductFilters();
+    applyProductFilters(saved ? {resetSections:[]} : {});
   } catch (error) {
     console.warn('Không thể tải sản phẩm từ Supabase. Website công khai sẽ không dùng dữ liệu demo products.js.', error);
   } finally {

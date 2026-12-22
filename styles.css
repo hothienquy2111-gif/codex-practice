@@ -269,6 +269,7 @@ p { line-height: 1.65; }
 .carousel-frame,
 .carousel-shell,
 .hero-banner-carousel { position: relative; }
+.home-hero-layout .home-hero-banner-wide-left:not(.is-height-synced) { aspect-ratio: 1920 / 1072; }
 .home-hero-layout .home-hero-banner-wide-left .carousel-viewport {
   width: 100%;
   height: auto;
@@ -343,6 +344,10 @@ p { line-height: 1.65; }
 .size-filter h2 { margin: 0; font-size: 1.15rem; }
 .selected-size { margin: 2px 0 0; color: #c9ddf6; }
 .size-options { display: flex; gap: 8px; overflow-x: auto; padding: 3px 2px 7px; scrollbar-width: thin; }
+.catalog-hub-link { margin: 10px 0 0; font-size: 0.92rem; }
+.catalog-hub-link a { font-weight: 700; text-underline-offset: 3px; }
+.tv-size-hub-links { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; margin: 14px 0 0; color: #526174; font-size: 0.86rem; }
+.tv-size-hub-links a { color: var(--color-primary-deep); font-weight: 700; text-underline-offset: 3px; }
 .size-pill { flex: 0 0 auto; border: 1px solid rgba(255,255,255,0.28); border-radius: 999px; padding: 9px 13px; background: rgba(255,255,255,0.1); color: var(--color-white); font-weight: 700; }
 .size-pill:hover, .size-pill.is-active { background: var(--color-white); color: var(--color-primary-deep); }
 .tv-series-filter.is-series-hidden { display: none !important; }
@@ -591,7 +596,7 @@ p { line-height: 1.65; }
 .contact__cta { display: grid; gap: 12px; justify-items: end; min-width: 0; }
 .contact-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--space-3); min-width: 0; }
 .contact-actions .btn { min-height: 44px; }
-.btn--facebook { border: 1px solid rgba(255,255,255,0.28); background: #1877f2; color: var(--color-white); box-shadow: 0 12px 26px rgba(4, 31, 68, 0.2); }
+.btn--facebook { border: 1px solid rgba(255,255,255,0.28); background: #146adb; color: var(--color-white); box-shadow: 0 12px 26px rgba(4, 31, 68, 0.2); }
 .btn--facebook:hover { background: #0f5fc8; color: var(--color-white); transform: translateY(-1px); }
 .btn--facebook__icon { display: inline-grid; place-items: center; width: 20px; height: 20px; margin-right: 8px; border-radius: 50%; background: var(--color-white); color: #1877f2; font-family: Arial, Helvetica, sans-serif; font-size: 1rem; font-weight: 700; line-height: 1; }
 .btn--facebook__icon::before { content: "f"; }
@@ -1167,6 +1172,7 @@ body.product-modal-open { overflow: hidden; }
   }
   .header-actions .btn::after { font-size: 0.86rem; line-height: 1; }
   .header-actions .btn--hotline::after { content: 'Gọi'; }
+  .header-actions .btn--secondary[href="index.html#san-pham"]::after { content: 'Trở lại'; }
   .header-actions .btn--zalo::after { content: 'Zalo'; }
   .header-actions .btn--warranty::after { content: 'Bảo hành'; }
   .mobile-call { display: none; }
@@ -2376,6 +2382,12 @@ body.zalo-choice-modal-open {
   box-shadow: 0 16px 36px rgba(4, 18, 39, 0.14);
 }
 
+.contact-map-grid > .contact-map-card:only-child {
+  grid-column: 1 / -1;
+  width: min(100%, 760px);
+  justify-self: center;
+}
+
 .contact-map-card h2,
 .contact-map-card h3,
 .contact-map-card p {
@@ -2395,11 +2407,14 @@ body.zalo-choice-modal-open {
 .contact-map-card iframe {
   display: block;
   width: 100%;
-  min-height: 280px;
+  height: 360px;
   border: 0;
   border-radius: 16px;
   background: var(--color-gray-100);
 }
+
+.contact-map-card > a { display: inline-block; margin-top: 12px; color: inherit; text-decoration: underline; }
+@media (max-width: 640px) { .contact-map-card iframe { height: 260px; } }
 
 .contact-map-grid--light .contact-map-card {
   border-color: var(--color-gray-200);
@@ -3213,10 +3228,13 @@ body.zalo-choice-modal-open {
 .local-seo-lead { max-width: 720px; margin: 0; color: var(--color-gray-700); font-size: clamp(1rem, 2vw, 1.2rem); line-height: 1.72; }
 .local-seo-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 6px; }
 .local-seo-hero__media { margin: 0; border: 1px solid rgba(2, 56, 113, 0.12); border-radius: 28px; padding: 10px; background: rgba(255, 255, 255, 0.82); box-shadow: var(--shadow-md); }
-.local-seo-hero__media img { display: block; width: 100%; aspect-ratio: 4 / 3; border-radius: 20px; object-fit: cover; }
+.local-seo-hero__media img { display: block; width: 100%; height: auto; border-radius: 20px; }
 .local-seo-section { background: transparent; }
 .local-seo-card-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
 .local-seo-card-grid--six { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+@media (min-width: 992px) {
+  .local-seo-card-grid--six .local-seo-card:last-child:nth-child(3n + 1) { grid-column: 2; }
+}
 .local-seo-card { min-height: 100%; border: 1px solid var(--color-gray-200); border-radius: 22px; padding: clamp(18px, 2.5vw, 26px); background: var(--color-white); box-shadow: var(--shadow-sm); }
 .local-seo-card--featured { background: linear-gradient(135deg, var(--color-primary-deep), var(--color-primary)); color: var(--color-white); }
 .local-seo-card h2, .local-seo-card strong { display: block; margin: 0 0 10px; color: inherit; font-size: clamp(1.05rem, 2.2vw, 1.35rem); }
@@ -3238,6 +3256,9 @@ body.zalo-choice-modal-open {
   .local-seo-split__grid { grid-template-columns: 1fr; }
   .local-seo-card-grid,
   .local-seo-card-grid--six { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .local-seo-page .local-seo-actions a,
+  .local-seo-page .local-seo-contact-box a { position: relative; z-index: 91; }
+  .local-seo-page .am-chatbot-root:not(:has(.am-chatbot-window.open)) { z-index: 89 !important; }
 }
 
 @media (max-width: 560px) {
@@ -3760,17 +3781,9 @@ body.zalo-choice-modal-open {
   box-shadow: 0 22px 52px rgba(6, 42, 86, 0.18);
 }
 
-.compare-page {
-  background:
-    linear-gradient(180deg, #06172f 0%, #082a58 220px, #f7f9fc 220px, #ffffff 100%);
-}
-
+.compare-hero h1 { color: #171719; letter-spacing: 0; }
 .compare-hero .section-kicker,
-.compare-hero h1,
-.compare-hero > .container > p:not(.section-kicker) {
-  color: #ffffff;
-  letter-spacing: 0;
-}
+.compare-hero > .container > p:not(.section-kicker) { color: #414147; letter-spacing: 0; }
 
 .compare-content {
   color: var(--color-primary-deep);
@@ -3967,7 +3980,7 @@ body.zalo-choice-modal-open {
 
 .product-detail__price-box--near-title .product-detail__old-price {
   margin-bottom: 4px;
-  color: #7b8798;
+  color: #54545b;
 }
 
 .product-detail__price-box--near-title .product-detail__price {

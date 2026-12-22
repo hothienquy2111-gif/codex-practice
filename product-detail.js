@@ -1,18 +1,22 @@
 (() => {
   const staticPayloadElement = document.querySelector('#product-static-data');
-  if (staticPayloadElement) {
-    try {
-      JSON.parse(staticPayloadElement.textContent || '{}');
-      document.documentElement.dataset.productStaticPage = 'true';
-      return;
-    } catch (error) {
-      console.warn('Dữ liệu static product không hợp lệ.', error);
-    }
-  }
+  const staticProduct = staticPayloadElement && JSON.parse(staticPayloadElement.textContent);
+  const productId = staticProduct ? staticProduct.id : new URLSearchParams(location.search).get('id');
+  let productDetailRoot = document.querySelector('#product-detail-root');
 
-  const productDetailRoot = document.querySelector('#product-detail-root');
-  const params = new URLSearchParams(window.location.search);
-  const productId = params.get('id');
+  // Keep the readable static page intact until the public product is available.
+  function mountStaticDetail(product) {
+    const main = document.querySelector('.product-seo-main');
+    main.id = 'noi-dung-chinh';
+    main.className = 'product-detail-page';
+    main.innerHTML = `<nav class="seo-breadcrumb container" aria-label="Đường dẫn trang">
+      <ol><li><a href="/index.html">Trang chủ</a></li><li aria-current="page" data-product-breadcrumb></li></ol></nav>
+      <section class="detail-hero" aria-labelledby="product-detail-title"><div class="container">
+      <div id="product-detail-root" class="product-detail-card" aria-live="polite"></div></div></section>`;
+    main.querySelector('[data-product-breadcrumb]').textContent = product.fullName;
+    document.body.classList.remove('product-seo-page');
+    productDetailRoot = main.querySelector('#product-detail-root');
+  }
   const SITE_ORIGIN = 'https://www.anhminhstore.io.vn';
   const PRODUCT_PAGE_PATH = '/product-detail.html';
   const PRODUCT_ID_PATTERN = /^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$/;
@@ -36,7 +40,7 @@
     const id = String(product.id || '').trim();
     const mappedUrl = window.AnhMinhProductUrlMap?.[id]?.url;
     if (typeof mappedUrl === 'string' && /^\/san-pham\/[a-z0-9-]+\.html$/.test(mappedUrl)) return mappedUrl;
-    return id ? `product-detail.html?id=${encodeURIComponent(id)}` : 'index.html#san-pham';
+    return id ? `/product-detail.html?id=${encodeURIComponent(id)}` : 'index.html#san-pham';
   };
 
   const setMetaContent = (selector, attribute, value) => {
@@ -100,7 +104,8 @@
     document.title = title;
     setCanonicalUrl(canonicalUrl);
     setMetaContent('meta[name="description"]', 'content', description);
-    setMetaContent('meta[name="robots"]', 'content', 'index,follow,max-image-preview:large');
+    const mapped = new URL(canonicalUrl).pathname.startsWith('/san-pham/');
+    setMetaContent('meta[name="robots"]', 'content', mapped ? 'index,follow,max-image-preview:large' : 'noindex,follow');
     setMetaContent('meta[property="og:title"]', 'content', title);
     setMetaContent('meta[property="og:description"]', 'content', description);
     setMetaContent('meta[property="og:type"]', 'content', 'product');
@@ -191,22 +196,22 @@
 
   const PROMO_STICKERS = {
     wc: {
-      src: 'assets/wc.png',
+      src: '/assets/wc.png',
       alt: 'Ưu đãi World Cup',
     },
     click2: {
-      src: 'assets/click2.png',
+      src: '/assets/click2.png',
       alt: 'Giảm thêm 300K',
     },
   };
 
   const CATEGORY_BADGES = {
     newTv: {
-      src: 'assets/tivimoi.png',
+      src: '/assets/tivimoi.png',
       alt: 'Tivi moi',
     },
     oldTv: {
-      src: 'assets/tivicu2.png',
+      src: '/assets/tivicu2.png',
       alt: 'Tivi cu',
     },
   };
@@ -373,12 +378,18 @@
     const capacityOrSize = String(product.capacityOrSize ?? product.capacity_or_size ?? size).trim() || size;
     const type = String(product.type ?? 'Tivi').trim() || 'Tivi';
     const condition = String(product.condition ?? 'Liên hệ kiểm tra tình trạng').trim() || 'Liên hệ kiểm tra tình trạng';
-    const warranty = String(product.warranty ?? '').trim();
+    const warranty = window.AnhMinhCard.warrantyFor(product);
     const oldPrice = String(product.oldPrice ?? product.old_price ?? product.original_price ?? product.originalPrice ?? '').trim();
     const price = String(product.price ?? 'Giá đang cập nhật').trim() || 'Giá đang cập nhật';
     const image = String(product.image ?? product.image_url ?? product.imageUrl ?? images[0] ?? '').trim();
     const badge = String(product.badge ?? '').trim();
-    const description = String(product.description ?? 'Vui lòng liên hệ Anh Minh Store để được tư vấn chi tiết.').trim() || 'Vui lòng liên hệ Anh Minh Store để được tư vấn chi tiết.';
+    const conflictingCopy = {
+      'tcl-75c6k-75-inch': /75C6KS/i,
+      'tcl-65c6k-65-inch': /65C6KS/i,
+      'xioami-l43mb-ausea-43-inch': /AFSEA|FHD|Full HD/i,
+    }[product.id];
+    const description = conflictingCopy?.test?.(product.description)
+      ? fullName : String(product.description ?? '').trim() || 'Vui lòng liên hệ Anh Minh Store để được tư vấn chi tiết.';
     const status = String(product.status ?? product.product_status ?? product.stock_status ?? product.stockStatus ?? '').trim();
 
     return {
@@ -408,7 +419,9 @@
       badge: badge || 'Tư vấn',
       description,
       overview: normalizeOverview(product.overview),
-      specifications: normalizeSpecifications(product),
+      specifications: normalizeSpecifications(product).map(group => ({
+        ...group, rows: group.rows.filter(row => !conflictingCopy?.test?.(String(row.value))),
+      })).filter(group => group.rows.length),
       isActive: Boolean(product.is_active ?? product.isActive ?? true),
       isFeatured: Boolean(product.is_featured ?? product.isFeatured ?? false),
       stockStatus: normalizeStockStatus(product.stock_status ?? product.stockStatus),
@@ -424,37 +437,6 @@
     };
   };
 
-  const getProductIdentityKey = (product = {}) => {
-    const normalized = normalizeProductRecord(product);
-    return normalizeText([
-      normalized.id,
-      normalized.brand,
-      normalized.model,
-      normalized.fullName,
-    ].join(' | '));
-  };
-
-  const isRealRecommendationCandidate = (product = {}) => {
-    const normalized = normalizeProductRecord(product);
-    if (!normalized.id) return false;
-    if (!isProductAvailableOnPublic(normalized)) return false;
-    if (isProductSold(normalized) || isProductHidden(normalized)) return false;
-
-    const identityText = normalizeText([
-      normalized.brand,
-      normalized.model,
-      normalized.fullName,
-      normalized.description,
-    ].join(' '));
-
-    if (!identityText) return false;
-    if (identityText.includes('anh minh store')) return false;
-    if (identityText.includes('dang cap nhat')) return false;
-    if (identityText.includes('tivi dang cap nhat')) return false;
-
-    return true;
-  };
-
   const parseSizeInInch = (value = '') => {
     const match = String(value).match(/(\d{2,3}(?:[.,]\d+)?)\s*(?:inch|in|\")[^\S\n]*$/i) || String(value).match(/(\d{2,3}(?:[.,]\d+)?)\s*(?:inch|in|\")/i) || String(value).match(/(\d{2,3}(?:[.,]\d+)?)/);
     if (!match) return null;
@@ -465,10 +447,10 @@
   const parsePriceValue = (value = '') => {
     const normalized = normalizeText(value);
     if (!normalized || normalized.includes('lien he') || normalized.includes('liên hệ')) return null;
-    const digits = String(value).replace(/[^\d]/g, '');
-    if (!digits) return null;
-    const parsed = Number.parseInt(digits, 10);
-    return Number.isFinite(parsed) ? parsed : null;
+    const amount = String(value).replace(/\s*[đ₫]\s*$/iu, '').trim();
+    if (!/^(?:\d+|\d{1,3}(?:\.\d{3})+)$/.test(amount)) return null;
+    const parsed = Number(amount.replace(/\./g, ''));
+    return Number.isSafeInteger(parsed) && parsed > 0 ? parsed : null;
   };
 
   const getProductTypeGroup = (value = '') => {
@@ -478,93 +460,29 @@
     return 'other';
   };
 
-  const sameBrandScore = (currentProduct, candidate) => {
-    const currentBrand = normalizeText(currentProduct.brand);
-    const candidateBrand = normalizeText(candidate.brand);
-    return currentBrand && candidateBrand && currentBrand === candidateBrand;
-  };
+  function isPublicRecord(row) {
+    return (row.is_active ?? row.isActive) === true && !row.is_draft && !row.is_hidden &&
+      ![row.status,row.product_status,row.stock_status,row.stockStatus,row.visibility].some(value =>
+        /^(draft|hidden|inactive|private|archived|unpublished)$/.test(normalizeText(value)));
+  }
 
-  const getRecommendationScore = (currentProduct, candidate) => {
-    let score = 0;
-    const currentBrand = normalizeText(currentProduct.brand);
-    const candidateBrand = normalizeText(candidate.brand);
-    const currentSize = parseSizeInInch(currentProduct.size);
-    const candidateSize = parseSizeInInch(candidate.size);
-    const currentPrice = parsePriceValue(currentProduct.price);
-    const candidatePrice = parsePriceValue(candidate.price);
-    const currentType = getProductTypeGroup(currentProduct.type);
-    const candidateType = getProductTypeGroup(candidate.type);
-
-    if (currentBrand && candidateBrand && currentBrand === candidateBrand) score += 80;
-    if (currentSize != null && candidateSize != null) {
-      const sizeGap = Math.abs(currentSize - candidateSize);
-      if (sizeGap <= 5) score += 25;
-      else if (sizeGap <= 10) score += 10;
+  function getRecommendedProductsForDetail(current, rows) {
+    const seen = new Set([current.id]);
+    const candidates = [];
+    for (const row of rows) {
+      if (!isPublicRecord(row)) continue;
+      const item = normalizeProductRecord(row);
+      if (!item.id || seen.has(item.id) || !isProductAvailableOnPublic(item)) continue;
+      if (!/^(tivi|tv)\b/.test(normalizeText(item.type)) && normalizeText(item.category) !== 'tivi') continue;
+      seen.add(item.id);
+      candidates.push(item);
     }
-
-    if (currentType !== 'other' && candidateType !== 'other') {
-      if (currentType === candidateType) score += 10;
-      else score += 8;
-    }
-
-    if (currentPrice != null && candidatePrice != null) {
-      const minPrice = Math.min(currentPrice, candidatePrice);
-      const maxPrice = Math.max(currentPrice, candidatePrice);
-      const ratio = maxPrice / Math.max(minPrice, 1);
-      if (ratio <= 1.15) score += 15;
-      else if (ratio <= 1.35) score += 8;
-    }
-
-    if (candidate.image || (Array.isArray(candidate.images) && candidate.images.length)) score += 8;
-    if (candidate.isFeatured) score += 6;
-
-    return score;
-  };
-
-  const dedupeRecommendedProducts = (products = [], currentProduct = {}) => {
-    const seen = new Set();
-    const currentKey = getProductIdentityKey(currentProduct);
-
-    return products.filter((product) => {
-      const key = getProductIdentityKey(product);
-      if (!key || key === currentKey || seen.has(key)) return false;
-      seen.add(key);
-      return true;
-    });
-  };
-
-  const getRecommendedProductsForDetail = (currentProduct, allProducts = []) => {
-    const normalizedCurrent = normalizeProductRecord(currentProduct);
-    const limit = Math.min(6, Math.max(0, allProducts.length - 1));
-    if (!limit) return [];
-
-    const candidates = allProducts
-      .map((product) => normalizeProductRecord(product))
-      .filter((product) => isRealRecommendationCandidate(product))
-      .filter((product) => getProductIdentityKey(product) !== getProductIdentityKey(normalizedCurrent))
-      .filter((product) => product.id !== normalizedCurrent.id || !normalizedCurrent.id)
-      .filter((product) => normalizeText([product.brand, product.model, product.fullName].join(' ')) !== normalizeText([normalizedCurrent.brand, normalizedCurrent.model, normalizedCurrent.fullName].join(' ')));
-
-    if (!candidates.length) return [];
-
-    const sorted = candidates
-      .map((product) => ({ product, score: getRecommendationScore(normalizedCurrent, product) }))
-      .sort((a, b) => {
-        if (sameBrandScore(normalizedCurrent, a.product) !== sameBrandScore(normalizedCurrent, b.product)) {
-          return sameBrandScore(normalizedCurrent, b.product) ? 1 : -1;
-        }
-        if (b.score !== a.score) return b.score - a.score;
-        const aHasImage = Boolean(a.product.image || a.product.images?.length);
-        const bHasImage = Boolean(b.product.image || b.product.images?.length);
-        if (aHasImage !== bHasImage) return bHasImage ? 1 : -1;
-        if (a.product.isFeatured !== b.product.isFeatured) return b.product.isFeatured ? 1 : -1;
-        return normalizeText(a.product.fullName).localeCompare(normalizeText(b.product.fullName), 'vi');
-      })
-      .map((entry) => entry.product);
-
-    const deduped = dedupeRecommendedProducts(sorted, normalizedCurrent);
-    return deduped.slice(0, limit);
-  };
+    const inches = parseSizeInInch(current.size);
+    const distance = item => inches ? Math.abs((parseSizeInInch(item.size) ?? Infinity) - inches) : 0;
+    const sameBrand = item => normalizeText(item.brand) === normalizeText(current.brand);
+    const sameType = item => getProductTypeGroup(item.type) === getProductTypeGroup(current.type);
+    return candidates.sort((a,b)=>sameBrand(b)-sameBrand(a) || distance(a)-distance(b) || sameType(b)-sameType(a));
+  }
 
   const renderTvPlaceholder = (label = 'Tivi Anh Minh Store') => `
     <div class="product-detail__placeholder" role="img" aria-label="Ảnh sản phẩm đang cập nhật ${escapeDetailHtml(label)}">
@@ -727,9 +645,7 @@
       buttons.push('<button class="btn product-detail__modal-button product-detail__modal-button--overview" type="button" data-product-modal-trigger="overview">Tổng quan sản phẩm</button>');
     }
 
-    if (product.specifications.length) {
-      buttons.push('<button class="btn product-detail__modal-button product-detail__modal-button--specifications" type="button" data-product-modal-trigger="specifications">Thông số chi tiết</button>');
-    }
+    // Full specifications are exposed by the shared detail panel.
 
     if (!buttons.length) return '';
 
@@ -896,66 +812,33 @@
     productDetailRoot?.querySelector('[data-order-now]')?.addEventListener('click', () => openOrderModal(product));
   };
 
-  const getLoadedProducts = () => {
-    const source = window.anhMinhProducts || window.siteProducts || window.currentProducts || [];
-    return Array.isArray(source) ? source : [];
-  };
-
   const fetchAllActiveProducts = async () => {
     const storeSupabase = window.AnhMinhSupabase || window.anhMinhSupabase;
     if (!storeSupabase?.isConfigured || !storeSupabase.client) return [];
 
     try {
-      const { data, error } = await storeSupabase.client
-        .from('products')
-        .select('*')
-        .eq('is_active', true)
-        .order('sort_order', { ascending: true, nullsLast: true })
-        .order('created_at', { ascending: false });
-
-      if (error) throw error;
-      return Array.isArray(data) ? data : [];
+      const rows = [];
+      do {
+        const {data, error, count} = await storeSupabase.client.from('products')
+          .select('*', {count:'exact'}).eq('is_active',true).order('id')
+          .range(rows.length,rows.length+199);
+        if (error) throw error;
+        if (!data.length) break;
+        rows.push(...data);
+        if (count != null && rows.length >= count) break;
+      } while (true);
+      return rows;
     } catch (error) {
       console.warn('Không thể tải danh sách sản phẩm gợi ý từ Supabase.', error);
       return [];
     }
   };
 
-  const buildReferenceCard = (product) => {
-    const detailUrl = getProductDetailUrl(product);
-    const placeholder = renderTvPlaceholder(product.fullName);
-    const imageMarkup = product.image
-      ? `<img class="product-card__image" src="${escapeDetailHtml(product.image)}" alt="${escapeDetailHtml(product.fullName)}" loading="lazy" decoding="async" /><div class="product-card__fallback" aria-hidden="true">${placeholder}</div>`
-      : placeholder;
-    const oldPrice = product.oldPrice
-      ? `<span class="product-price__old">${escapeDetailHtml(product.oldPrice)}</span>`
-      : '';
-    const statusBadge = renderProductStatusBadge(product);
-    const categoryBadge = renderCategoryBadge(product, 'product-category-badge product-category-badge--card');
-    const promoSticker = renderPromoSticker(product, 'product-promo-sticker product-promo-sticker--card');
-    const mediaBadgeRow = categoryBadge
-      ? `<div class="product-card__badge-row">${categoryBadge}</div>`
-      : '';
-
-    return `
-      <article class="product-card product-reference-card product-card--clickable" data-product-detail-url="${escapeDetailHtml(detailUrl)}">
-        ${statusBadge}
-        <a class="product-card__media product-reference-card__media" href="${detailUrl}" aria-label="Xem chi tiết ${escapeDetailHtml(product.fullName)}">
-          ${mediaBadgeRow}
-          ${promoSticker}
-          ${imageMarkup}
-        </a>
-        <div class="product-card-meta product-reference-card__meta">
-          <span class="product-card-brand">${escapeDetailHtml(product.brand)}</span>
-          <span class="product-card-model">${escapeDetailHtml(product.model)}</span>
-        </div>
-        <h3 class="product-card-name">${escapeDetailHtml(product.fullName)}</h3>
-        <p class="product-size">${escapeDetailHtml(product.size)}</p>
-        <p class="product-type">${escapeDetailHtml(product.type)}</p>
-        <strong class="product-price"><span>Giá:</span> ${oldPrice}<span class="product-price__sale">${escapeDetailHtml(product.price)}</span></strong>
-        <a class="btn btn--secondary product-card__cta product-reference-card__cta" href="${detailUrl}">Xem chi tiết</a>
-      </article>`;
-  };
+  const buildReferenceCard = (product) => window.AnhMinhCard.render(product, {
+    href: getProductDetailUrl(product),
+    attrs: 'data-related-id="'+escapeDetailHtml(product.id)+'"',
+    classes: 'product-reference-card',
+  });
 
   const renderReferenceSection = (currentProduct, recommendedProducts = []) => {
     if (!recommendedProducts.length) return '';
@@ -1146,23 +1029,13 @@
     .filter((item) => item?.id && String(item.id) !== String(currentProductId))
     .slice(0, RECENT_MAX_PRODUCTS);
 
-  const renderRecentProductCard = (product) => {
-    const name = product.full_name || product.fullName || product.model || 'Tivi đang cập nhật';
-    const image = product.image_url
-      ? `<img class="recent-product-card__image" src="${escapeDetailHtml(product.image_url)}" alt="${escapeDetailHtml(name)}" loading="lazy" decoding="async" />`
-      : '<span class="recent-product-card__placeholder">Ảnh đang cập nhật</span>';
-
-    return `
-      <article class="recent-product-card${product.detail_url ? ' product-card--clickable' : ''}"${product.detail_url ? ` data-product-detail-url="${escapeDetailHtml(product.detail_url)}"` : ''}>
-        <a class="recent-product-card__media" href="${escapeDetailHtml(product.detail_url || '#')}">${image}</a>
-        <div class="recent-product-card__body">
-          <h3>${escapeDetailHtml(name)}</h3>
-          <p>${escapeDetailHtml([product.size, product.type].filter(Boolean).join(' • '))}</p>
-          <strong>${escapeDetailHtml(product.price || 'Giá đang cập nhật')}</strong>
-          <a class="btn btn--secondary" href="${escapeDetailHtml(product.detail_url || '#')}">Xem lại</a>
-        </div>
-      </article>`;
-  };
+  const renderRecentProductCard = (product) => window.AnhMinhCard.render({
+    ...product, image: product.image_url,
+  }, {
+    href: product.detail_url,
+    compact: true,
+    classes: 'recent-product-card',
+  });
 
   const renderRecentlyViewedSection = (currentProduct) => {
     const recentProducts = getRecentlyViewedProducts(currentProduct.id);
@@ -1195,6 +1068,7 @@
   };
 
   const renderProductDetail = (rawProduct, recommendationSource = []) => {
+    if (staticProduct) mountStaticDetail(normalizeProductRecord(rawProduct));
     if (!productDetailRoot) {
       console.warn('Không tìm thấy vùng hiển thị chi tiết sản phẩm.');
       return;
@@ -1209,15 +1083,19 @@
     }
 
     const label = `${product.brand} ${product.model}`.trim();
-    if (!updateProductSeo(product)) {
+    if (!staticProduct && !updateProductSeo(product)) {
       renderMissingProduct();
       return;
     }
 
     const recommendations = getRecommendedProductsForDetail(product, recommendationSource);
     const features = product.features.map((feature) => `<li>${escapeDetailHtml(feature)}</li>`).join('');
-    const oldPrice = product.oldPrice
-      ? `<p class="product-detail__old-price"><span>Giá cũ:</span> <del>${escapeDetailHtml(product.oldPrice)}</del></p>`
+    const amount = window.AnhMinhCard.priceAmount(product.price);
+    const previous = window.AnhMinhCard.priceAmount(product.oldPrice);
+    const validDeal = amount && previous > amount;
+    const discount = validDeal ? Math.round(100*(previous-amount)/previous) : 0;
+    const oldPrice = validDeal
+      ? `<p class="product-detail__old-price"><span>Giá cũ:</span> <del>${escapeDetailHtml(product.oldPrice)}</del>${discount ? ' −'+discount+'%' : ''}</p>`
       : '';
     const hasDisplayPrice = product.price && normalizeText(product.price) !== normalizeText('Giá đang cập nhật');
     const detailCategoryBadge = renderCategoryBadge(product, 'product-category-badge product-category-badge--detail');
@@ -1241,7 +1119,7 @@
         <p class="product-detail__deal-title">Ưu đãi và hỗ trợ tại Anh Minh Store</p>
         <ul>
           <li><strong>Bảo hành:</strong> ${escapeDetailHtml(product.warranty || 'Xác nhận theo từng mẫu trước khi chốt')}</li>
-          <li><strong>Giao/lắp:</strong> Hỗ trợ tư vấn theo địa chỉ và tình trạng đơn hàng</li>
+          <li><strong>Giao/lắp:</strong> ${product.type === 'Tivi mới' ? 'Giao hàng tận nơi' : 'Hỗ trợ tư vấn theo địa chỉ và tình trạng đơn hàng'}</li>
           <li><strong>Tư vấn:</strong> Chọn đúng kích thước, nhu cầu xem và ngân sách</li>
         </ul>
       </div>`;
@@ -1255,7 +1133,7 @@
       <article class="product-detail__info">
         <div class="product-detail__badge-row">
           ${product.badge ? `<span class="product-detail__badge">${escapeDetailHtml(product.badge)}</span>` : ''}
-          ${statusBadge}
+          ${statusBadge || '<span class="product-detail__badge">'+escapeDetailHtml(product.condition)+'</span>'}
         </div>
         <div class="product-detail__identity">
           <p class="product-detail__brand">${escapeDetailHtml(product.brand)}</p>
@@ -1288,15 +1166,16 @@
           <button class="btn btn--secondary" type="button" data-detail-compare aria-label="Thêm ${escapeDetailHtml(label)} vào so sánh">Thêm vào so sánh</button>
           <a class="btn btn--hotline" href="tel:0905111223" aria-label="Gọi tư vấn sản phẩm ${escapeDetailHtml(label)}">Gọi tư vấn</a>
           <a class="btn btn--zalo" href="#" aria-label="Nhắn Zalo hỏi sản phẩm ${escapeDetailHtml(label)}" data-zalo-choice>Nhắn Zalo</a>
-          <a class="btn btn--secondary" href="index.html#san-pham">Quay lại danh sách</a>
         </div>
       </article>
+      <section class="am-spec-source"><h2>Thông tin sản phẩm</h2>${renderSpecificationsContent(product.specifications)}</section>
       ${referenceSection}
       ${recentSection}`;
 
     bindProductGallery();
     bindReferenceImageFallbacks();
     bindProductModalButtons(product);
+    window.amDetail?.(productDetailRoot);
     bindOrderButton(product);
     bindCompareButton(product);
     bindRecentImageFallbacks();
@@ -1304,10 +1183,8 @@
   };
 
   const renderProductDetailWithRecommendations = async (rawProduct) => {
-    const normalizedProduct = normalizeProductRecord(rawProduct);
-    const loadedProducts = getLoadedProducts();
-    const recommendationSource = loadedProducts.length ? loadedProducts : await fetchAllActiveProducts();
-    renderProductDetail(normalizedProduct, recommendationSource);
+    const recommendationSource = await fetchAllActiveProducts();
+    renderProductDetail(rawProduct, recommendationSource);
   };
 
   const setDetailMessage = (title, message, actions = []) => {
@@ -1319,7 +1196,7 @@
     clearGalleryAutoSlide();
     const actionMarkup = actions.length
       ? `<div class="detail-message__actions">${actions.map((action) => `<a class="btn ${escapeDetailHtml(action.className || 'btn--primary')}" href="${escapeDetailHtml(action.href)}"${action.attrs ? ` ${action.attrs}` : ''}>${escapeDetailHtml(action.label)}</a>`).join('')}</div>`
-      : '<a class="btn btn--primary" href="index.html">Quay lại trang chủ</a>';
+      : '';
     productDetailRoot.classList.add('product-detail-card--message');
     productDetailRoot.innerHTML = `
       <div class="detail-message">
@@ -1331,6 +1208,7 @@
   };
 
   const renderMissingProduct = () => {
+    if (staticProduct && !productDetailRoot) mountStaticDetail(staticProduct);
     setNonIndexProductSeo(
       'Không tìm thấy sản phẩm',
       'Sản phẩm có thể đã được bán, tạm ẩn hoặc đường dẫn chưa chính xác. Quay lại danh sách sản phẩm Anh Minh Store để tiếp tục.',
@@ -1339,7 +1217,6 @@
       'Không tìm thấy sản phẩm',
       'Sản phẩm bạn đang tìm có thể đã được bán, tạm ẩn hoặc đường dẫn chưa chính xác. Vui lòng quay lại danh sách sản phẩm hoặc liên hệ Anh Minh Store để được tư vấn mẫu phù hợp.',
       [
-        { label: 'Quay lại danh sách sản phẩm', href: 'index.html#san-pham', className: 'btn--primary' },
         { label: 'Liên hệ tư vấn', href: 'index.html#lien-he', className: 'btn--secondary' },
         { label: 'Gọi 0905111223', href: 'tel:0905111223', className: 'btn--hotline' },
       ],
@@ -1371,13 +1248,13 @@
           .maybeSingle();
 
         if (error) throw error;
-        if (data) {
+        if (data && isPublicRecord(data)) {
           await renderProductDetailWithRecommendations(data);
           return;
         }
       } catch (error) {
         console.warn('Không thể tải chi tiết sản phẩm từ Supabase. Website công khai sẽ không dùng dữ liệu demo products.js.', error);
-        renderProductsUpdating();
+        if (!staticProduct) renderProductsUpdating();
         return;
       }
     }

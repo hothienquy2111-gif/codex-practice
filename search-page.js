@@ -12,7 +12,6 @@
     clearInput: document.querySelector('[data-search-clear]'),
     title: document.querySelector('[data-search-page-title]'),
     summary: document.querySelector('[data-search-page-summary]'),
-    backButton: document.querySelector('[data-search-page-back]'),
     count: document.querySelector('[data-search-result-count]'),
     grid: document.querySelector('[data-search-results-grid]'),
     loadMore: document.querySelector('[data-search-load-more]'),
@@ -52,7 +51,8 @@
   let appliedFilters = emptyFilters();
   let draftFilters = emptyFilters();
   let sortMode = 'relevance';
-  let visibleCount = BATCH_SIZE;
+  let visibleCount = window.amNavigation?.saved.searchCount || BATCH_SIZE;
+  window.amNavigation?.register('searchCount', () => visibleCount);
   let drawerReturnFocus = null;
 
   const getUrlState = () => {
@@ -183,14 +183,14 @@
   const renderEmptyState = () => {
     if (!dom.grid) return;
     if (!searchQuery) {
-      dom.grid.innerHTML = '<div class="search-results-empty"><strong>Nhập tên hãng, model hoặc kích thước để tìm sản phẩm.</strong><p>Ví dụ: Samsung 55, QLED, LG 43 hoặc QA65Q6.</p><div class="search-results-empty__actions"><a class="btn btn--secondary" href="index.html">Quay lại trang chủ</a></div></div>';
+      dom.grid.innerHTML = '<div class="search-results-empty"><strong>Nhập tên hãng, model hoặc kích thước để tìm sản phẩm.</strong><p>Ví dụ: Samsung 55, QLED, LG 43 hoặc QA65Q6.</p><div class="search-results-empty__actions"></div></div>';
       return;
     }
     if (baseResults.length && !filteredResults.length) {
       dom.grid.innerHTML = '<div class="search-results-empty"><strong>Không có sản phẩm phù hợp với bộ lọc.</strong><p>Hãy xóa bớt một hoặc nhiều bộ lọc để xem lại kết quả.</p><div class="search-results-empty__actions"><button class="btn btn--primary" type="button" data-clear-all-filters>Xóa tất cả bộ lọc</button></div></div>';
       return;
     }
-    dom.grid.innerHTML = '<div class="search-results-empty"><strong>Không tìm thấy sản phẩm phù hợp.</strong><p>Hãy thử tên hãng, model hoặc kích thước khác.</p><div class="search-results-empty__actions"><button class="btn btn--primary" type="button" data-clear-search-page>Xóa tìm kiếm</button><a class="btn btn--secondary" href="index.html">Quay lại trang chủ</a></div></div>';
+    dom.grid.innerHTML = '<div class="search-results-empty"><strong>Không tìm thấy sản phẩm phù hợp.</strong><p>Hãy thử tên hãng, model hoặc kích thước khác.</p><div class="search-results-empty__actions"><button class="btn btn--primary" type="button" data-clear-search-page>Xóa tìm kiếm</button></div></div>';
   };
 
   const renderResults = () => {
@@ -316,13 +316,6 @@
   });
 
   dom.filterToggle?.addEventListener('click', openFilterDrawer);
-  dom.backButton?.addEventListener('click', () => {
-    if (window.history.length > 1) {
-      window.history.back();
-      return;
-    }
-    window.location.assign('index.html');
-  });
   dom.filterClose?.addEventListener('click', () => closeFilterDrawer());
   dom.filterOverlay?.addEventListener('click', () => closeFilterDrawer());
   dom.filterApply?.addEventListener('click', () => {

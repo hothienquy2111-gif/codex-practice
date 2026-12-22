@@ -1235,10 +1235,10 @@ body { background: #f7f9fc; }
 
 /* Used-TV catalog: restrained showroom hierarchy inspired by the approved reference. */
 .old-tv-section {
-  --old-tv-navy: #082d5b;
-  --old-tv-blue: #1769c2;
-  --old-tv-line: #dbe4ee;
-  --old-tv-muted: #64748b;
+  --old-tv-navy: #191919;
+  --old-tv-blue: #191919;
+  --old-tv-line: #e3e3e3;
+  --old-tv-muted: #737373;
   --old-tv-surface: #f7f9fc;
   overflow: clip;
   background: #fff;
@@ -1300,7 +1300,7 @@ body { background: #f7f9fc; }
 .old-tv-section .section-intro-description {
   max-width: 510px;
   margin: 0;
-  color: #53657a;
+  color: #191919;
   font-size: .98rem;
   line-height: 1.72;
 }
@@ -1352,7 +1352,7 @@ body { background: #f7f9fc; }
 
 .old-tv-section .old-tv-benefits p {
   margin: 9px 0 0;
-  color: #607085;
+  color: #6e6e6e;
   font-size: .79rem;
   line-height: 1.55;
 }
@@ -1396,7 +1396,7 @@ body { background: #f7f9fc; }
 }
 
 .old-tv-section .old-tv-brand-card:hover {
-  border-color: #9ab9da;
+  border-color: #b5b5b5;
   box-shadow: none;
   transform: none;
 }
@@ -1462,7 +1462,7 @@ body { background: #f7f9fc; }
   padding: 0;
   border: 0;
   background: transparent;
-  color: #617187;
+  color: #707070;
   font-size: .72rem;
   font-weight: 600;
 }
@@ -1511,11 +1511,11 @@ body { background: #f7f9fc; }
 .old-tv-section .series-filter-button,
 .old-tv-section .old-tv-size-pill {
   min-height: 34px;
-  border: 1px solid #cdd9e6;
+  border: 1px solid #d7d7d7;
   border-radius: 5px;
   padding: 7px 11px;
   background: #fff;
-  color: #38516d;
+  color: #191919;
   font-size: .75rem;
   font-weight: 600;
   box-shadow: none;
@@ -1565,7 +1565,7 @@ body { background: #f7f9fc; }
 }
 
 .old-tv-section .used-tv-card--catalog:hover {
-  border-color: #9fbddd;
+  border-color: #b9b9b9;
   box-shadow: 0 8px 20px rgba(8, 45, 91, .08);
   transform: translateY(-2px);
 }
@@ -1675,7 +1675,7 @@ body { background: #f7f9fc; }
 }
 
 .old-tv-section .used-tv-card__price strong {
-  color: #dc1f3b;
+  color: #191919;
   font-size: 1.08rem;
   font-weight: 700;
   line-height: 1.2;
@@ -1683,7 +1683,7 @@ body { background: #f7f9fc; }
 
 .old-tv-section .used-tv-card__price del {
   overflow: hidden;
-  color: #8a96a6;
+  color: #959595;
   font-size: .68rem;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -1838,7 +1838,7 @@ body { background: #f7f9fc; }
 .new-tv-section {
   overflow: clip;
   background: #f4f7fb;
-  color: #082d5b;
+  color: #191919;
 }
 
 .new-tv-section .new-tv-section__inner {
@@ -1848,7 +1848,7 @@ body { background: #f7f9fc; }
 .new-tv-section .new-tv-section__header {
   max-width: 760px;
   padding-bottom: 23px;
-  border-bottom: 1px solid #d9e3ee;
+  border-bottom: 1px solid #e2e2e2;
 }
 
 .new-tv-section .new-tv-section__eyebrow {
@@ -1859,7 +1859,7 @@ body { background: #f7f9fc; }
   margin-bottom: 13px;
   padding: 7px 10px;
   border-radius: 4px;
-  background: #1769c2;
+  background: #191919;
   color: #fff;
   font-size: .74rem;
   font-weight: 700;
@@ -1878,7 +1878,7 @@ body { background: #f7f9fc; }
 
 .new-tv-section #new-tv-title {
   margin: 0 0 12px;
-  color: #082d5b;
+  color: #191919;
   font-size: clamp(2rem, 3.2vw, 2.8rem);
   font-weight: 700;
   line-height: 1.08;
@@ -1888,7 +1888,7 @@ body { background: #f7f9fc; }
 .new-tv-section .section-intro-description {
   max-width: 680px;
   margin: 0;
-  color: #56687c;
+  color: #191919;
   font-size: .98rem;
   line-height: 1.7;
 }
@@ -1898,7 +1898,7 @@ body { background: #f7f9fc; }
 }
 
 .new-tv-section .old-tv-filter-label {
-  color: #082d5b;
+  color: #191919;
   font-size: .95rem;
   font-weight: 700;
 }
@@ -1917,10 +1917,10 @@ body { background: #f7f9fc; }
   min-height: 94px;
   gap: 4px;
   padding: 11px 9px 9px;
-  border: 1px solid #d9e3ee;
+  border: 1px solid #e2e2e2;
   border-radius: 5px;
   background: #fff;
-  color: #082d5b;
+  color: #191919;
   box-shadow: none;
   scroll-snap-align: start;
   transform: none;
@@ -1931,15 +1931,15 @@ body { background: #f7f9fc; }
 }
 
 .new-tv-section .new-tv-brand-card:hover {
-  border-color: #98bade;
+  border-color: #b5b5b5;
   background: #fff;
   box-shadow: none;
   transform: none;
 }
 
 .new-tv-section .new-tv-brand-card.is-active {
-  border-color: #1769c2;
-  background: #1769c2;
+  border-color: #191919;
+  background: #191919;
   color: #fff;
   box-shadow: none;
   transform: none;
@@ -1996,7 +1996,7 @@ body { background: #f7f9fc; }
   padding: 0;
   border: 0;
   background: transparent;
-  color: #617187;
+  color: #707070;
   font-size: .72rem;
   font-weight: 600;
 }
@@ -2010,7 +2010,7 @@ body { background: #f7f9fc; }
   display: grid;
   gap: 12px;
   padding: 14px 16px;
-  border: 1px solid #d9e3ee;
+  border: 1px solid #e2e2e2;
   border-radius: 6px;
   background: #fff;
 }
@@ -2020,7 +2020,7 @@ body { background: #f7f9fc; }
 }
 
 .new-tv-section .tv-series-filter__heading p:last-child {
-  color: #64748b;
+  color: #737373;
   font-size: .72rem;
 }
 
@@ -2033,11 +2033,11 @@ body { background: #f7f9fc; }
 .new-tv-section .series-filter-button,
 .new-tv-section .new-tv-size-pill {
   min-height: 34px;
-  border: 1px solid #cdd9e6;
+  border: 1px solid #d7d7d7;
   border-radius: 5px;
   padding: 7px 11px;
   background: #fff;
-  color: #38516d;
+  color: #191919;
   font-size: .75rem;
   font-weight: 600;
   box-shadow: none;
@@ -2048,8 +2048,8 @@ body { background: #f7f9fc; }
 .new-tv-section .series-filter-button.is-active,
 .new-tv-section .new-tv-size-pill:hover,
 .new-tv-section .new-tv-size-pill.is-active {
-  border-color: #1769c2;
-  background: #1769c2;
+  border-color: #191919;
+  background: #191919;
   color: #fff;
   transform: none;
 }
@@ -2062,7 +2062,7 @@ body { background: #f7f9fc; }
 
 .new-tv-section .section-product-count {
   margin: 0;
-  color: #64748b;
+  color: #737373;
   font-size: .78rem;
   font-weight: 600;
 }
@@ -2080,18 +2080,18 @@ body { background: #f7f9fc; }
   overflow: hidden;
   gap: 0;
   padding: 9px;
-  border: 1px solid #d9e3ee;
+  border: 1px solid #e2e2e2;
   border-radius: 14px;
   background: #fff;
-  color: #082d5b;
+  color: #191919;
   box-shadow: 0 5px 16px rgba(8, 45, 91, .045);
   text-decoration: none;
 }
 
 .tv-catalog-section .tv-catalog-card:hover {
-  border-color: #9fbddd;
+  border-color: #b9b9b9;
   box-shadow: 0 8px 22px rgba(8, 45, 91, .08);
-  color: #082d5b;
+  color: #191919;
   transform: translateY(-2px);
 }
 
@@ -2185,13 +2185,13 @@ body { background: #f7f9fc; }
 }
 
 .tv-catalog-section .tv-catalog-card__brand {
-  color: #1769c2;
+  color: #191919;
   font-weight: 700;
   text-transform: uppercase;
 }
 
 .tv-catalog-section .tv-catalog-card__model {
-  color: #758397;
+  color: #828282;
   font-weight: 600;
 }
 
@@ -2202,7 +2202,7 @@ body { background: #f7f9fc; }
   overflow: hidden;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
-  color: #082d5b;
+  color: #191919;
   font-size: .91rem;
   font-weight: 700;
   line-height: 1.43;
@@ -2211,7 +2211,7 @@ body { background: #f7f9fc; }
 .tv-catalog-section .tv-catalog-card__summary {
   margin: 7px 0 0;
   overflow: hidden;
-  color: #64748b;
+  color: #737373;
   font-size: .73rem;
   line-height: 1.35;
   text-overflow: ellipsis;
@@ -2228,7 +2228,7 @@ body { background: #f7f9fc; }
 }
 
 .tv-catalog-section .tv-catalog-card__price strong {
-  color: #dc1f3b;
+  color: #191919;
   font-size: 1.08rem;
   font-weight: 700;
   line-height: 1.2;
@@ -2236,7 +2236,7 @@ body { background: #f7f9fc; }
 
 .tv-catalog-section .tv-catalog-card__price del {
   overflow: hidden;
-  color: #8a96a6;
+  color: #959595;
   font-size: .67rem;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -2249,10 +2249,10 @@ body { background: #f7f9fc; }
 .new-tv-section .load-more-button {
   min-height: 42px;
   border-width: 1px;
-  border-color: #1769c2;
+  border-color: #191919;
   border-radius: 10px;
   padding: 9px 20px;
-  color: #1769c2;
+  color: #191919;
   font-size: .82rem;
 }
 
@@ -2349,9 +2349,9 @@ body { background: #f7f9fc; }
   box-sizing: border-box;
   width: 0;
   height: 0;
-  border: 1px solid #8db2da;
+  border: 1px solid #adadad;
   border-radius: 7px;
-  background: #f4f8fd;
+  background: #f8f8f8;
   opacity: 0;
   pointer-events: none;
   transform: translate3d(0, 0, 0);
@@ -2372,8 +2372,8 @@ body { background: #f7f9fc; }
 }
 
 .tv-catalog-section :is([data-old-tv-brand-row], [data-new-tv-brand-row]) > .brand-selection-indicator.is-all-selection {
-  border-color: #082d5b;
-  background: #082d5b;
+  border-color: #191919;
+  background: #191919;
 }
 
 .tv-catalog-section :is([data-old-tv-brand-row], [data-new-tv-brand-row]) > .brand-selection-indicator::after {
@@ -2384,12 +2384,12 @@ body { background: #f7f9fc; }
   left: 15px;
   height: 2px;
   border-radius: 1px;
-  background: #1769c2;
+  background: #191919;
   transition: background-color .18s ease;
 }
 
 .tv-catalog-section :is([data-old-tv-brand-row], [data-new-tv-brand-row]) > .brand-selection-indicator.is-all-selection::after {
-  background: #4fa1f0;
+  background: #949494;
 }
 
 .tv-catalog-section :is([data-old-tv-brand-row], [data-new-tv-brand-row]).has-brand-selection-motion
@@ -2421,10 +2421,10 @@ body { background: #f7f9fc; }
   max-height: 50px;
   gap: 10px;
   padding: 0 14px;
-  border: 1px solid #d9e3ee;
+  border: 1px solid #e2e2e2;
   border-radius: 7px;
   background: #fff;
-  color: #173b66;
+  color: #191919;
   font: inherit;
   box-shadow: none;
   scroll-snap-align: start;
@@ -2441,18 +2441,18 @@ body { background: #f7f9fc; }
 
 .tv-catalog-section .old-tv-brand-card:hover,
 .tv-catalog-section .new-tv-brand-card:hover {
-  border-color: #9cb9d8;
-  background: #f7faff;
-  color: #082d5b;
+  border-color: #b5b5b5;
+  background: #fafafa;
+  color: #191919;
   box-shadow: none;
   transform: none;
 }
 
 .tv-catalog-section .old-tv-brand-card.is-active,
 .tv-catalog-section .new-tv-brand-card.is-active {
-  border-color: #8db2da;
-  background: #f4f8fd;
-  color: #082d5b;
+  border-color: #adadad;
+  background: #f8f8f8;
+  color: #191919;
   box-shadow: none;
   transform: none;
 }
@@ -2466,17 +2466,17 @@ body { background: #f7f9fc; }
   left: 15px;
   height: 2px;
   border-radius: 1px;
-  background: #1769c2;
+  background: #191919;
 }
 
 .tv-catalog-section .old-tv-brand-card--all.is-active {
-  border-color: #082d5b;
-  background: #082d5b;
+  border-color: #191919;
+  background: #191919;
   color: #fff;
 }
 
 .tv-catalog-section .old-tv-brand-card--all.is-active::after {
-  background: #4fa1f0;
+  background: #949494;
 }
 
 .tv-catalog-section .old-tv-brand-card:focus-visible,
@@ -2615,8 +2615,8 @@ body { background: #f7f9fc; }
   border: 0;
   border-radius: 4px;
   padding: 0 5px;
-  background: #edf3f9;
-  color: #385776;
+  background: #f2f2f2;
+  color: #191919;
   font-size: .68rem;
   font-weight: 700;
   line-height: 1;
@@ -2624,8 +2624,8 @@ body { background: #f7f9fc; }
 
 .tv-catalog-section .old-tv-brand-card.is-active .old-tv-brand-card__count,
 .tv-catalog-section .new-tv-brand-card.is-active .old-tv-brand-card__count {
-  background: #e2edf8;
-  color: #173b66;
+  background: #ebebeb;
+  color: #191919;
 }
 
 .tv-catalog-section .old-tv-brand-card--all.is-active .old-tv-brand-card__count {
@@ -2648,7 +2648,7 @@ body { background: #f7f9fc; }
   width: 100%;
   min-height: 12px;
   margin-top: 1px;
-  color: #6f89a5;
+  color: #858585;
 }
 
 .tv-catalog-section .brand-scroll-indicator[hidden] {
@@ -2666,7 +2666,7 @@ body { background: #f7f9fc; }
   border-radius: 0;
   padding: 0;
   background: transparent;
-  color: currentColor;
+  color: #545454;
   font: inherit;
   font-size: .76rem;
   font-weight: 700;
@@ -2676,11 +2676,11 @@ body { background: #f7f9fc; }
 }
 
 .tv-catalog-section .brand-scroll-indicator__arrow:hover {
-  color: #245b91;
+  color: #191919;
 }
 
 .tv-catalog-section .brand-scroll-indicator__arrow:disabled {
-  color: #b9c8d7;
+  color: #707070;
   cursor: default;
 }
 
@@ -2706,7 +2706,7 @@ body { background: #f7f9fc; }
   left: 0;
   height: 4px;
   border-radius: 2px;
-  background: #dce6f0;
+  background: #e5e5e5;
 }
 
 .tv-catalog-section .brand-scroll-indicator__thumb {
@@ -2715,13 +2715,13 @@ body { background: #f7f9fc; }
   left: 0;
   height: 4px;
   border-radius: 2px;
-  background: #6689ad;
+  background: #848484;
   will-change: transform;
   cursor: grab;
 }
 
 .tv-catalog-section .brand-scroll-indicator.is-dragging .brand-scroll-indicator__thumb {
-  background: #416f9d;
+  background: #191919;
   cursor: grabbing;
 }
 
@@ -2789,7 +2789,7 @@ body { background: #f7f9fc; }
   grid-template-columns: none;
   gap: 0;
   padding: 16px;
-  border: 1px solid #d8e3ee;
+  border: 1px solid #e1e1e1;
   border-radius: 10px;
   background: #f8fbfe;
   box-shadow: none;
@@ -2813,7 +2813,7 @@ body { background: #f7f9fc; }
 :is(.old-tv-section .old-tv-secondary-filters, .new-tv-section .new-tv-secondary-filters):has(.tv-series-filter--section:not([hidden])) .tv-section-size-filter {
   margin-top: 18px;
   padding-top: 18px;
-  border-top: 1px solid #dce6ef;
+  border-top: 1px solid #e4e4e4;
 }
 
 :is(.old-tv-section .old-tv-secondary-filters, .new-tv-section .new-tv-secondary-filters) .tv-series-filter__heading {
@@ -2824,7 +2824,7 @@ body { background: #f7f9fc; }
 
 :is(.old-tv-section .old-tv-secondary-filters, .new-tv-section .new-tv-secondary-filters) .old-tv-filter-label {
   margin: 0;
-  color: #082d5b;
+  color: #191919;
   font-size: 1rem;
   font-weight: 700;
   line-height: 1.3;
@@ -2832,7 +2832,7 @@ body { background: #f7f9fc; }
 
 :is(.old-tv-section .old-tv-secondary-filters, .new-tv-section .new-tv-secondary-filters) .tv-series-filter__heading p:last-child {
   margin: 0;
-  color: #687b90;
+  color: #606060;
   font-size: .77rem;
   font-weight: 500;
   line-height: 1.4;
@@ -2871,11 +2871,11 @@ body { background: #f7f9fc; }
   max-height: 42px;
   gap: 6px;
   aspect-ratio: auto;
-  border: 1px solid #cbd9e7;
+  border: 1px solid #d7d7d7;
   border-radius: 7px;
   padding: 0 14px;
   background: #fff;
-  color: #173b63;
+  color: #191919;
   font: inherit;
   font-size: .84rem;
   font-weight: 600;
@@ -2888,17 +2888,17 @@ body { background: #f7f9fc; }
 
 :is(.old-tv-section .old-tv-secondary-filters, .new-tv-section .new-tv-secondary-filters) .tv-series-pill:not(.is-active):not(:disabled):hover,
 :is(.old-tv-section .old-tv-secondary-filters, .new-tv-section .new-tv-secondary-filters) .old-tv-size-pill:not(.is-active):not(:disabled):hover {
-  border-color: #87a9ca;
-  background: #f1f6fb;
-  color: #082d5b;
+  border-color: #a4a4a4;
+  background: #f5f5f5;
+  color: #191919;
   box-shadow: none;
   transform: none;
 }
 
 :is(.old-tv-section .old-tv-secondary-filters, .new-tv-section .new-tv-secondary-filters) .tv-series-pill.is-active,
 :is(.old-tv-section .old-tv-secondary-filters, .new-tv-section .new-tv-secondary-filters) .old-tv-size-pill.is-active {
-  border-color: #0b4f9c;
-  background: #0b4f9c;
+  border-color: #191919;
+  background: #191919;
   color: #fff;
   box-shadow: none;
   transform: none;
@@ -2930,8 +2930,8 @@ body { background: #f7f9fc; }
   border: 0;
   border-radius: 3px;
   padding: 0 4px;
-  background: #eaf1f7;
-  color: #5c748d;
+  background: #f0f0f0;
+  color: #606060;
   font-size: .68rem;
   font-weight: 700;
   line-height: 1;
