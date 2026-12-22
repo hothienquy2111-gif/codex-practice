@@ -1,0 +1,85 @@
+(() => {
+  const escape = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+  const brands = [
+    { name: 'Samsung', logo: 'assets/brands/samsung.png', wide: true },
+    { name: 'LG', logo: 'assets/brands/lg.png', wide: true },
+    { name: 'Sony', logo: 'assets/brands/sony.png', wide: true },
+    { name: 'Toshiba', logo: 'assets/brands/toshiba.png', wide: true },
+    { name: 'Hisense', logo: 'assets/brands/hisense.svg', wide: true },
+    { name: 'TCL', logo: 'assets/brands/tcl.png', wide: true },
+    { name: 'Panasonic', logo: 'assets/brands/panasonic.png', wide: true },
+    { name: 'Sharp', logo: 'assets/brands/sharp.png', wide: true },
+    { name: 'Xiaomi', logo: 'assets/brands/xiaomi.png', wide: true },
+    { name: 'Casper', logo: 'assets/v3/branding/casper.webp', wide: true },
+    { name: 'Coocaa', logo: 'assets/v3/branding/coocaa.webp', wide: true },
+    { name: 'Skyworth', logo: 'assets/v3/branding/skyworth.webp', wide: true },
+    { name: 'Philips', logo: 'assets/v3/branding/philips.webp', wide: true },
+    { name: 'Hitachi', logo: 'assets/v3/branding/hitachi.webp', wide: true },
+  ];
+  const logos = new Map(brands.map(({name,logo})=>[name.toLowerCase(), '/'+logo]));
+  function brandMarkup(brand) {
+    const name = String(brand ?? '').trim();
+    const src = logos.get(name.toLowerCase());
+    return src ? '<img class="am-card-logo" src="'+src+'" alt="'+escape(name)+'" decoding="async">' : escape(name);
+  }
+  const paths = {
+    message:'M3 21l1.4-4.2A9 9 0 1 1 7.2 19.6z',
+    pin:'M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0z M15 10a3 3 0 1 1-6 0 3 3 0 1 1 6 0',
+    repeat:'M16 2l4 4-4 4 M20 6H7a4 4 0 0 0-4 4v2 M8 22l-4-4 4-4 M4 18h13a4 4 0 0 0 4-4v-2',
+    headset:'M3 14v-3a9 9 0 0 1 18 0v7a3 3 0 0 1-3 3h-6 M3 12h4v6H5a2 2 0 0 1-2-2z M21 12h-4v6h4',
+    tv:'M3 4h18v13H3z M8 21h8 M12 17v4',
+    shield:'M12 2l8 4v6c0 5-3.5 8-8 10-4.5-2-8-5-8-10V6z M8.5 12l2.5 2.5 5-5',
+    truck:'M2 5h13v12H8 M15 9h4l3 5v3h-2 M2 17h2 M8 17a2 2 0 1 1-4 0 2 2 0 0 1 4 0 M20 17a2 2 0 1 1-4 0 2 2 0 0 1 4 0',
+    grid:'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z',
+    tag:'M3 3h8l10 10-8 8L3 11z M7.5 7.5h.01',
+    phone:'M5 3h4l2 5-3 2a12 12 0 0 0 6 6l2-3 5 2v4c0 2-2 2-4 2A18 18 0 0 1 3 7c0-2 0-4 2-4z',
+    arrow:'M3 12h17m-6-6 6 6-6 6'
+  };
+  const icon = name => '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="'+paths[name]+'"/></svg>';
+  const priceAmount = value => {
+    const plain = String(value ?? '').trim().replace(/\s*(?:đ|₫|VND)$/i,'');
+    if (!/^(?:\d+|\d{1,3}(?:\.\d{3})+)$/.test(plain)) return null;
+    const amount = Number(plain.replaceAll('.',''));
+    return Number.isSafeInteger(amount) && amount > 0 ? amount : null;
+  };
+  const format = amount => new Intl.NumberFormat('vi-VN').format(amount)+'đ';
+  const safeUrl = src => /^(?:https?:\/\/|\/(?!\/)|[a-z0-9][a-z0-9._-]*(?:[/?]|\.html)|#)/i.test(src || '') ? escape(src) : '';
+  function render(p, {href='', attrs='', classes='', compact=false, campaign=false, actions='', sticker=''} = {}) {
+    const name = p.fullName || p.full_name || p.name || p.model || 'Sản phẩm';
+    const type = p.type || '';
+    const used = type === 'Tivi cũ';
+    const fresh = type === 'Tivi mới';
+    const price = priceAmount(p.price);
+    const old = priceAmount(p.oldPrice ?? p.old_price);
+    const hasOld = price !== null && old !== null && old > price;
+    const percent = hasOld && used ? Math.round((old-price)/old*100) : 0;
+    const status = p.condition || '';
+    const url = safeUrl(href);
+    const image = safeUrl(p.image);
+    const link = url && !actions;
+    const tag = link ? 'a' : 'article';
+    const warranty = warrantyFor(p);
+    const imageMarkup = image ? '<img class="am-card-image product-card__image" src="'+image+'" alt="" width="480" height="310" loading="lazy" decoding="async"><span class="am-image-empty">Ảnh đang cập nhật</span>' : '<span class="am-image-empty">Ảnh đang cập nhật</span>';
+    return '<'+tag+' class="am-card '+classes+(fresh?' am-card-new':'')+(compact?' am-card-compact':'')+(campaign?' am-card-campaign':'')+'" '+attrs+(link?' href="'+url+'"':'')+'>'
+      +'<div class="am-card-media product-card__media">'+imageMarkup+(type && !compact?'<span class="am-card-badge">'+escape(type)+'</span>':'')+sticker+'</div>'
+      +'<div class="am-card-body"><div class="am-card-identity"><span>'+brandMarkup(p.brand)+'</span><span>'+escape(p.model)+'</span></div>'
+      +'<h3 class="am-card-title" title="'+escape(name)+'">'+escape(name)+'</h3>'
+      +(!compact?'<div class="am-card-meta">'+(p.size ? '<span>'+icon('tv')+escape(p.size)+'</span>':'')+(status ? '<span class="'+(p.inStock || status === 'Còn hàng'?'am-in-stock':'')+'">'+escape(status)+'</span>':'')+'</div>':'')
+      +(fresh && !compact?'<div class="am-mini-benefits"><span>'+icon('shield')+'Bảo hành '+escape(warranty)+'</span><span>'+icon('truck')+'Giao hàng tận nơi</span></div>':'')
+      +'<div class="am-card-price"><strong>'+escape(price===null ? p.price || 'Liên hệ' : format(price))+'</strong>'+(hasOld?'<del>'+format(old)+'</del>':'')+(percent>0?'<span class="am-discount">−'+percent+'%</span>':'')+'</div>'
+      +'</div>'+actions+'</'+tag+'>';
+  }
+  function warrantyFor(p) {
+    const type = String(p.type || '').trim().toLowerCase();
+    if (type === 'tivi mới') return p.warranty || '2 năm';
+    if (type === 'tivi cũ màn mới') return '6 tháng';
+    if (type === 'tivi cũ') {
+      return /^màn(?: hình)? mới$/iu.test(String(p.condition || '').trim())
+        ? '6 tháng' : 'Xác nhận theo từng máy';
+    }
+    return p.warranty || '';
+  }
+  const api = Object.freeze({ render, icon, priceAmount, brands, brandMarkup, warrantyFor });
+  if (typeof module !== 'undefined') module.exports = api;
+  else window.AnhMinhCard = api;
+})();

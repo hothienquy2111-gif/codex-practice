@@ -11,9 +11,10 @@ const EXPECTED_ACTIONS = new Map([
   ['peter-evans/create-pull-request', '22a9089034f40e5a961c8808d113e2c98fb63676'],
 ]);
 
-const blockBetween = (source, start, end) => source.match(new RegExp(`^${start}:\\s*\\n([\\s\\S]*?)(?=^${end}:)`, 'm'))?.[1] || '';
+const blockBetween = (source, start, end) => source.match(new RegExp(`^${start}:[ \\t]*\\r?\\n([\\s\\S]*?)(?=^${end}:)`, 'm'))?.[1] || '';
 
-export const validateProductSeoWorkflowSource = (source) => {
+export const validateProductSeoWorkflowSource = (sourceText) => {
+  const source = String(sourceText).replace(/\r\n?/g, '\n');
   const errors = [];
   const triggerBlock = blockBetween(source, 'on', 'permissions');
   const triggerNames = [...triggerBlock.matchAll(/^  ([a-z_]+):/gm)].map((match) => match[1]);

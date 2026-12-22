@@ -88,9 +88,9 @@ export const buildTitle = (product) => {
 
 export const buildDescription = (product) => {
   const source = String(product.description || '').replace(/\s+/g, ' ').trim();
-  const fallback = [product.brand, product.model, product.size].filter(Boolean).join(' ') || product.fullName;
-  const description = source || `${fallback} tại Anh Minh Store Đà Nẵng. Xem hình ảnh, thông tin sản phẩm và tư vấn lựa chọn phù hợp.`;
-  return description.length > 160 ? `${description.slice(0, 157).trimEnd()}...` : description;
+  if (source) return source;
+  const identity = [product.brand, product.model, product.size].filter(Boolean).join(' ') || 'Thông tin sản phẩm';
+  return `${identity}. Liên hệ Anh Minh Store để xác nhận giá, tình trạng và chính sách áp dụng.`;
 };
 
 export const getBrandSlug = (brand) => slugify(brand);

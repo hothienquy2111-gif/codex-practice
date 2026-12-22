@@ -7,12 +7,13 @@
   const STATE_KEY = 'anhMinhSalesAssistantState';
   const AM_CHATBOT_HISTORY_VERSION = 'smart-sales-v13';
   const MAX_HISTORY = 20;
-  const AVATAR_SRC = 'linh%20v%E1%BA%ADt%20AM.jpeg';
-  const REPAIR_PHONES = ['0905111223', '0774111223'];
-  const SALES_PHONES = ['0702386544', '0389660779'];
+  const AVATAR_SRC = '/assets/anh-minh-chatbot-256.webp';
+  const OFFICIAL_PHONES = Object.freeze(['0905111223', '0774111223']);
+  const REPAIR_PHONES = OFFICIAL_PHONES;
+  const SALES_PHONES = OFFICIAL_PHONES;
   const HOTLINE = REPAIR_PHONES[0];
-  const STORE_ADDRESSES = ['100 Tiểu La, Hải Châu, Đà Nẵng', '540B Nguyễn Hữu Thọ, Cẩm Lệ, Đà Nẵng'];
-  const WORKING_HOURS = '8:00 - 20:00 hằng ngày';
+  const STORE_ADDRESSES = ['100 Tiểu La, Đà Nẵng'];
+  const WORKING_HOURS = '08:00–11:30 và 14:30–17:30';
   const QUICK_REPLIES = [
     'TV dưới 5 triệu',
     'Samsung 55 inch',
@@ -3017,18 +3018,11 @@
   const buildPhoneReply = (normalizedMessage = '') => {
     const preferRepair = hasAny(normalizedMessage, ['sua', 'ky thuat', 'bao hanh', 'loi', 'hong', 'man hinh', 'nguon']);
     const preferSales = hasAny(normalizedMessage, ['mua', 'ban', 'thu doi', 'thu cu', 'doi moi', 'tu van mua', 'gia']);
-    const lines = preferRepair && !preferSales
-      ? [
-        `Sửa chữa - kỹ thuật - bảo hành: ${formatPhoneGroup(REPAIR_PHONES)}`,
-        `Tư vấn mua bán - thu đổi tivi: ${formatPhoneGroup(SALES_PHONES)}`,
-      ]
-      : [
-        `Tư vấn mua bán - thu đổi tivi: ${formatPhoneGroup(SALES_PHONES)}`,
-        `Sửa chữa - kỹ thuật - bảo hành: ${formatPhoneGroup(REPAIR_PHONES)}`,
-      ];
+    const preferred = preferRepair && !preferSales ? 'sửa chữa' : 'mua bán và dịch vụ';
+    const lines = [`Hotline chính thức (${preferred}; dùng chung cho các hoạt động): ${formatPhoneGroup(SALES_PHONES)}`];
     return {
       id: 'contact_phone',
-      text: `Dạ anh/chị liên hệ Anh Minh Store theo nhóm số phù hợp ạ:\n${lines.join('\n')}\nNếu cần kiểm tra hàng hoặc tình trạng máy trước khi ghé, mình nên gọi/nhắn Zalo trước nha.`,
+      text: `Dạ anh/chị liên hệ Anh Minh Store qua hotline chính thức ạ:\n${lines.join('\n')}\nNếu cần kiểm tra hàng hoặc tình trạng máy trước khi ghé, mình nên gọi/nhắn Zalo trước nha.`,
       actions: contactActions(preferRepair && !preferSales ? 'repair' : 'sales'),
       products: [],
     };
@@ -3039,13 +3033,13 @@
     return {
       ...reply,
       id: 'contact_zalo',
-      text: `Dạ anh/chị có thể nhắn Zalo theo số phù hợp ạ:\nTư vấn mua bán - thu đổi tivi: ${formatPhoneGroup(SALES_PHONES)}\nSửa chữa - kỹ thuật - bảo hành: ${formatPhoneGroup(REPAIR_PHONES)}\nAnh/chị gửi thêm hình ảnh/model hoặc nhu cầu để shop hỗ trợ nhanh hơn nha.`,
+      text: `Dạ anh/chị có thể nhắn Zalo qua hai số chính thức dùng chung cho mua bán, tư vấn, sửa chữa, bảo hành và thu hư đổi mới: ${formatPhoneGroup(SALES_PHONES)}.\nAnh/chị gửi thêm hình ảnh/model hoặc nhu cầu để shop hỗ trợ nhanh hơn nha.`,
     };
   };
 
   const buildAddressHoursReply = (intentId = 'address') => ({
     id: intentId,
-    text: `Dạ Anh Minh Store có 2 cơ sở tại Đà Nẵng:\n1. ${STORE_ADDRESSES[0]}\n2. ${STORE_ADDRESSES[1]}\nThời gian làm việc: ${WORKING_HOURS}.\nBạn có thể gọi trước để bên mình kiểm tra tình trạng máy hoặc sản phẩm còn hàng trước khi ghé.`,
+    text: `Dạ Anh Minh Store hiện có một cơ sở tại Đà Nẵng: ${STORE_ADDRESSES[0]}.\nThời gian làm việc: ${WORKING_HOURS}.\nBạn có thể gọi trước để bên mình kiểm tra tình trạng máy hoặc sản phẩm còn hàng trước khi ghé.`,
     actions: [salesCallAction(true), salesZaloAction(false)],
     products: [],
   });
@@ -3072,11 +3066,12 @@
 
   const buildRepairReply = (normalizedMessage = '') => {
     const asksHomeService = hasAny(normalizedMessage, ['sua tai nha', 'sua tan nha', 'den nha sua', 'qua nha sua', 'co sua tai nha']);
+    const repairDetails = 'Việc sửa chữa thực hiện tại công ty; cửa hàng có nhận máy tại nhà khách hàng. Khu vực nhận máy và phí vận chuyển cần xác nhận trước. Nếu đồng ý sửa, miễn phí kiểm tra máy; nếu không sửa, phí kiểm tra từ 100.000 đến 150.000 đồng. Bảo hành sửa chữa 3 tháng; trường hợp thay mới linh kiện hoặc bộ phận bảo hành 6 tháng, phạm vi và điều kiện cụ thể cần xác nhận.';
     return {
       id: 'repair_tv',
       text: asksHomeService
-        ? `Dạ hiện cửa hàng không hỗ trợ sửa tivi tận nhà ạ. Anh/chị vui lòng mang máy đến cửa hàng, hoặc gửi trước hãng, kích thước và ảnh/video lỗi qua Zalo để kỹ thuật tư vấn cách xử lý.\nKỹ thuật - sửa chữa: ${formatPhoneGroup(REPAIR_PHONES)}. Bên em chỉ báo chi phí chính xác sau khi kiểm tra máy.`
-        : `Dạ bên em có hỗ trợ kiểm tra và sửa tivi tại Đà Nẵng. Anh/chị gửi giúp hãng, kích thước, tình trạng lỗi và ảnh/video lỗi nếu có qua Zalo trước khi mang máy đến cửa hàng.\nKỹ thuật - sửa chữa: ${formatPhoneGroup(REPAIR_PHONES)}. Bên em chưa báo chi phí chính xác khi chưa kiểm tra máy.`,
+        ? `Dạ cửa hàng không sửa tivi tại nhà; việc sửa chữa thực hiện tại công ty. Cửa hàng có nhận máy tại nhà khách hàng, nhưng khu vực và phí vận chuyển cần gọi xác nhận trước ạ. ${repairDetails}\nHotline: ${formatPhoneGroup(REPAIR_PHONES)}.`
+        : `Dạ Anh Minh Store nhận sửa các hãng tivi phổ biến hiện hành; việc tiếp nhận model và lỗi cụ thể cần xác nhận. Anh/chị có thể gửi hãng, model và tình trạng lỗi qua Zalo để được hướng dẫn tiếp nhận. ${repairDetails}\nHotline: ${formatPhoneGroup(REPAIR_PHONES)}.`,
       actions: [repairZaloAction(true), repairCallAction(false)],
       products: [],
     };
@@ -3086,10 +3081,10 @@
     const asksNew = hasAny(normalizedMessage, ['tivi moi', 'tv moi', 'hang moi', 'moi 100']);
     const asksUsed = hasAny(normalizedMessage, ['tivi cu', 'tv cu', 'da qua su dung', 'second hand']);
     const asksRepaired = hasAny(normalizedMessage, ['sau sua', 'qua sua chua', 'da sua', 'loi da sua']);
-    let policy = 'Tivi mới bảo hành 2 năm; tivi cũ có thời hạn riêng theo từng sản phẩm; phần lỗi đã sửa được bảo hành 6 tháng theo chính sách hiện đăng trên website.';
+    let policy = 'Tivi mới bảo hành 2 năm, tivi cũ màn mới bảo hành 6 tháng. Sửa chữa bảo hành 3 tháng; thay mới linh kiện hoặc bộ phận bảo hành 6 tháng.';
     if (asksNew) policy = 'Tivi mới được bảo hành 2 năm theo chính sách hiện đăng trên website và điều kiện áp dụng của sản phẩm.';
-    if (asksUsed) policy = 'Tivi cũ có thời hạn bảo hành riêng theo từng sản phẩm, nên cần xem đúng trang chi tiết hoặc xác nhận với shop trước khi mua.';
-    if (asksRepaired) policy = 'Phần lỗi đã sửa được bảo hành 6 tháng theo chính sách hiện đăng trên website; phạm vi áp dụng cần đối chiếu tình trạng máy và phiếu sửa.';
+    if (asksUsed) policy = 'Tivi cũ màn mới bảo hành 6 tháng. Với tivi cũ khác, hãy xác nhận thời hạn theo từng sản phẩm.';
+    if (asksRepaired) policy = 'Sửa chữa được bảo hành 3 tháng; trường hợp thay mới linh kiện hoặc bộ phận bảo hành 6 tháng. Phạm vi và điều kiện cụ thể cần đối chiếu với cửa hàng.';
     return {
       id: 'warranty',
       text: `Dạ ${policy}\nĐể kiểm tra đúng trường hợp, anh/chị gửi model TV, số điện thoại mua hàng và phiếu bảo hành/phiếu sửa nếu có. Bộ phận bảo hành: ${formatPhoneGroup(REPAIR_PHONES)}.`,
@@ -3100,7 +3095,7 @@
 
   const buildTradeInReply = () => ({
     id: 'trade_in',
-    text: `Dạ Anh Minh Store có hỗ trợ tư vấn thu cũ/đổi mới tivi ạ. Anh/chị gửi giúp em hãng, kích thước, model nếu có, tình trạng còn lên hình không và ảnh mặt trước/mặt sau/lỗi.\nShop sẽ kiểm tra rồi tư vấn giá sau, không báo giá mua lại chính xác nếu chưa xem tình trạng máy.\nTư vấn mua bán - thu đổi tivi: ${formatPhoneGroup(SALES_PHONES)}.`,
+    text: `Dạ Anh Minh Store có thể xem xét thu mua tivi hỏng thuộc các dòng phổ biến tùy từng trường hợp. Việc xem xét dựa trên tình trạng màn hình và khả năng màn hình hiển thị sáng. Anh/chị có thể bán tivi riêng, không bắt buộc mua hoặc đổi sang mẫu khác.\nShop cần xác nhận trường hợp cụ thể trước khi trao đổi phương án; không cam kết nhận mọi tivi hỏng hoặc báo giá chắc chắn chỉ qua ảnh.\nHotline Anh Minh Store: ${formatPhoneGroup(SALES_PHONES)}.`,
     actions: [salesCallAction(true), salesZaloAction(false)],
     products: [],
   });
@@ -3147,14 +3142,14 @@
 
   const buildStoreTrustReply = () => ({
     id: 'store_trust',
-    text: `Dạ Anh Minh Store là cửa hàng của Công ty kỹ thuật điện tử Anh Minh tại Đà Nẵng. Anh/chị có thể ghé xem trực tiếp tại:\n1. ${STORE_ADDRESSES[0]}\n2. ${STORE_ADDRESSES[1]}\nGiờ làm việc: ${WORKING_HOURS}.\nBảo hành sẽ tuỳ sản phẩm/tình trạng; mua bán - thu đổi gọi ${formatPhoneGroup(SALES_PHONES)}, sửa chữa - bảo hành gọi ${formatPhoneGroup(REPAIR_PHONES)} ạ.`,
+    text: `Dạ Anh Minh Store là cửa hàng của Công ty kỹ thuật điện tử Anh Minh tại Đà Nẵng. Anh/chị có thể ghé tại ${STORE_ADDRESSES[0]}.\nGiờ làm việc: ${WORKING_HOURS}. Hotline ${formatPhoneGroup(SALES_PHONES)} được dùng chung cho mua bán, tư vấn, sửa chữa, bảo hành và thu hư đổi mới. Bảo hành tùy sản phẩm hoặc trường hợp cụ thể ạ.`,
     actions: [salesCallAction(true), repairCallAction(false), salesZaloAction(false)],
     products: [],
   });
 
   const buildHumanSupportReply = () => ({
     id: 'human_support',
-    text: `Dạ nếu anh/chị muốn gặp nhân viên tư vấn trực tiếp, mình liên hệ giúp em theo nhóm số phù hợp ạ:\nTư vấn mua bán - thu đổi tivi: ${formatPhoneGroup(SALES_PHONES)}\nSửa chữa - kỹ thuật - bảo hành: ${formatPhoneGroup(REPAIR_PHONES)}`,
+    text: `Dạ nếu anh/chị muốn gặp nhân viên tư vấn trực tiếp, có thể gọi hoặc nhắn hai số chính thức dùng chung cho mua bán, tư vấn, sửa chữa, bảo hành và thu hư đổi mới: ${formatPhoneGroup(SALES_PHONES)}.`,
     actions: [salesCallAction(true), repairCallAction(false), salesZaloAction(false), repairZaloAction(false)],
     products: [],
   });
@@ -3359,7 +3354,7 @@
     }
 
     if (hasAny(normalizedMessage, ['thu cũ đổi mới', 'thu cũ', 'đổi tivi', 'đổi mới', 'bán tivi cũ', 'thu mua tivi cũ'])) {
-      return { text: 'Dạ có. Anh Minh Store hỗ trợ thu cũ đổi mới. Bạn có thể gửi hình ảnh tivi, model, kích thước, tình trạng máy và lỗi nếu có qua Zalo để được báo giá nhanh hơn.', actions: [contactChoiceAction('Liên hệ tư vấn thu đổi', 'sales', true)], products: [] };
+      return { text: 'Dạ Anh Minh Store xem xét thu mua tivi hỏng thuộc các dòng phổ biến tùy từng trường hợp. Khách có thể bán riêng, không bắt buộc mua hoặc đổi; việc xem xét dựa trên tình trạng màn hình và khả năng hiển thị sáng. Anh/chị liên hệ để cửa hàng xác nhận trường hợp cụ thể, không có cam kết báo giá chắc chắn chỉ qua ảnh.', actions: [contactChoiceAction('Liên hệ tư vấn thu đổi', 'sales', true)], products: [] };
     }
 
     if (hasAny(normalizedMessage, ['sửa tivi', 'sửa tv', 'tivi hỏng', 'không lên nguồn', 'mất hình', 'mất tiếng', 'màn hình sọc', 'bể màn', 'lỗi màn', 'đèn nền', 'main', 'bo nguồn'])) {
@@ -3375,7 +3370,7 @@
     }
 
     if (hasAny(normalizedMessage, ['địa chỉ', 'ở đâu', 'hotline', 'số điện thoại', 'liên hệ', 'cửa hàng', 'giờ làm', 'đà nẵng'])) {
-      return { text: 'Bạn có thể liên hệ Anh Minh Store qua hotline 0905111223 - 0774111223. Cơ sở 1: 100 Tiểu La, Hải Châu, Đà Nẵng. Cơ sở 2: 540B Nguyễn Hữu Thọ, Cẩm Lệ, Đà Nẵng.', actions: [callAction(), zaloAction()], products: [] };
+      return { text: `Bạn có thể liên hệ Anh Minh Store qua hotline ${formatPhoneGroup(SALES_PHONES)}. Cơ sở duy nhất hiện hoạt động: ${STORE_ADDRESSES[0]}. Giờ làm việc: ${WORKING_HOURS}.`, actions: [callAction(), zaloAction()], products: [] };
     }
 
     const brandReply = getBrandReply(normalizedMessage);

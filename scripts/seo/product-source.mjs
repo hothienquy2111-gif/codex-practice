@@ -32,6 +32,7 @@ export const normalizeText = (value = '') => String(value)
   .normalize('NFD')
   .replace(/[\u0300-\u036f]/g, '')
   .toLowerCase()
+  .replace(/đ/g, 'd')
   .replace(/\s+/g, ' ')
   .trim();
 
@@ -51,13 +52,43 @@ export const normalizeExternalUrl = (value = '') => {
   }
 };
 
-export const parsePrice = (value = '') => {
-  const source = String(value || '').trim();
-  if (!source || normalizeText(source).includes('lien he')) return null;
-  const digits = source.replace(/[^\d]/g, '');
-  if (!digits) return null;
-  const price = Number.parseInt(digits, 10);
-  return Number.isSafeInteger(price) && price > 0 ? price : null;
+export const normalizePrice = (value = '') => {
+  const source = String(value ?? '').trim();
+  if (!source) return { status: 'missing', value: null };
+  if (/^lien he[.!]?$/u.test(normalizeText(source))) return { status: 'contact', value: null };
+
+  const amount = source.replace(/\s*[đ₫]\s*$/iu, '').trim();
+  const isPlainInteger = /^\d+$/.test(amount);
+  const isGroupedVnd = /^\d{1,3}(?:\.\d{3})+$/.test(amount);
+  if (!isPlainInteger && !isGroupedVnd) return { status: 'invalid', value: null };
+
+  const digits = amount.replace(/\./g, '');
+  const price = Number(digits);
+  if (!Number.isSafeInteger(price) || price <= 0) return { status: 'invalid', value: null };
+  return { status: 'valid', value: price };
+};
+
+export const parsePrice = (value = '') => normalizePrice(value).value;
+
+export const formatPrice = (value) => {
+  if (!Number.isSafeInteger(value) || value <= 0) return '';
+  return new Intl.NumberFormat('vi-VN', { maximumFractionDigits: 0 }).format(value);
+};
+
+export const validatePriceRepresentations = ({ sourcePrice, displayPrice, offerPrice } = {}) => {
+  const source = normalizePrice(sourcePrice);
+  const display = normalizePrice(displayPrice);
+  const issues = [];
+
+  if (source.status === 'invalid') issues.push('invalid_source_price');
+  if (source.status === 'valid') {
+    if (display.status !== 'valid' || display.value !== source.value) issues.push('display_price_mismatch');
+    if (offerPrice !== source.value) issues.push('offer_price_mismatch');
+  } else {
+    if (display.status === 'valid') issues.push('display_price_without_source');
+    if (offerPrice !== null && offerPrice !== undefined) issues.push('offer_price_without_source');
+  }
+  return issues;
 };
 
 const normalizeImages = (product = {}) => {
@@ -87,7 +118,7 @@ const conditionFromType = (type = '') => {
   return '';
 };
 
-const normalizedRecord = (product = {}) => {
+export const normalizeProductRecord = (product = {}) => {
   const id = String(product.id || '').trim();
   const fullName = String(product.full_name || product.fullName || product.name || product.model || '').trim();
   const brand = String(product.brand || '').trim();
@@ -112,9 +143,10 @@ const normalizedRecord = (product = {}) => {
     conditionType: conditionFromType(type),
     category: String(product.category || '').trim(),
     subcategory: String(product.subcategory || '').trim(),
-    price: String(product.price || '').trim(),
+    price: String(product.price ?? '').trim(),
     priceValue: parsePrice(product.price),
-    oldPrice: String(product.old_price || product.oldPrice || '').trim(),
+    priceStatus: normalizePrice(product.price).status,
+    oldPrice: String(product.old_price ?? product.oldPrice ?? '').trim(),
     description,
     features,
     images,
@@ -172,7 +204,7 @@ export const fetchPublicProducts = async ({ configPath } = {}) => {
   }
   if (rows.length !== total) throw new Error('Public catalog không đầy đủ; dừng để giữ output cũ.');
   const ids = new Set();
-  const records = rows.map(normalizedRecord).sort((left, right) => left.id.localeCompare(right.id, 'en'));
+  const records = rows.map(normalizeProductRecord).sort((left, right) => left.id.localeCompare(right.id, 'en'));
   for (const product of records) {
     if (!PRODUCT_ID_PATTERN.test(product.id)) throw new Error('Catalog có product ID không hợp lệ; dừng để giữ output cũ.');
     if (ids.has(product.id)) throw new Error('Catalog có product ID trùng; dừng để giữ output cũ.');
