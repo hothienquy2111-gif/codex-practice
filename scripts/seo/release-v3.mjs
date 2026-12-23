@@ -18,9 +18,16 @@ const targets = new Map([
 const digest = value => createHash('sha256').update(value).digest('hex');
 const check = (ok, id) => { if (!ok) throw new Error('V3 reconciliation required: ' + id); };
 
+// Normalize checkout line endings only; retain all other JSON formatting.
+const historyDigest = history => digest(history.replaceAll('\r\n', '\n'));
+
+export function assertRevisionBaseline(snapshot, history, map) {
+  check(snapshot?.historyHash === historyDigest(history) && snapshot.mapHash === digest(JSON.stringify(map)), 'baseline');
+}
+
 export async function generateRevision(capture = false) {
   const map = await readJson(join(dataDirectory, 'product-url-map.generated.json'));
-  const history = await readFile(join(dataDirectory, 'products.generated.json'));
+  const history = await readFile(join(dataDirectory, 'products.generated.json'), 'utf8');
   const stable = JSON.parse(history).products;
   let snapshot = await readJson(revision, null);
   if (capture) {
@@ -29,10 +36,10 @@ export async function generateRevision(capture = false) {
     const products = stable.map(old => live.find(p => p.id === old.id));
     check(products.every(p => p && isIndexableProduct(p)), 'missing stable product');
     snapshot = { version: 3, source: 'public_catalog', observedAt: new Date().toISOString(),
-      historyHash: digest(history), mapHash: digest(JSON.stringify(map)),
+      historyHash: historyDigest(history), mapHash: digest(JSON.stringify(map)),
       deferred: live.filter(p => !map[p.id]).map(p => p.id), products };
   }
-  check(snapshot?.historyHash === digest(history) && snapshot.mapHash === digest(JSON.stringify(map)), 'baseline');
+  assertRevisionBaseline(snapshot, history, map);
   const products = structuredClone(snapshot.products);
   check(products.length === 107 && stable.every(p => products.some(x => x.id === p.id)), 'ID set');
   // Scheduled runs must verify the pinned inputs against the current public catalog.
