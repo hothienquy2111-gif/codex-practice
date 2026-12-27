@@ -187,6 +187,8 @@
   let orders = [];
   let orderViewFilter = 'active';
   let isAdminVerified = false;
+  let dashboardUserId = null;
+  let closeAuthenticator = null;
   let idleTimeoutId = null;
   let idleWarningId = null;
   let authStateListenerAttached = false;
@@ -1135,6 +1137,8 @@
 
   const clearAdminState = () => {
     isAdminVerified = false;
+    dashboardUserId = null;
+    if (activeAdminTab === 'ai-import') setAdminTab('tv-products');
     isRoleRecheckPending = false;
     isPinRequestPending = false;
     pendingAdminUser = null;
@@ -1250,6 +1254,7 @@
   };
 
   const unlockAdminDashboard = async (user) => {
+    dashboardUserId = user.id;
     isAdminVerified = true;
     showDashboard(user);
     resetIdleTimer();
@@ -1935,8 +1940,56 @@
   };
 
 
+  // Enrollment is independent of the import service. MFA does not unlock imports.
+  const setupAuthenticator = async () => {
+    const root = document.getElementById('ai-authenticator');
+    const account = document.querySelector('[data-import-account]');
+    if (!root || !account || closeAuthenticator) return;
+    const expected = dashboardUserId;
+    let dispose;
+    let closed = false;
+    closeAuthenticator = () => {
+      closed = true;
+      dispose?.();
+      account.textContent = '';
+      closeAuthenticator = null;
+    };
+    const current = () => !closed && isAdminVerified && expected && dashboardUserId === expected && activeAdminTab === 'ai-import';
+    const authorized = async () => {
+      if (!current()) return null;
+      let valid = false;
+      try {
+        const user = await getVerifiedAdminUser();
+        valid = current() && user?.id === expected && (await getSecondaryPinStatus()).verified;
+        return current() && valid ? expected : null;
+      } finally {
+        if (current()) account.textContent = valid ? 'Tài khoản quản trị: Đã đăng nhập và xác minh PIN.' : 'Tài khoản quản trị: Cần xác minh lại.';
+      }
+    };
+    root.hidden = false;
+    const status = root.querySelector('[role=status]');
+    root.querySelector('[data-start]').hidden = true;
+    account.textContent = 'Tài khoản quản trị: Đang kiểm tra…';
+    status.textContent = 'Đang tải Authenticator…';
+    try {
+      if (!current() || !client?.auth?.mfa ||
+          !['https://www.anhminhstore.io.vn', 'https://anhminhstore.io.vn'].includes(location.origin) ||
+          new URL(client.supabaseUrl).origin !== 'https://urmpvtwmjsdptvhuains.supabase.co') {
+        throw new Error('MFA_UNAVAILABLE');
+      }
+      const { setup } = await import('./ai/authenticator.mjs?v=mfa1');
+      if (current()) dispose = setup(root, client, authorized);
+    } catch {
+      if (closed) return;
+      account.textContent = 'Tài khoản quản trị: Chưa xác minh phiên.';
+      status.textContent = 'Không tải được Authenticator. Hãy mở lại mục này trên trang Admin chính thức.';
+    }
+  };
+
   const setAdminTab = (tab = 'tv-products') => {
-    activeAdminTab = ['tv-products', 'home-products', 'orders', 'campaigns', 'banners'].includes(tab) ? tab : 'tv-products';
+    activeAdminTab = ['tv-products', 'home-products', 'orders', 'campaigns', 'banners', 'ai-import'].includes(tab) ? tab : 'tv-products';
+    if (isAdminVerified && activeAdminTab === 'ai-import') setupAuthenticator();
+    else closeAuthenticator?.();
     if (activeAdminTab === 'tv-products') currentProductArea = 'tv';
     if (activeAdminTab === 'home-products') currentProductArea = 'home';
     if (['tv-products', 'home-products'].includes(activeAdminTab)) {
@@ -3668,6 +3721,10 @@
     await endAdminSession();
   });
   dom.openFormButton?.addEventListener('click', () => openForm());
+  window.addEventListener('pagehide', () => closeAuthenticator?.());
+  window.addEventListener('pageshow', (event) => {
+    if (event.persisted && isAdminVerified && activeAdminTab === 'ai-import') setupAuthenticator();
+  });
   dom.adminTabs?.forEach((button) => button.addEventListener('click', () => setAdminTab(button.dataset.adminTab || 'tv-products')));
   dom.openCampaignPicker?.addEventListener('click', openCampaignPicker);
   document.querySelectorAll('[data-close-campaign-picker]').forEach((button) => button.addEventListener('click', closeCampaignPicker));
