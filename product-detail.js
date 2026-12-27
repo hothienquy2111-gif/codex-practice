@@ -498,7 +498,6 @@
 
   // Catalog build: no order form, handler or write path is shipped.
   const CATALOG_ONLY = true;
-  const catalogNotice = CATALOG_ONLY ? '<p role="note" data-catalog-only>Hiện website chỉ cung cấp thông tin sản phẩm. Chức năng đặt hàng trực tuyến đang tạm ngừng.</p>' : '';
 
   const clearGalleryAutoSlide = () => {
     if (activeGalleryTimerId) {
@@ -1016,7 +1015,6 @@
 
         ${dealPanel}
 
-        ${catalogNotice}
         <div class="product-detail__actions">
           <button class="btn btn--secondary" type="button" data-detail-compare aria-label="Thêm ${escapeDetailHtml(label)} vào so sánh">Thêm vào so sánh</button>
           <a class="btn btn--hotline" href="tel:0905111223" aria-label="Gọi tư vấn sản phẩm ${escapeDetailHtml(label)}">Gọi tư vấn</a>

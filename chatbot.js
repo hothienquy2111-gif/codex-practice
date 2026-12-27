@@ -5,7 +5,7 @@
   const HISTORY_KEY = 'anhMinhChatHistory';
   const HISTORY_VERSION_KEY = 'anhMinhChatHistoryVersion';
   const STATE_KEY = 'anhMinhSalesAssistantState';
-  const AM_CHATBOT_HISTORY_VERSION = 'catalog-only-v1';
+  const AM_CHATBOT_HISTORY_VERSION = 'showroom-v2';
   const MAX_HISTORY = 20;
   const AVATAR_SRC = '/assets/anh-minh-chatbot-256.webp';
   const OFFICIAL_PHONES = Object.freeze(['0905111223', '0774111223']);
@@ -24,7 +24,7 @@
   const FALLBACK_QUICK_REPLIES = ['TV dưới 5 triệu', 'Samsung 55 inch', 'TV QLED', 'Tivi cũ', 'Sửa tivi'];
   const SMART_RECOMMENDER_QUICK_REPLIES = ['Tivi dưới 10 triệu', 'Tivi 55 inch', 'Tivi mới', 'Tivi cũ', 'Phòng khách'];
   const WELCOME_MESSAGE = 'Chào anh/chị 👋 Mình là AM AI, trợ lý tự động của Anh Minh Store. Mình có thể lọc TV theo ngân sách, hãng, kích thước hoặc model. Ví dụ: “Samsung 55 inch dưới 12 triệu”.';
-  const START_MESSAGE = 'AM AI sẵn sàng tư vấn lại từ đầu ạ 👋 Bạn đang cần mua tivi mới, tivi cũ, hỏi bảo hành hay muốn tư vấn theo ngân sách?';
+  const START_MESSAGE = 'AM AI sẵn sàng tư vấn lại từ đầu ạ 👋 Bạn muốn tìm hiểu tivi mới, tivi cũ, hỏi bảo hành hay muốn tư vấn theo ngân sách?';
   const TV_BRANDS = ['samsung', 'lg', 'sony', 'toshiba', 'tcl', 'panasonic', 'sharp', 'xiaomi', 'casper', 'coocaa', 'skyworth', 'philips', 'hitachi', 'hisense'];
   const TV_BRAND_LABELS = {
     samsung: 'Samsung',
@@ -577,7 +577,7 @@
     },
     sony: {
       strengths: 'xử lý hình ảnh tự nhiên, chuyển động tốt và cảm giác hoàn thiện tốt',
-      note: 'giá thường cao hơn, nên so model cụ thể trước khi chốt',
+      note: 'giá thường cao hơn, nên so model cụ thể trước khi lựa chọn',
       quick: 'đáng cân nhắc nếu ưu tiên trải nghiệm lâu dài và ngân sách rộng',
     },
     lg: {
@@ -763,12 +763,12 @@
   const getZaloHref = (phone = SALES_PHONES[0]) => `https://zalo.me/${phone}`;
 
   const createAction = (label, href, primary = false, zaloChoice = false, contactChoice = '') => ({ label, type: 'link', href, primary, zaloChoice, contactChoice });
-  const callAction = (label = 'Gọi mua bán', phone = SALES_PHONES[0], primary = true) => createAction(label, `tel:${phone}`, primary);
+  const callAction = (label = 'Gọi tư vấn', phone = SALES_PHONES[0], primary = true) => createAction(label, `tel:${phone}`, primary);
   const repairCallAction = (primary = true) => callAction('Gọi sửa chữa', REPAIR_PHONES[0], primary);
-  const salesCallAction = (primary = true) => callAction('Gọi mua bán', SALES_PHONES[0], primary);
-  const zaloAction = (label = 'Nhắn Zalo mua bán', phone = SALES_PHONES[0], primary = false) => createAction(label, getZaloHref(phone), primary, true);
+  const salesCallAction = (primary = true) => callAction('Gọi tư vấn', SALES_PHONES[0], primary);
+  const zaloAction = (label = 'Nhắn Zalo tư vấn', phone = SALES_PHONES[0], primary = false) => createAction(label, getZaloHref(phone), primary, true);
   const repairZaloAction = (primary = false) => zaloAction('Nhắn Zalo sửa chữa', REPAIR_PHONES[0], primary);
-  const salesZaloAction = (primary = false) => zaloAction('Nhắn Zalo mua bán', SALES_PHONES[0], primary);
+  const salesZaloAction = (primary = false) => zaloAction('Nhắn Zalo tư vấn', SALES_PHONES[0], primary);
   const contactChoiceAction = (label, contactChoice, primary = false) => {
     const isRepair = contactChoice === 'repair';
     const phone = isRepair ? REPAIR_PHONES[0] : SALES_PHONES[0];
@@ -1489,7 +1489,7 @@
     if (need.usage?.includes('sports')) return 'Nếu ưu tiên xem bóng đá/phòng sáng';
     if (need.usage?.includes('movies')) return 'Nếu ưu tiên xem phim';
     if (need.budgetLabel) return `Với ngân sách ${need.budgetLabel}`;
-    return 'Chốt nhanh';
+    return 'Tóm lại';
   };
 
   const SERIES_PAIR_CONCLUSIONS = {
@@ -1527,10 +1527,10 @@
   const getSeriesConclusion = (seriesA, seriesB, need = {}) => {
     const pairConclusion = SERIES_PAIR_CONCLUSIONS[getPairKey(seriesA.key, seriesB.key)] || SERIES_PAIR_CONCLUSIONS[getOrderedPairKey(seriesA.key, seriesB.key)];
     if (pairConclusion) return `${getNeedConclusionPrefix(need)}: ${pairConclusion}`;
-    if (seriesA.profile.level === seriesB.profile.level) return `Chốt nhanh: hai dòng khá gần phân khúc, nên chọn theo model cụ thể, giá, bảo hành và hệ điều hành bạn thích dùng.`;
+    if (seriesA.profile.level === seriesB.profile.level) return `Tóm lại: hai dòng khá gần phân khúc, nên chọn theo model cụ thể, giá, bảo hành và hệ điều hành bạn thích dùng.`;
     const lower = seriesA.profile.level < seriesB.profile.level ? seriesA : seriesB;
     const higher = lower === seriesA ? seriesB : seriesA;
-    return `Chốt nhanh: muốn tiết kiệm thì ${buildSeriesEntityLabel(lower)} dễ tiếp cận hơn; muốn nâng chất lượng hình ảnh thì ${buildSeriesEntityLabel(higher)} đáng cân nhắc hơn.`;
+    return `Tóm lại: muốn tiết kiệm thì ${buildSeriesEntityLabel(lower)} dễ tiếp cận hơn; muốn nâng chất lượng hình ảnh thì ${buildSeriesEntityLabel(higher)} đáng cân nhắc hơn.`;
   };
 
   const shouldSuggestProductsAfterComparison = (need = {}) => Boolean(
@@ -1576,9 +1576,9 @@
 
   const getBrandConclusion = (brandA, brandB, need = {}) => {
     const conclusion = BRAND_PAIR_CONCLUSIONS[getPairKey(brandA.key, brandB.key)];
-    if (conclusion) return `Chốt nhanh: ${conclusion}`;
-    if (need.budgetLabel) return `Chốt nhanh: với ngân sách ${need.budgetLabel}, nên chọn model nào giá tốt hơn, bảo hành rõ hơn và đúng kích thước cần dùng.`;
-    return `Chốt nhanh: tuỳ ngân sách và nhu cầu, mình nên so model cụ thể; hãng nào có giá tốt hơn, bảo hành rõ hơn và đúng công nghệ cần dùng thì đáng chọn hơn.`;
+    if (conclusion) return `Tóm lại: ${conclusion}`;
+    if (need.budgetLabel) return `Tóm lại: với ngân sách ${need.budgetLabel}, nên chọn model nào giá tốt hơn, bảo hành rõ hơn và đúng kích thước cần dùng.`;
+    return `Tóm lại: tuỳ ngân sách và nhu cầu, mình nên so model cụ thể; hãng nào có giá tốt hơn, bảo hành rõ hơn và đúng công nghệ cần dùng thì đáng chọn hơn.`;
   };
 
   const buildBrandComparisonReply = (brandA, brandB, need = {}, message = '') => {
@@ -1600,7 +1600,7 @@
       `Dạ, ${brand.label} là hãng tivi, còn ${seriesLabel} là dòng/công nghệ nên mình nên so theo nhu cầu sử dụng ạ.`,
       `• ${brand.label}: thường mạnh về ${brand.profile.strengths}.`,
       `• ${seriesLabel}: thường mạnh về ${series.profile.strengths}; phù hợp ${series.profile.bestFor}.`,
-      `Chốt nhanh: nếu bạn thích hệ sinh thái/thương hiệu ${brand.label} thì chọn model ${brand.label} phù hợp ngân sách; nếu ưu tiên công nghệ ${series.label} thì so các mẫu có ${series.label} theo giá, bảo hành và kích thước.`,
+      `Tóm lại: nếu bạn thích hệ sinh thái/thương hiệu ${brand.label} thì chọn model ${brand.label} phù hợp ngân sách; nếu ưu tiên công nghệ ${series.label} thì so các mẫu có ${series.label} theo giá, bảo hành và kích thước.`,
     ].join('\n');
     const normalizedMessage = normalizeVietnameseText(message || need.normalizedMessage || '');
     return appendComparisonProductSuggestions({ text, actions: [zaloAction(), callAction()], products: [] }, message, need, normalizedMessage);
@@ -1672,7 +1672,7 @@
     const guideA = isSeriesComparison ? getDurabilitySeriesGuidance(entityA) : getDurabilityBrandGuidance(entityA);
     const guideB = isSeriesComparison ? getDurabilitySeriesGuidance(entityB) : getDurabilityBrandGuidance(entityB);
     const intro = isSeriesComparison
-      ? `Dạ ${labelA} và ${labelB} khác nhau về công nghệ nên không nên chốt đơn giản là cái nào bền hơn ạ.`
+      ? `Dạ ${labelA} và ${labelB} khác nhau về công nghệ nên khó kết luận loại nào bền hơn ạ.`
       : topic === 'ít lỗi'
         ? `Dạ AM AI không nên khẳng định hãng nào ít lỗi hơn tuyệt đối ạ, vì còn tuỳ model và cách sử dụng.`
         : `Dạ nếu nói về ${topic} thì mình nên so theo model cụ thể hơn là chỉ so theo hãng ạ.`;
@@ -1680,8 +1680,8 @@
       ? '\nNếu mua tivi cũ, nên ưu tiên máy đã kiểm tra kỹ, màn hình ổn và có bảo hành rõ.'
       : '';
     const closing = isSeriesComparison
-      ? `Chốt nhanh: ${guideA.quick}; ${guideB.quick}. Quan trọng nhất vẫn là chọn model phù hợp nhu cầu, môi trường dùng và có bảo hành rõ ạ.${oldTvLine}`
-      : `Chốt nhanh: ${guideA.quick}; còn ${guideB.quick}. Quan trọng nhất vẫn là chọn model có bảo hành rõ, nơi bán hỗ trợ tốt và phù hợp ngân sách hơn là chỉ chọn theo hãng ạ.${oldTvLine}`;
+      ? `Tóm lại: ${guideA.quick}; ${guideB.quick}. Quan trọng nhất vẫn là chọn model phù hợp nhu cầu, môi trường dùng và có bảo hành rõ ạ.${oldTvLine}`
+      : `Tóm lại: ${guideA.quick}; còn ${guideB.quick}. Quan trọng nhất vẫn là chọn model có bảo hành rõ, nơi bán hỗ trợ tốt và phù hợp ngân sách hơn là chỉ chọn theo hãng ạ.${oldTvLine}`;
     const text = [
       intro,
       `• ${labelA}: ${guideA.strengths}. Lưu ý: ${guideA.note}.`,
@@ -2434,7 +2434,7 @@
     if (isBudgetRefusal(normalizedMessage)) {
       return {
         id: 'budget_discovery',
-        text: 'Không sao ạ. Mình chốt một tầm trước nhé: dưới 7 triệu, khoảng 7–12 triệu hoặc trên 12 triệu. Anh/chị muốn mình đi theo tầm nào?',
+        text: 'Không sao ạ. Mình chọn khoảng ngân sách trước nhé: dưới 7 triệu, khoảng 7–12 triệu hoặc trên 12 triệu. Anh/chị muốn mình đi theo tầm nào?',
         actions: [],
         quickReplies: ['Dưới 7 triệu', 'Tầm 10 triệu', 'Tầm 15 triệu'],
         products: [],
@@ -2704,7 +2704,7 @@
       saveConversationState();
       return {
         id: 'strict_model_comparison',
-        text: `So nhanh theo dữ liệu hiện có:\n• ${describeProductForComparison(compared[0])}\n• ${describeProductForComparison(compared[1])}\nKhông có mẫu nào tốt tuyệt đối: nên chốt theo kích thước, công nghệ và mức giá hợp nhu cầu hơn. Tồn kho thực tế cần shop xác nhận trước khi mua.`,
+        text: `So nhanh theo dữ liệu hiện có:\n• ${describeProductForComparison(compared[0])}\n• ${describeProductForComparison(compared[1])}\nKhông có mẫu nào tốt tuyệt đối: nên chọn theo kích thước, công nghệ và mức giá hợp nhu cầu hơn. Tình trạng còn hàng có thể thay đổi.`,
         actions: [getFullSearchAction(message), salesZaloAction(false)],
         products: compared.map((product) => ({ ...product, reason: 'model được chọn để so sánh' })),
       };
@@ -2716,7 +2716,7 @@
     return {
       id: 'strict_model_match',
       text: matched.length === 1
-        ? `Mình tìm thấy đúng mẫu ${matched[0].model || matched[0].name}. Giá hiển thị theo dữ liệu hiện tại; tồn kho thực tế cần shop xác nhận trước khi chốt.`
+        ? `Mình tìm thấy đúng mẫu ${matched[0].model || matched[0].name}. Giá hiển thị theo dữ liệu hiện tại; tình trạng còn hàng có thể thay đổi.`
         : `Mình tìm thấy ${matched.length} mẫu khớp đúng chuỗi model bạn nhập.`,
       actions: [getFullSearchAction(message), salesZaloAction(false)],
       products: matched.map((product) => ({ ...product, reason: 'khớp đúng model bạn nhập' })),
@@ -2797,7 +2797,7 @@
     const understood = [need.brand, need.requestedSize ? `${need.requestedSize} inch` : '', need.technology ? getTechnologyLabel(need.technology) : '', need.type, need.budgetLabel, need.usage.includes('sports') ? 'xem thể thao' : '', need.usage.includes('movies') ? 'xem phim' : ''].filter(Boolean).join(', ');
     return {
       id: 'smart_product_recommendation',
-      text: `Mình hiểu bạn đang ưu tiên ${understood || 'mẫu phù hợp trong danh mục hiện có'}. Đây là ${recommendations.length} lựa chọn khớp nhất theo dữ liệu sản phẩm đang hoạt động. Tồn kho thực tế cần shop xác nhận trước khi chốt.`,
+      text: `Mình hiểu bạn đang ưu tiên ${understood || 'mẫu phù hợp trong danh mục hiện có'}. Đây là ${recommendations.length} lựa chọn khớp nhất theo dữ liệu sản phẩm đang hoạt động. Tình trạng còn hàng có thể thay đổi.`,
       actions: [getFullSearchAction(message), salesZaloAction(false)],
       products: recommendations,
     };
@@ -2823,10 +2823,10 @@
       panasonic: 'Panasonic thường thiên về độ bền và trải nghiệm dễ dùng tuỳ model. Mình nên so thêm kích thước, giá và bảo hành thực tế.',
       sharp: 'Sharp thường dễ dùng, có nhiều mẫu phổ thông đến trung cấp tuỳ thời điểm hàng. Anh/chị cho mình ngân sách để shop tư vấn sát hơn ạ.',
       xiaomi: 'Xiaomi thường có giá dễ tiếp cận, nhiều tính năng smart. Mình nên chọn theo kích thước, độ phân giải và bảo hành từng model.',
-      casper: 'Casper thường có mức giá dễ mua và tính năng đủ dùng cho nhu cầu cơ bản. Anh/chị nên so model, bảo hành và kích thước trước khi chốt.',
+      casper: 'Casper thường có mức giá dễ mua và tính năng đủ dùng cho nhu cầu cơ bản. Anh/chị nên so model, bảo hành và kích thước trước khi lựa chọn.',
       coocaa: 'Coocaa thường giá mềm, nhiều tính năng smart cơ bản. Hợp nhu cầu tiết kiệm chi phí, nhưng nên kiểm tra model và bảo hành cụ thể.',
       skyworth: 'Skyworth thường có nhiều lựa chọn smart TV giá dễ tiếp cận. Anh/chị nên chọn theo kích thước, hệ điều hành, bảo hành và tình trạng hàng thực tế.',
-      philips: 'Philips có một số dòng nổi bật về trải nghiệm hình ảnh và Ambilight tuỳ model. Mình nên kiểm tra mẫu cụ thể, kích thước và bảo hành trước khi chốt.',
+      philips: 'Philips có một số dòng nổi bật về trải nghiệm hình ảnh và Ambilight tuỳ model. Mình nên kiểm tra mẫu cụ thể, kích thước và bảo hành trước khi lựa chọn.',
       hitachi: 'Hitachi thường được hỏi ở nhóm tivi dễ dùng, bền và phù hợp nhu cầu gia đình tuỳ model. Anh/chị gửi kích thước/ngân sách để shop lọc mẫu sát hơn ạ.',
       hisense: 'Hisense có nhiều mẫu cấu hình tốt trong tầm giá, có dòng QLED/Mini LED tuỳ thời điểm hàng. Mình nên so model cụ thể và bảo hành thực tế trước khi mua.',
     };
@@ -2862,7 +2862,7 @@
     const compactMessage = normalizedMessage.replace(/[!?.。]+/g, '').trim();
     if (isMainlyGreeting(normalizedMessage)) {
       return {
-        text: 'Dạ AM AI chào bạn 👋 Bạn đang cần mua tivi mới, tivi cũ hay muốn tư vấn theo ngân sách ạ?',
+        text: 'Dạ AM AI chào bạn 👋 Bạn muốn tìm hiểu tivi mới, tivi cũ hay muốn tư vấn theo ngân sách ạ?',
         actions: [newTvAction(), oldTvAction(), zaloAction()],
         products: [],
       };
@@ -3018,7 +3018,7 @@
   const buildPhoneReply = (normalizedMessage = '') => {
     const preferRepair = hasAny(normalizedMessage, ['sua', 'ky thuat', 'bao hanh', 'loi', 'hong', 'man hinh', 'nguon']);
     const preferSales = hasAny(normalizedMessage, ['mua', 'ban', 'thu doi', 'thu cu', 'doi moi', 'tu van mua', 'gia']);
-    const preferred = preferRepair && !preferSales ? 'sửa chữa' : 'mua bán và dịch vụ';
+    const preferred = preferRepair && !preferSales ? 'sửa chữa' : 'tư vấn sản phẩm và dịch vụ';
     const lines = [`Hotline chính thức (${preferred}; dùng chung cho các hoạt động): ${formatPhoneGroup(SALES_PHONES)}`];
     return {
       id: 'contact_phone',
@@ -3033,7 +3033,7 @@
     return {
       ...reply,
       id: 'contact_zalo',
-      text: `Dạ anh/chị có thể nhắn Zalo qua hai số chính thức dùng chung cho mua bán, tư vấn, sửa chữa, bảo hành và thu hư đổi mới: ${formatPhoneGroup(SALES_PHONES)}.\nAnh/chị gửi thêm hình ảnh/model hoặc nhu cầu để shop hỗ trợ nhanh hơn nha.`,
+      text: `Dạ anh/chị có thể nhắn Zalo qua hai số chính thức dùng chung cho tư vấn sản phẩm, sửa chữa, bảo hành và thu hư đổi mới: ${formatPhoneGroup(SALES_PHONES)}.\nAnh/chị gửi thêm hình ảnh/model hoặc nhu cầu để shop hỗ trợ nhanh hơn nha.`,
     };
   };
 
@@ -3058,7 +3058,7 @@
       : '';
     return {
       id: 'product_availability',
-      text: `${productLine}Dạ dữ liệu trên web được cập nhật thường xuyên nhưng tồn kho thực tế có thể thay đổi. Bạn nên gọi hoặc nhắn Zalo để shop kiểm tra tồn thực tế trước khi ghé.\nTư vấn mua bán - thu đổi tivi: ${formatPhoneGroup(SALES_PHONES)}${matches.length ? '\nEm có gợi ý vài mẫu gần nhu cầu bên dưới ạ.' : ''}`,
+      text: `${productLine}Dạ dữ liệu trên web được cập nhật thường xuyên nhưng tồn kho thực tế có thể thay đổi. Bạn nên gọi hoặc nhắn Zalo để shop kiểm tra tồn thực tế trước khi ghé.\nTư vấn sản phẩm và thu đổi tivi: ${formatPhoneGroup(SALES_PHONES)}${matches.length ? '\nEm có gợi ý vài mẫu gần nhu cầu bên dưới ạ.' : ''}`,
       actions: [salesCallAction(true), salesZaloAction(false), featuredAction()],
       products: matches,
     };
@@ -3128,28 +3128,28 @@
 
   const buildDeliveryReply = () => ({
     id: 'delivery_installation',
-    text: `Dạ Anh Minh Store có thể tư vấn giao/lắp tuỳ khu vực và sản phẩm ạ. Anh/chị gửi giúp em địa chỉ/khu vực, kích thước TV và nhu cầu treo tường hay đặt kệ để shop kiểm tra hỗ trợ cụ thể.\nTư vấn mua bán: ${formatPhoneGroup(SALES_PHONES)}.`,
-    actions: [salesCallAction(true), salesZaloAction(false)],
+    text: 'Dạ, anh/chị muốn tìm hiểu cách treo tường hay đặt tivi trên kệ? Cho mình biết kích thước hoặc mã tivi để mình tư vấn cách bố trí phù hợp.',
+    actions: [],
     products: [],
   });
 
   const buildPaymentReply = () => ({
     id: 'payment',
-    text: 'Hiện website chỉ cung cấp thông tin sản phẩm. Chức năng đặt hàng trực tuyến đang tạm ngừng. Website không nhận đặt cọc hoặc thanh toán trực tuyến.',
+    text: 'Anh/chị có thể đến cửa hàng Anh Minh Store để xem và lựa chọn sản phẩm trực tiếp.',
     actions: [],
     products: [],
   });
 
   const buildStoreTrustReply = () => ({
     id: 'store_trust',
-    text: `Dạ Anh Minh Store là cửa hàng của Công ty kỹ thuật điện tử Anh Minh tại Đà Nẵng. Anh/chị có thể ghé tại ${STORE_ADDRESSES[0]}.\nGiờ làm việc: ${WORKING_HOURS}. Hotline ${formatPhoneGroup(SALES_PHONES)} được dùng chung cho mua bán, tư vấn, sửa chữa, bảo hành và thu hư đổi mới. Bảo hành tùy sản phẩm hoặc trường hợp cụ thể ạ.`,
+    text: `Dạ Anh Minh Store là cửa hàng của Công ty kỹ thuật điện tử Anh Minh tại Đà Nẵng. Anh/chị có thể ghé tại ${STORE_ADDRESSES[0]}.\nGiờ làm việc: ${WORKING_HOURS}. Hotline ${formatPhoneGroup(SALES_PHONES)} được dùng chung cho tư vấn sản phẩm, sửa chữa, bảo hành và thu hư đổi mới. Bảo hành tùy sản phẩm hoặc trường hợp cụ thể ạ.`,
     actions: [salesCallAction(true), repairCallAction(false), salesZaloAction(false)],
     products: [],
   });
 
   const buildHumanSupportReply = () => ({
     id: 'human_support',
-    text: `Dạ nếu anh/chị muốn gặp nhân viên tư vấn trực tiếp, có thể gọi hoặc nhắn hai số chính thức dùng chung cho mua bán, tư vấn, sửa chữa, bảo hành và thu hư đổi mới: ${formatPhoneGroup(SALES_PHONES)}.`,
+    text: `Dạ nếu anh/chị muốn gặp nhân viên tư vấn trực tiếp, có thể gọi hoặc nhắn hai số chính thức dùng chung cho tư vấn sản phẩm, sửa chữa, bảo hành và thu hư đổi mới: ${formatPhoneGroup(SALES_PHONES)}.`,
     actions: [salesCallAction(true), repairCallAction(false), salesZaloAction(false), repairZaloAction(false)],
     products: [],
   });
@@ -3215,7 +3215,7 @@
     if (hasAny(normalizedMessage, ['thu tivi cu', 'thu cu doi moi', 'doi tivi', 'ban tivi cu', 'mua lai tivi', 'tivi hu co thu', 'thu xac tivi', 'dinh gia tivi', 'cu doi moi'])) return 'trade_in';
     if (hasAny(normalizedMessage, ['con hang', 'mau nay con', 'con mau', 'co san', 'con tivi', 'con samsung', 'con lg', 'con sony'])) return 'product_availability';
     if (hasAny(normalizedMessage, ['giao hang', 'giao tan nha', 'giao tan noi', 'giao lap tan noi', 'giao lap', 'lap dat', 'treo tuong', 'ship da nang', 'ship', 'giao trong ngay', 'lap chan de'])) return 'delivery_installation';
-    if (hasAny(normalizedMessage, ['thanh toan', 'chuyen khoan', 'tien mat', 'tra gop', 'coc', 'quet the', 'cod'])) return 'payment';
+    if (isTransactionIntent(normalizedMessage)) return 'payment';
     if (hasAny(normalizedMessage, ['uy tin', 'co cua hang', 'dia chi that', 'anh minh store la gi', 'cong ty', 'co bao hanh khong'])) return 'store_trust';
     if (hasAny(normalizedMessage, ['phong ngu', 'phong khach', 'phong nho', 'phong lon', 'may inch', 'bao nhieu inch', 'khoang cach', 'ngoi cach', 'nen mua 55 hay 65']) || /\bphong\s*\d{1,2}\s*(m2|m\s*2|met vuong)\b/.test(normalizedMessage) || /\b\d(?:[.,]\d)?\s*m\b/.test(normalizedMessage)) return 'size_recommendation';
     if (hasAny(normalizedMessage, ['qled', 'oled', 'led voi qled', 'samsung voi lg', 'sony voi samsung', 'khac gi', 'so sanh'])) return 'series_comparison';
@@ -3270,9 +3270,25 @@
     return Boolean(hasSpecificProductFilter || (need.requestedSize && hasNumericBudget) || need.roomArea || need.roomType || (need.viewingDistance && hasNumericBudget));
   };
 
+  const isTransactionIntent = (message) => {
+    const text = message.replace(/[^a-z0-9]+/g, ' ').trim();
+    // Match requests to transact before product/model and contact recommendations.
+    if (/\b(len don|tao don|gui don|gio hang|them vao gio|checkout|order|mua ngay|dat (hang|mua|don|truoc|coc|giup|ho|online|may|mau|con nay))\b/.test(text)) return true;
+    if (/\bchot\b(?! (?:lai |nhanh )?(?:nen|chon|so sanh|giua)\b)/.test(text)) return true;
+    if (/\b(giu|de danh) (hang|may|cho|mau|giup|ho|lai|tv|tivi|san pham|con nay|cai nay)\b/.test(text)) return true;
+    if (/\b(thanh toan|chuyen khoan|tra gop|tien mat|coc|quet the|cod|ship|giao (hang|tan nha|tan noi|cho minh|cho toi))\b/.test(text)) return true;
+    const shopping = text.replace(/\b(hoc|xem phim|choi game) (online|truc tuyen)\b/g, '');
+    // "Bạn" and "bán" normalize to the same word. Do not match "bạn ... bảo hành online".
+    if (/\bban (?:hang |tivi |tv )?(?:online|truc tuyen|qua mang|tu xa)\b/.test(shopping)) return true;
+    if (/\b(mua|dat)\b.*\b(online|truc tuyen|tu xa|(?:tren|qua) (?:trang )?(?:web|website|mang|zalo|app|dien thoai|day))\b/.test(shopping)) return true;
+    if (/\bdat (?:mot|\d+) (?:chiec|cai|con|tivi|tv)\b/.test(text)) return true;
+    // "Lắp đặt tivi" and questions about placement are not purchase requests.
+    return /\bdat (tivi|tv)\b/.test(text) && !/\b(lap dat|tren ke|dat ke|treo tuong|phong khach|phong ngu|cach ghe)\b/.test(text);
+  };
+
   const getBotReply = (message) => {
     const normalizedMessage = normalizeText(message);
-    if (/\b(dat (hang|mua|don|tivi|tv|coc)|chot don|giu hang|mua (ngay|online)|gio hang|checkout|thanh toan|chuyen khoan|tra gop|tien coc|quet the|cod)\b/.test(normalizedMessage)) {
+    if (isTransactionIntent(normalizedMessage)) {
       return buildPaymentReply();
     }
     const earlyConversationReply = (normalizedMessage !== 'alo' && (isMainlyGreeting(normalizedMessage) || isMainlyThanks(normalizedMessage))) ? getConversationIntent(normalizedMessage) : null;
