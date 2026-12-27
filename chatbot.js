@@ -5,7 +5,7 @@
   const HISTORY_KEY = 'anhMinhChatHistory';
   const HISTORY_VERSION_KEY = 'anhMinhChatHistoryVersion';
   const STATE_KEY = 'anhMinhSalesAssistantState';
-  const AM_CHATBOT_HISTORY_VERSION = 'smart-sales-v13';
+  const AM_CHATBOT_HISTORY_VERSION = 'catalog-only-v1';
   const MAX_HISTORY = 20;
   const AVATAR_SRC = '/assets/anh-minh-chatbot-256.webp';
   const OFFICIAL_PHONES = Object.freeze(['0905111223', '0774111223']);
@@ -2311,7 +2311,7 @@
       ? `Dạ, với ngân sách ${need.budgetLabel}, AM AI gợi ý ${recommendedProducts.length} mẫu trong tầm giá${recommendedProducts.length >= 3 ? ': ưu tiên 2 tivi mới và 1 tivi cũ để bạn dễ so sánh' : ' phù hợp nhất theo dữ liệu hiện có'}.`
       : '';
     const detailHint = strongMatches.length
-      ? 'Bạn có thể bấm “Xem chi tiết” để xem hình ảnh, thông số và đặt hàng.'
+      ? 'Bạn có thể bấm “Xem chi tiết” để xem hình ảnh, thông số.'
       : 'Các mẫu này là lựa chọn gần nhất; nếu muốn chắc hơn, bạn có thể gọi hoặc nhắn Zalo để cửa hàng kiểm tra tồn kho và tư vấn nhanh.';
 
     return {
@@ -3272,6 +3272,9 @@
 
   const getBotReply = (message) => {
     const normalizedMessage = normalizeText(message);
+    if (/\b(dat (hang|mua|don|tivi|tv)|chot don|giu hang|mua (ngay|online)|gio hang|checkout|thanh toan online)\b/.test(normalizedMessage)) {
+      return { text: 'Hiện website chỉ cung cấp thông tin sản phẩm. Chức năng đặt hàng trực tuyến đang tạm ngừng.', actions: [] };
+    }
     const earlyConversationReply = (normalizedMessage !== 'alo' && (isMainlyGreeting(normalizedMessage) || isMainlyThanks(normalizedMessage))) ? getConversationIntent(normalizedMessage) : null;
     if (earlyConversationReply) return earlyConversationReply;
 
@@ -3339,7 +3342,7 @@
 
     if (matchedProducts.length && likelyProductSearch) {
       return {
-        text: `Mình tìm thấy vài sản phẩm phù hợp:\n\n${formatProductText(matchedProducts)}\n\nBạn có thể bấm xem chi tiết để kiểm tra hình ảnh, bảo hành và đặt hàng.`,
+        text: `Mình tìm thấy vài sản phẩm phù hợp:\n\n${formatProductText(matchedProducts)}\n\nBạn có thể bấm xem chi tiết để kiểm tra hình ảnh, bảo hành.`,
         actions: [featuredAction(), zaloAction()],
         products: matchedProducts.map((product) => ({ ...product, reason: 'khớp với từ khóa bạn vừa hỏi' })),
       };
@@ -3365,9 +3368,6 @@
       return { text: 'Dạ bảo hành sẽ tuỳ từng sản phẩm, model và tình trạng thực tế. Anh/chị xem trong chi tiết sản phẩm, dùng mục tra cứu bảo hành nếu đã mua hàng, hoặc gửi model/số điện thoại mua hàng qua Zalo để shop kiểm tra chính xác nha.', actions: [featuredAction(), contactChoiceAction('Liên hệ bảo hành/sửa chữa', 'repair', true)], products: [] };
     }
 
-    if (hasAny(normalizedMessage, ['đặt hàng', 'mua', 'mua ngay', 'còn hàng', 'chốt đơn', 'giao hàng', 'ship', 'đặt tivi'])) {
-      return { text: 'Bạn có thể bấm nút “Đặt hàng ngay” trong trang sản phẩm, điền họ tên và số điện thoại. Anh Minh Store sẽ liên hệ xác nhận thông tin trước khi sản phẩm được giao.', actions: [callAction(), zaloAction()], products: [] };
-    }
 
     if (hasAny(normalizedMessage, ['địa chỉ', 'ở đâu', 'hotline', 'số điện thoại', 'liên hệ', 'cửa hàng', 'giờ làm', 'đà nẵng'])) {
       return { text: `Bạn có thể liên hệ Anh Minh Store qua hotline ${formatPhoneGroup(SALES_PHONES)}. Cơ sở duy nhất hiện hoạt động: ${STORE_ADDRESSES[0]}. Giờ làm việc: ${WORKING_HOURS}.`, actions: [callAction(), zaloAction()], products: [] };
