@@ -14,7 +14,7 @@
     <!-- Google Analytics placeholder: replace G-XXXXXXXXXX before public tracking -->
     <!-- Google Search Console placeholder: add verification meta tag here after verifying the site. -->
     <link rel="stylesheet" href="styles.css" />
-    <link rel="stylesheet" href="admin.css" />
+    <link rel="stylesheet" href="admin.css?v=mfa1" />
   </head>
   <body class="admin-page">
     <main class="admin-shell" id="noi-dung-chinh">
@@ -78,6 +78,7 @@
             <div class="admin-main-tabs" role="tablist" aria-label="Module quản trị">
               <button class="admin-main-tab is-active" type="button" data-admin-tab="tv-products" role="tab" aria-selected="true">Tivi</button>
               <button class="admin-main-tab" type="button" data-admin-tab="home-products" role="tab" aria-selected="false">Sản phẩm gia đình</button>
+              <button class="admin-main-tab" type="button" data-admin-tab="ai-import" role="tab" aria-controls="ai-import-panel" aria-selected="false">Nhập sản phẩm AI</button>
               <button class="admin-main-tab" type="button" data-admin-tab="orders" role="tab" aria-selected="false">Đơn hàng</button>
               <button class="admin-main-tab" type="button" data-admin-tab="campaigns" role="tab" aria-selected="false">BOX</button>
               <button class="admin-main-tab" type="button" data-admin-tab="banners" role="tab" aria-selected="false">Banner</button>
@@ -98,6 +99,32 @@
             </div>
           </header>
           <p class="admin-message" data-admin-message aria-live="polite"></p>
+
+          <section id="ai-import-panel" class="admin-management-section admin-panel" data-admin-panel="ai-import" aria-labelledby="ai-import-title" hidden>
+            <div class="admin-section-header">
+              <h2 id="ai-import-title">Nhập sản phẩm AI</h2>
+              <strong data-import-locked>Đang khóa nhập liệu</strong>
+            </div>
+            <p data-import-account role="status"></p>
+            <div id="ai-authenticator">
+              <h3>Authenticator</h3>
+              <p role="status"></p>
+              <button type="button" class="btn btn--primary" data-start disabled hidden>Đăng ký Authenticator</button>
+              <div data-verification hidden>
+                <img alt="Mã QR đăng ký Authenticator riêng cho tài khoản này" width="208" height="208" hidden>
+                <label for="ai-totp">Mã Authenticator (6 chữ số)</label>
+                <input id="ai-totp" type="password" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}">
+                <div>
+                  <button type="button" class="btn btn--primary" data-confirm>Xác thực</button>
+                  <button type="button" class="btn" data-cancel>Hủy</button>
+                </div>
+              </div>
+            </div>
+            <div data-import-queue>
+              <h3>Hàng chờ sản phẩm</h3>
+              <p>Chưa kết nối dịch vụ nhập sản phẩm. Không thể duyệt hoặc phát hành lô.</p>
+            </div>
+          </section>
 
           <section class="admin-management-section admin-panel is-active" data-admin-panel="products" aria-labelledby="admin-products-title">
             <div class="admin-section-header">
@@ -479,6 +506,6 @@
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="supabase-config.js"></script>
     <script src="admin-supabase-client.js"></script>
-    <script src="admin.js" defer></script>
+    <script src="admin.js?v=mfa1" defer></script>
   </body>
 </html>
