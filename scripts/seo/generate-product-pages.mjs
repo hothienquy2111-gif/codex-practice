@@ -226,7 +226,11 @@ const staticShell = ({ title, description, canonical, body, schema, payload = nu
   <meta name="description" content="${escapeHtml(description)}" />
   <meta name="robots" content="${robots}" />
   <link rel="canonical" href="${escapeHtml(canonical)}" />
-  <link rel="icon" href="/favicon.ico" />
+  <link rel="icon" href="/favicon.ico" media="(prefers-color-scheme: light)" />
+  <link rel="icon" type="image/png" sizes="48x48" href="/assets/favicon-am-48.png" media="(prefers-color-scheme: light)" />
+  <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-am-32.png" media="(prefers-color-scheme: light)" />
+  <link rel="icon" type="image/png" sizes="48x48" href="/assets/favicon-am-white-48.png" media="(prefers-color-scheme: dark)" />
+  <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-am-white-32.png" media="(prefers-color-scheme: dark)" />
   <meta property="og:type" content="product" />
   <meta property="og:title" content="${escapeHtml(title)}" />
   <meta property="og:description" content="${escapeHtml(description)}" />
