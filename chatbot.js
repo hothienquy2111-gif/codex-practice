@@ -3135,8 +3135,8 @@
 
   const buildPaymentReply = () => ({
     id: 'payment',
-    text: `Dạ về thanh toán, anh/chị liên hệ shop để được xác nhận hình thức phù hợp cho từng đơn ạ. Cửa hàng sẽ xác nhận lại mẫu, giá, bảo hành, cọc/chuyển khoản/tiền mặt nếu áp dụng trước khi chốt.\nTư vấn mua bán: ${formatPhoneGroup(SALES_PHONES)}.`,
-    actions: [salesCallAction(true), salesZaloAction(false)],
+    text: 'Hiện website chỉ cung cấp thông tin sản phẩm. Chức năng đặt hàng trực tuyến đang tạm ngừng. Website không nhận đặt cọc hoặc thanh toán trực tuyến.',
+    actions: [],
     products: [],
   });
 
@@ -3272,8 +3272,8 @@
 
   const getBotReply = (message) => {
     const normalizedMessage = normalizeText(message);
-    if (/\b(dat (hang|mua|don|tivi|tv)|chot don|giu hang|mua (ngay|online)|gio hang|checkout|thanh toan online)\b/.test(normalizedMessage)) {
-      return { text: 'Hiện website chỉ cung cấp thông tin sản phẩm. Chức năng đặt hàng trực tuyến đang tạm ngừng.', actions: [] };
+    if (/\b(dat (hang|mua|don|tivi|tv|coc)|chot don|giu hang|mua (ngay|online)|gio hang|checkout|thanh toan|chuyen khoan|tra gop|tien coc|quet the|cod)\b/.test(normalizedMessage)) {
+      return buildPaymentReply();
     }
     const earlyConversationReply = (normalizedMessage !== 'alo' && (isMainlyGreeting(normalizedMessage) || isMainlyThanks(normalizedMessage))) ? getConversationIntent(normalizedMessage) : null;
     if (earlyConversationReply) return earlyConversationReply;
