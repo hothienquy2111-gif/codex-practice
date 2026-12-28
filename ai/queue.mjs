@@ -27,24 +27,24 @@ const errors = {
 }
 const ref=t=>({id:t.id,rev:t.rev})
 const issue=t=>t.state!=='PREPARED'?'':t.duplicate?'Trùng model':t.blocker?'Cần kiểm tra':t.missing?'Thiếu ảnh':!t.price?'Thiếu giá':''
-export function mount(host,client,authorized){
+export function mount(host,client,authorized,refresh){
  const badge=document.querySelector('[data-import-locked]')
  const selection=new Map()
  let area='tv',page=0,closed=false,busy=false,connected=false
  const lock=ok=>{
   connected=ok
-  badge.textContent=ok?'Chỉ chủ cửa hàng được duyệt':'Đang khóa nhập liệu'
+  badge.textContent=ok&&limit?'Chủ cửa hàng duyệt bằng MFA':'Đang khóa phát hành'
  }
  const defaultView=host.cloneNode(true)
  host.replaceChildren()
  const tabs=el(host,'div',null,'ai-bar')
  const bar=el(host,'form',null,'ai-bar')
- const search=input(bar,'Model hoặc tên sản phẩm')
+ const search=input(bar,'Tìm tên hoặc model')
  const filter=el(bar,'select')
  filter.setAttribute('aria-label','Lọc hồ sơ')
  const status=el(host,'p')
  status.setAttribute('role','status')
- const body=el(host,'div'),actions=el(host,'div',null,'ai-bar')
+ const actions=el(host,'div',null,'ai-bar'),body=el(host,'div')
  const dialog=el(host,'dialog')
  const notify=text=>{(dialog.open?dialog.querySelector('[role=status]'):status).textContent=text}
  function clean(){
@@ -80,7 +80,7 @@ export function mount(host,client,authorized){
   catch(e){
    if(closed)return
    if(['FORBIDDEN','PRODUCTION_IMPORT_DISABLED'].includes(e.message)){
-    lock(false);clean();selection.clear();body.replaceChildren();actions.replaceChildren()
+    lock(false);clean();selection.clear();clearPage();drawActions()
    }
    notify(errors[e.message]||errors.UNAVAILABLE)
   } finally{busy=false;host.removeAttribute('aria-busy')}
@@ -94,24 +94,85 @@ export function mount(host,client,authorized){
   clean()
   await load()
  }
- async function resume(t){
-  for(let n=0;n<17;n++){
-   const r=await call('resume',ref(t))
-   if(r.state!=='AUTHORIZED')return
-   notify(t.model+' · Đã chuyển '+r.uploaded+' / '+t.total+' ảnh')
+ const name=t=>categories[t.category]||'Tivi'
+ const eligible=t=>t.state==='PREPARED'&&!issue(t)
+ const submitText='Duyệt và phát hành'
+ let limit=0,pilot=null,allowedBatch=null,rows=[],observer
+ const photos=new Map()
+ const photo=(t,index)=>{
+  const key=t.id+':'+t.rev+':'+index
+  if(!photos.has(key)){
+   const request=call('read-image',{...ref(t),index}).then(img=>'data:image/webp;base64,'+img.webp)
+   photos.set(key,request)
+   request.catch(()=>{if(photos.get(key)===request)photos.delete(key)})
   }
-  throw Error('UNAVAILABLE')
+  return photos.get(key)
  }
- async function approval(){
-  const chosen=[...selection.values()]
-  modal('Duyệt nhập ẩn · '+chosen.length+' sản phẩm')
-  for(const t of chosen)el(dialog,'p',t.model+' · '+t.price+' đ · bản '+t.rev)
+ function clearPage(){
+  observer?.disconnect()
+  photos.clear()
+  rows=[]
+  body.replaceChildren()
+ }
+ function blocked(list){
+  if(body.querySelector('.ai-price input'))return 'Lưu giá trước khi duyệt.'
+  if(!connected)return 'Chưa kết nối hàng chờ.'
+  if(!limit)return 'Máy chủ đang khóa phát hành.'
+  if(!list.length)return 'Chọn hồ sơ đủ điều kiện.'
+  if(list.length>limit||list.some(t=>(pilot&&t.id!==pilot)||(allowedBatch&&t.batch!==allowedBatch)))return 'Ngoài phạm vi lô được phép.'
+  if(list.some(t=>!eligible(t)||t.batch!==list[0].batch))return 'Chọn hồ sơ hợp lệ trong cùng lô.'
+  return ''
+ }
+ async function finish(list){
+  let done=0
+  const failures=[]
+  try{
+   for(const t of list){
+    if(closed)return
+    try{
+     for(let step=0;step<=t.total;step++){
+      notify('Đang phát hành '+t.model+' · '+done+'/'+list.length)
+      let r
+      try{r=await call('resume',ref(t))}
+      catch(e){
+       if(e.message!=='RATE')throw e
+       notify('Đang chờ giới hạn máy chủ…')
+       await new Promise(resolve=>setTimeout(resolve,61000))
+       r=await call('resume',ref(t))
+      }
+      if(r.state==='PUBLISHED'){done++;break}
+      if(r.state!=='AUTHORIZED'||step===t.total)throw Error('UNAVAILABLE')
+     }
+    }catch(e){
+     if(!['DUPLICATE','STALE','HASH','OVERWRITE'].includes(e.message))throw e
+     failures.push(t.model+': '+(errors[e.message]||'Cần kiểm tra ảnh'))
+    }
+   }
+  }finally{
+   if(!closed){
+    if(done)await refresh()
+    await load()
+   }
+  }
+  notify('Đã phát hành '+done+'/'+list.length+'. '+failures.join('; '))
+ }
+ async function recover(){
+  await load()
+  if(!limit)return
+  const pending=await call('recovery',{area})
+  if(pending.rows.length)await finish(pending.rows)
+  else if(rows.some(t=>t.state==='PUBLISHED'))await refresh()
+ }
+ async function approval(chosen){
+  if(blocked(chosen))return notify(blocked(chosen))
+  modal(submitText+' · '+chosen.length+' sản phẩm')
+  for(const t of chosen)el(dialog,'p',t.model+' · '+name(t)+' · '+t.price+' đ · '+t.total+' ảnh · bản '+t.rev)
   const label=el(dialog,'label')
   const rights=input(label,'Quyền sử dụng ảnh','checkbox')
   label.append(' Tôi xác nhận nội dung và quyền sử dụng ảnh cho lô này.')
   const request=action(dialog,'Tạo yêu cầu xác thực',async()=>{
    if(!rights.checked||!chosen.length)return
-   const q=await call('challenge',{selection:chosen.map(ref),rights:true})
+   const q=await call('challenge',{selection:chosen.map(ref),rights:true,intent:'publish-v1'})
    if(!dialog.open)return
    rights.disabled=true
    request.remove()
@@ -130,8 +191,7 @@ export function mount(host,client,authorized){
      const {error}=await client.auth.setSession(result.session)
      if(error)throw Error('TOKEN')
     }
-    await load()
-    notify('Đã duyệt '+result.approved+' hồ sơ. Chọn Nhập ẩn để tiếp tục.')
+    await finish(chosen)
    },true)
   })
   request.disabled=true
@@ -144,11 +204,41 @@ export function mount(host,client,authorized){
   return n
  }
  async function detail(t){
+  if(body.querySelector('.ai-price input'))return notify('Hãy lưu hoặc hủy giá đang sửa.')
   const r=await call('review',ref(t))
   const {product:p,sources,assets}=r.payload
   modal(p.full_name)
   el(dialog,'p',states[r.state]+' · '+(issue({...t,...r})||'Bản '+r.rev)+' · '+r.batch)
+  const hero=el(dialog,'img',null,'ai-main')
+  hero.alt=p.full_name
+  const controls=el(dialog,'div',null,'ai-bar')
   const gallery=el(dialog,'div',null,'ai-gallery')
+  let active=0
+  const show=index=>{
+   active=(index+assets.length)%assets.length
+   for(const [i,b] of [...gallery.children].entries())b.setAttribute('aria-pressed',i===active)
+   hero.removeAttribute('src')
+   hero.alt=p.model+' · '+(active+1)+'/'+assets.length
+   const current=active
+   photo(t,active).then(src=>{if(hero.isConnected&&current===active)hero.src=src})
+    .catch(()=>{if(hero.isConnected&&current===active)hero.alt='Không tải được ảnh'})
+  }
+  assets.forEach((a,i)=>{
+   const b=button(gallery,null,()=>show(i),'ai-photo')
+   const img=el(b,'img')
+   img.alt='Ảnh '+(i+1)+' · '+p.model
+   photo(t,i).then(src=>{if(img.isConnected)img.src=src}).catch(()=>{img.alt='Lỗi ảnh '+(i+1)})
+  })
+  if(assets.length>1){
+   button(controls,'Ảnh trước',()=>show(active-1))
+   button(controls,'Ảnh sau',()=>show(active+1))
+  }
+  if(assets.length)show(0)
+  el(dialog,'strong',p.brand+' · '+p.model+' · '+name(t)+' · '+(p.price?p.price+' đ':'Chưa có giá'))
+  el(dialog,'h4','Đặc điểm nổi bật')
+  const highlights=el(dialog,'ul')
+  for(const value of p.features)el(highlights,'li',value)
+
   const editor=el(dialog,'fieldset')
   editor.disabled=!['PREPARED','AUTHORIZED'].includes(r.state)
   const price=textField(editor,'Giá bán (đồng)',p.price?.replaceAll('.',''))
@@ -192,77 +282,122 @@ export function mount(host,client,authorized){
   el(dialog,'h4','Lịch sử nhập liệu')
   if(r.receipt)el(dialog,'p','Biên nhận: '+r.receipt.product_id+' · '+r.receipt.approval+' · '+r.receipt.manifest)
   for(const v of r.events)el(dialog,'p',new Date(v.at_time).toLocaleString('vi-VN')+' · '+(states[v.event]||v.event))
-  async function showGallery(){
-   for(const [index,a] of assets.entries()){
-    if(closed||!gallery.isConnected)return
-    try{
-     const img=await call('read-image',{...ref(t),index})
-     if(closed||!gallery.isConnected)return
-     const photo=el(gallery,'img')
-     photo.alt=(index?'Ảnh '+(index+1):'Ảnh chính')+' · '+p.model
-     photo.src='data:image/webp;base64,'+img.webp
-    }catch{el(gallery,'span','Chưa tải được ảnh '+(index+1))}
-   }
-  }
-  void showGallery()
  }
-
  function drawActions(){
   actions.replaceChildren()
   const chosen=[...selection.values()]
-  if(!chosen.length)return
-  el(actions,'strong','Đã chọn '+chosen.length)
-  action(actions,'Bỏ chọn',async()=>{selection.clear();await load()})
-  if(chosen.every(t=>t.state==='PREPARED'))action(actions,'Duyệt theo lô',approval,true)
-  if(chosen.every(t=>t.state==='AUTHORIZED'))action(actions,'Nhập ẩn',async()=>{
-   if(!window.confirm('Nhập ẩn '+chosen.length+' sản phẩm đã duyệt?'))return
-   for(const t of chosen){await resume(t);selection.delete(t.id)}
-   await load()
-  },true)
+  const count=rows.filter(eligible).length
+  el(actions,'strong','Đã chọn '+chosen.length+' · Trang này: '+count+' đủ điều kiện, '+(rows.length-count)+' chưa đủ hoặc đã xử lý')
+  const batch=chosen[0]?.batch||rows[0]?.batch
+  action(actions,'Chọn tất cả hợp lệ trong lô',async()=>{
+   const all=[]
+   for(let i=0;i<25;i++){
+    const data=await call('owner-queue',{area,page:i,search:batch,filter:''})
+    all.push(...data.rows.filter(t=>t.batch===batch&&eligible(t)))
+    if((i+1)*20>=data.total)break
+   }
+   selection.clear()
+   for(const t of all)selection.set(t.id,t)
+   syncBoxes()
+  }).disabled=!batch||(!chosen.length&&rows.some(t=>t.batch!==batch))
+  action(actions,'Bỏ chọn',()=>{selection.clear();syncBoxes()}).disabled=!chosen.length
+  const why=blocked(chosen)
+  action(actions,submitText,()=>approval(chosen),true).disabled=!!why
+  if(why)el(actions,'span',why)
+ }
+ function syncBoxes(){
+  body.querySelectorAll('.ai-row input[type=checkbox]').forEach((b,i)=>b.checked=selection.has(rows[i].id))
+  drawActions()
+ }
+ function render(t){
+  const row=el(body,'div',null,'ai-row')
+  const box=input(row,'Chọn '+t.model,'checkbox')
+  box.disabled=!eligible(t)
+  box.onchange=()=>{
+   if(busy)return syncBoxes()
+   if(box.checked&&selection.size&&selection.values().next().value.batch!==t.batch){
+    box.checked=false;notify('Bỏ chọn lô trước để đổi lô.');return
+   }
+   if(box.checked)selection.set(t.id,t);else selection.delete(t.id)
+   drawActions()
+  }
+  const preview=button(row,null,()=>run(()=>detail(t)),'ai-photo')
+  preview.setAttribute('aria-label','Phóng to '+t.model)
+  const img=el(preview,'img')
+  img.alt=t.model
+  img.loading='lazy'
+  const loadImage=()=>photo(t,0).then(src=>{if(img.isConnected)img.src=src}).catch(()=>{img.alt='Lỗi tải ảnh'})
+  if(!t.missing||t.missing<t.total){
+   if(observer){img.fetchPhoto=loadImage;observer.observe(img)}
+   else void loadImage()
+  }else img.alt='Thiếu ảnh'
+  const meta=el(row,'div')
+  el(meta,'strong',t.title)
+  el(meta,'p',[t.brand,t.model,name(t),t.total+' ảnh'].filter(Boolean).join(' · '))
+  const reason=issue(t)
+  el(meta,'span',states[t.state]+(reason?' · '+reason:eligible(t)?' · Đủ điều kiện':''),reason?'ai-warning':'')
+  const price=el(row,'div',null,'ai-price')
+  el(price,'strong',t.price?t.price+' đ':'Chưa có giá')
+  if(t.state==='PREPARED'){
+   const edit=button(price,t.price?'Sửa giá':'Nhập giá',()=>{
+    if(busy||body.querySelector('.ai-price input'))return
+    edit.remove()
+    const amount=input(price,'Giá bán '+t.model,'text')
+    amount.inputMode='numeric'
+    amount.value=t.price?.replaceAll('.','')||''
+    amount.focus()
+    drawActions()
+    const cancel=button(price,'Hủy',()=>{amount.remove();save.remove();cancel.remove();price.append(edit);drawActions()})
+    const save=action(price,'Lưu giá',async()=>{
+     const raw=amount.value.trim()
+     if(!/^[1-9](?:\d*|\d{0,2}(?:\.\d{3})+)$/.test(raw)||!Number.isSafeInteger(Number(raw.replaceAll('.','')))){
+      amount.setCustomValidity(errors.PRICE_REQUIRED);amount.reportValidity();return
+     }
+     await change('edit',t,{changes:{price:Number(raw.replaceAll('.',''))}})
+    })
+    amount.oninput=()=>amount.setCustomValidity('')
+    amount.onkeydown=e=>{if(e.key==='Enter')save.click()}
+   })
+  }
+  const tools=el(row,'div',null,'ai-tools')
+  action(tools,'Xem chi tiết',()=>detail(t))
+  const why=blocked([t])
+  action(tools,submitText,()=>approval([t]),true).disabled=!!why
+  action(tools,'Từ chối',async()=>{
+   if(window.confirm('Từ chối '+t.model+'?'))await change('reject',t)
+  }).disabled=t.state!=='PREPARED'
+  if(eligible(t)&&why)el(meta,'p',why,'ai-warning')
+  if(t.state==='AUTHORIZED'&&limit)action(tools,'Hủy duyệt',async()=>{
+   if(window.confirm('Hủy duyệt '+t.model+'?'))await change('reset',t)
+  })
  }
  async function load(){
-  body.replaceChildren()
-  actions.replaceChildren()
+  clearPage()
+  drawActions()
   status.textContent='Đang tải hàng chờ…'
   let result
   try{result=await call('owner-queue',{area,page,search:search.value.trim(),filter:filter.value})}
-  catch(e){lock(false);throw e}
+  catch(e){lock(false);drawActions();throw e}
   if(closed)return
+  limit=result.publishLimit||0
+  pilot=result.pilotItem
+  allowedBatch=result.allowedBatch
   lock(true)
   status.textContent=result.total+' hồ sơ'
-  for(const t of result.rows){
-   const row=el(body,'div',null,'ai-row')
-   const selected=selection.get(t.id)
-   if(selected&&(selected.rev!==t.rev||selected.state!==t.state))selection.delete(t.id)
-   const selectable=!issue(t)&&['PREPARED','AUTHORIZED'].includes(t.state)
-   const box=input(row,'Chọn '+t.model,'checkbox')
-   box.disabled=!selectable
-   box.checked=selection.has(t.id)
-   box.onchange=()=>{
-    if(box.checked&&selection.size&&[...selection.values()][0].state!==t.state){
-     box.checked=false;notify('Hãy chọn hồ sơ cùng trạng thái.');return
-    }
-    if(box.checked)selection.set(t.id,t);else selection.delete(t.id)
-    drawActions()
+  rows=result.rows
+  if(!rows.length&&page>0){page=0;return load()}
+  if(window.IntersectionObserver)observer=new IntersectionObserver(entries=>{
+   for(const {target,isIntersecting} of entries){
+    if(!isIntersecting||!target.isConnected)continue
+    observer.unobserve(target)
+    target.fetchPhoto()
    }
-   const meta=el(row,'div')
-   action(meta,t.title,()=>detail(t))
-   el(meta,'p',t.model+' · '+(t.price?t.price+' đ':'Chưa có giá')+' · '+(categories[t.category]||'Tivi'))
-   el(row,'span',states[t.state]+' · '+(issue(t)||t.total+' ảnh')+(t.state==='AUTHORIZED'?' · Đã chuyển '+t.uploaded:''))
-   const tools=el(row,'div',null,'ai-bar')
-   if(t.state==='AUTHORIZED'){
-    action(tools,'Nhập ẩn',async()=>{await resume(t);selection.delete(t.id);await load()})
-    action(tools,'Hủy duyệt',async()=>{if(window.confirm('Hủy duyệt '+t.model+'?'))await change('reset',t)})
-   }
-   if(t.state==='PREPARED')action(tools,'Từ chối',async()=>{if(window.confirm('Từ chối '+t.model+'?'))await change('reject',t)})
-   if(['CREATED_INACTIVE','PUBLISHED'].includes(t.state)){
-    const publish=t.state==='CREATED_INACTIVE'
-    const label=publish?'Phát hành':'Thu hồi'
-    action(tools,label,async()=>{
-     if(window.confirm(label+' '+t.model+' · '+t.price+' đ trên showroom?'))await change(publish?'publish':'withdraw',t,{confirm:true})
-    },publish)
-   }
+  },{rootMargin:'100px'})
+  for(const t of rows){
+   if(selection.has(t.id)&&(selection.get(t.id).rev!==t.rev||!eligible(t)))selection.delete(t.id)
+   render(t)
   }
+  syncBoxes()
   const pager=el(body,'div',null,'ai-bar')
   action(pager,'Trước',async()=>{page--;await load()}).disabled=page===0
   el(pager,'span','Trang '+(page+1))
@@ -274,19 +409,21 @@ export function mount(host,client,authorized){
   for(const b of tabs.children)b.setAttribute('aria-pressed',b.dataset.area===area)
   filter.replaceChildren()
   for(const [k,v] of Object.entries({'':'Tất cả',...states,...(area==='home'?categories:{})}))filter.add(new Option(v,k))
-  return load()
+  return recover()
  }
  for(const [k,v] of Object.entries({tv:'Nhập sản phẩm Tivi',home:'Nhập sản phẩm Gia dụng gia đình'}))
   action(tabs,v,()=>switchArea(k)).dataset.area=k
- const submit=()=>run(async()=>{page=0;await load()})
+ const submit=()=>run(async()=>{page=0;selection.clear();await load()})
  button(bar,'Tìm',submit)
  bar.onsubmit=e=>{e.preventDefault();submit()}
  filter.onchange=submit
- action(bar,'Tải lại',load)
+ action(bar,'Tải lại',recover)
+ const reconnect=()=>{if(!busy&&!dialog.open)run(recover)}
+ window.addEventListener('online',reconnect)
  lock(false)
  run(()=>switchArea('tv'))
  return ()=>{
-  closed=true;clean();selection.clear();lock(false)
+  closed=true;clearPage();window.removeEventListener('online',reconnect);clean();selection.clear();lock(false)
   host.replaceChildren(...defaultView.childNodes)
  }
 }
