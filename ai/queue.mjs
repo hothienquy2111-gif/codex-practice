@@ -60,14 +60,18 @@ export function mount(host,client,authorized,refresh){
   dialog.showModal()
  }
  dialog.oncancel=clean
- async function call(op,data){
-  if(closed||!await authorized()||closed)throw Error('FORBIDDEN')
-  const {data:result,error}=await client.functions.invoke('product-import-v1/'+op,{body:data})
+ let checking
+ async function call(op,data,signal){
+  const authorizedOnce=()=>checking??=authorized().finally(()=>{checking=null})
+  if(closed||!await authorizedOnce()||closed)throw Error('FORBIDDEN')
+  const {data:result,error}=await client.functions.invoke('product-import-v1/'+op,{body:data,signal})
   if(closed)throw Error('FORBIDDEN')
   if(error){
    let code
    try{code=(await error.context.json()).error}catch{}
-   throw Error(code||'UNAVAILABLE')
+   const retry=error.context?.headers?.get('Retry-After')
+   const retryMs=retry&&/^\d+$/.test(retry)?Number(retry)*1000:Date.parse(retry)-Date.now()
+   throw Object.assign(Error(code||'UNAVAILABLE'),{retryMs})
   }
   if(!result||result.error)throw Error(result?.error||'UNAVAILABLE')
   return result
@@ -89,9 +93,25 @@ export function mount(host,client,authorized,refresh){
   return button(parent,title,()=>run(fn),primary?'btn btn--primary':'btn btn--secondary')
  }
  async function change(op,t,payload={}){
-  await call(op,{...ref(t),...payload})
+  const changed=await call(op,{...ref(t),...payload})
   selection.delete(t.id)
   clean()
+  const index=rows.indexOf(t)
+  if(op==='edit'&&changed.rev===t.rev+1&&index>=0&&(!filter.value||filter.value===changed.state||filter.value===t.category)){
+   for(const [key,entry] of [...photos]){
+    if(entry.ready&&key.startsWith(t.id+':'+t.rev+':')){
+     photos.delete(key)
+     photos.set(key.replace(t.id+':'+t.rev+':',t.id+':'+changed.rev+':'),entry)
+    }
+   }
+   const updated={...t,...changed,uploaded:0}
+   rows[index]=updated
+   const old=body.querySelectorAll('.ai-row')[index]
+   render(updated)
+   old.replaceWith(body.lastElementChild)
+   syncBoxes()
+   return
+  }
   await load()
  }
  const name=t=>categories[t.category]||'Tivi'
@@ -99,18 +119,61 @@ export function mount(host,client,authorized,refresh){
  const submitText='Duyệt và phát hành'
  let limit=0,pilot=null,allowedBatch=null,rows=[],observer
  const photos=new Map()
- const photo=(t,index)=>{
-  const key=t.id+':'+t.rev+':'+index
-  if(!photos.has(key)){
-   const request=call('read-image',{...ref(t),index}).then(img=>'data:image/webp;base64,'+img.webp)
-   photos.set(key,request)
-   request.catch(()=>{if(photos.get(key)===request)photos.delete(key)})
+ let waiting=[],active=0,controller=new AbortController(),flush
+ function pump(){
+  while(active<2&&waiting.length){
+   const first=waiting.shift()
+   const group=[first]
+   while(first.thumb&&group.length<4&&waiting[0]?.thumb)group.push(waiting.shift())
+   active++
+   fetchGroup(group,controller.signal).catch(e=>group.forEach(job=>job.reject(e))).finally(()=>{active--;pump()})
   }
-  return photos.get(key)
+ }
+ async function fetchGroup(group,signal){
+  const {t,index,thumb}=group[0]
+  if(!thumb){
+   const data=await call('read-image',{...ref(t),index,format:'binary'},signal)
+   group[0].resolve(data instanceof Blob?new Blob([data],{type:'image/webp'}):await (await fetch('data:image/webp;base64,'+data.webp)).blob())
+   return
+  }
+  const data=await call('thumbnails',{rows:group.map(({t})=>({...ref(t),sha:t.thumb_hash}))},signal)
+  const buf=await data.arrayBuffer(),view=new DataView(buf)
+  let offset=0
+  for(const job of group){
+   const n=view.getUint32(offset);offset+=4
+   if(n&&offset+n<=buf.byteLength)job.resolve(new Blob([buf.slice(offset,offset+n)],{type:'image/png'}))
+   else job.reject(Error('ASSET'))
+   offset+=n
+  }
+ }
+ const photo=async(t,index,img,small=false)=>{
+  const thumb=small&&!!t.thumb_hash
+  const sha=index===0?t.thumb_hash:t.assets?.[index]?.sha256
+  const key=[t.id,t.rev,sha||index,thumb].join(':')
+  if(!photos.has(key)){
+   const entry={ready:false}
+   entry.request=new Promise((resolve,reject)=>{
+    waiting.push({t,index,thumb,resolve,reject})
+    flush??=setTimeout(()=>{flush=null;pump()},0)
+   })
+   photos.set(key,entry)
+   entry.request.then(()=>{entry.ready=true},()=>{if(photos.get(key)===entry)photos.delete(key)})
+   while(photos.size>96)photos.delete(photos.keys().next().value)
+  }
+  const blob=await photos.get(key).request
+  if(closed||!img.isConnected)return
+  const url=URL.createObjectURL(blob)
+  const release=()=>URL.revokeObjectURL(url)
+  img.addEventListener('load',release,{once:true})
+  img.addEventListener('error',release,{once:true})
+  return url
  }
  function clearPage(){
   observer?.disconnect()
-  photos.clear()
+  controller.abort()
+  controller=new AbortController()
+  for(const job of waiting.splice(0))job.reject(Error('STALE'))
+  for(const [k,v] of photos)if(!v.ready||closed||!connected)photos.delete(k)
   rows=[]
   body.replaceChildren()
  }
@@ -124,43 +187,53 @@ export function mount(host,client,authorized,refresh){
   return ''
  }
  async function finish(list){
-  let done=0
-  const failures=[]
+  let done=0,images=0,retries=0
+  const failures=[],start=performance.now()
+  const progress=()=>notify('Phát hành '+done+'/'+list.length+' · '+images+' ảnh · '+Math.floor((performance.now()-start)/1000)+' giây · '+retries+' lần thử lại'+(failures.length?' · '+failures.join('; '):''))
+  const timer=setInterval(progress,1000)
   try{
    for(const t of list){
     if(closed)return
+    let uploaded=0
     try{
      for(let step=0;step<=t.total;step++){
-      notify('Đang phát hành '+t.model+' · '+done+'/'+list.length)
       let r
-      try{r=await call('resume',ref(t))}
-      catch(e){
-       if(e.message!=='RATE')throw e
-       notify('Đang chờ giới hạn máy chủ…')
-       await new Promise(resolve=>setTimeout(resolve,61000))
-       r=await call('resume',ref(t))
+      for(let attempt=0;;attempt++){
+       if(closed)return
+       try{r=await call('resume',ref(t));break}
+       catch(e){
+        if(attempt>=3||!['RATE','TEMPORARY','TIMEOUT','UNAVAILABLE'].includes(e.message))throw e
+        retries++
+        const ms=Math.max(e.retryMs||0,600*2**attempt)+Math.random()*300
+        await new Promise(resolve=>setTimeout(resolve,ms))
+       }
       }
+      const count=r.state==='PUBLISHED'?t.total:r.uploaded
+      images+=Math.max(0,count-uploaded);uploaded=count
       if(r.state==='PUBLISHED'){done++;break}
       if(r.state!=='AUTHORIZED'||step===t.total)throw Error('UNAVAILABLE')
      }
+     progress()
     }catch(e){
-     if(!['DUPLICATE','STALE','HASH','OVERWRITE'].includes(e.message))throw e
      failures.push(t.model+': '+(errors[e.message]||'Cần kiểm tra ảnh'))
+     if(!['DUPLICATE','STALE','HASH','OVERWRITE'].includes(e.message))throw e
     }
    }
   }finally{
+   clearInterval(timer)
    if(!closed){
     if(done)await refresh()
     await load()
+    progress()
    }
   }
-  notify('Đã phát hành '+done+'/'+list.length+'. '+failures.join('; '))
+  notify('Đã phát hành '+done+'/'+list.length+'. '+images+' ảnh · '+Math.round(performance.now()-start)+' ms. '+failures.join('; '))
  }
  async function recover(){
   await load()
   if(!limit)return
   const pending=await call('recovery',{area})
-  if(pending.rows.length)await finish(pending.rows)
+  if(pending.rows.length){notify('Đang tiếp tục lô đã duyệt…');await finish(pending.rows)}
   else if(rows.some(t=>t.state==='PUBLISHED'))await refresh()
  }
  async function approval(chosen){
@@ -207,6 +280,7 @@ export function mount(host,client,authorized,refresh){
   if(body.querySelector('.ai-price input'))return notify('Hãy lưu hoặc hủy giá đang sửa.')
   const r=await call('review',ref(t))
   const {product:p,sources,assets}=r.payload
+  t.assets=assets
   modal(p.full_name)
   el(dialog,'p',states[r.state]+' · '+(issue({...t,...r})||'Bản '+r.rev)+' · '+r.batch)
   const hero=el(dialog,'img',null,'ai-main')
@@ -220,21 +294,21 @@ export function mount(host,client,authorized,refresh){
    hero.removeAttribute('src')
    hero.alt=p.model+' · '+(active+1)+'/'+assets.length
    const current=active
-   photo(t,active).then(src=>{if(hero.isConnected&&current===active)hero.src=src})
+   photo(t,active,hero).then(src=>{if(hero.isConnected&&current===active)hero.src=src})
     .catch(()=>{if(hero.isConnected&&current===active)hero.alt='Không tải được ảnh'})
   }
   assets.forEach((a,i)=>{
    const b=button(gallery,null,()=>show(i),'ai-photo')
    const img=el(b,'img')
    img.alt='Ảnh '+(i+1)+' · '+p.model
-   photo(t,i).then(src=>{if(img.isConnected)img.src=src}).catch(()=>{img.alt='Lỗi ảnh '+(i+1)})
+   photo(t,i,img).then(src=>{if(img.isConnected)img.src=src}).catch(()=>{img.alt='Lỗi ảnh '+(i+1)})
   })
   if(assets.length>1){
    button(controls,'Ảnh trước',()=>show(active-1))
    button(controls,'Ảnh sau',()=>show(active+1))
   }
   if(assets.length)show(0)
-  el(dialog,'strong',p.brand+' · '+p.model+' · '+name(t)+' · '+(p.price?p.price+' đ':'Chưa có giá'))
+  el(dialog,'strong',p.brand+' · '+p.model+' · '+name(t)+' · '+(p.condition||'Cần xác nhận tình trạng')+' · '+(p.price?p.price+' đ':'Chưa có giá'))
   el(dialog,'h4','Đặc điểm nổi bật')
   const highlights=el(dialog,'ul')
   for(const value of p.features)el(highlights,'li',value)
@@ -326,14 +400,14 @@ export function mount(host,client,authorized,refresh){
   const img=el(preview,'img')
   img.alt=t.model
   img.loading='lazy'
-  const loadImage=()=>photo(t,0).then(src=>{if(img.isConnected)img.src=src}).catch(()=>{img.alt='Lỗi tải ảnh'})
+  const loadImage=()=>photo(t,0,img,true).then(src=>{if(img.isConnected)img.src=src}).catch(()=>{img.alt='Lỗi tải ảnh'})
   if(!t.missing||t.missing<t.total){
    if(observer){img.fetchPhoto=loadImage;observer.observe(img)}
    else void loadImage()
   }else img.alt='Thiếu ảnh'
   const meta=el(row,'div')
   el(meta,'strong',t.title)
-  el(meta,'p',[t.brand,t.model,name(t),t.total+' ảnh'].filter(Boolean).join(' · '))
+  el(meta,'p',[t.brand,t.model,name(t),t.condition||'Cần xác nhận tình trạng',t.total+' ảnh'].filter(Boolean).join(' · '))
   const reason=issue(t)
   el(meta,'span',states[t.state]+(reason?' · '+reason:eligible(t)?' · Đủ điều kiện':''),reason?'ai-warning':'')
   const price=el(row,'div',null,'ai-price')
@@ -375,9 +449,11 @@ export function mount(host,client,authorized,refresh){
   clearPage()
   drawActions()
   status.textContent='Đang tải hàng chờ…'
+  for(let i=0;i<3;i++)el(body,'div',null,'ai-loading-row').setAttribute('aria-hidden','true')
   let result
   try{result=await call('owner-queue',{area,page,search:search.value.trim(),filter:filter.value})}
-  catch(e){lock(false);drawActions();throw e}
+  catch(e){body.replaceChildren();lock(false);drawActions();throw e}
+  body.replaceChildren()
   if(closed)return
   limit=result.publishLimit||0
   pilot=result.pilotItem

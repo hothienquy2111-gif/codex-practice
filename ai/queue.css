@@ -40,3 +40,5 @@
  [data-import-queue] .ai-row .btn { min-height:42px }
  [data-import-queue] .ai-bar > * { max-width:100%; white-space:normal; height:auto }
 }
+[data-import-queue] .ai-loading-row {height:96px;margin:8px 0;background:linear-gradient(#e4eaf1 0 0) left center/110px 80px no-repeat,linear-gradient(#e4eaf1 0 0) 125px 32px/42% 14px no-repeat,linear-gradient(#edf1f6 0 0) 125px 58px/29% 12px no-repeat;border-bottom:1px solid #dde5ef}
+[data-import-queue] .ai-photo img:not([src]) {background:#edf1f6;color:transparent}

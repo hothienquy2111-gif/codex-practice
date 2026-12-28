@@ -586,8 +586,8 @@ const buildComparableProduct = (product = {}) => {
     original_price: product.original_price || product.originalPrice || product.old_price || product.oldPrice || '',
     oldPrice: product.oldPrice || product.old_price || product.original_price || product.originalPrice || '',
     warranty: product.warranty || '',
-    condition: product.condition || product.status || product.stockStatus || product.stock_status || '',
-    status: product.status || product.stockStatus || product.stock_status || product.condition || '',
+    condition: window.AnhMinhCard?.conditionFor?.(product) || product.condition || 'Cần xác nhận',
+    status: product.status || product.stockStatus || product.stock_status || '',
     overview: product.overview || product.description || '',
     features: Array.isArray(product.features) ? product.features.slice(0, 4) : product.features || '',
     operating_system: product.operating_system || product.operatingSystem || product.os || '',
@@ -2240,8 +2240,7 @@ const cardPresentation = (product, type) => ({
   ...product,
   type,
   size: product.size ? formatProductCardSize(product.size) : '',
-  condition: getProductStockStatusLabel(product.stockStatus),
-  inStock: normalizeStockStatus(product.stockStatus) === 'available',
+  condition: product.condition,
 });
 
 const cardStickers = product =>

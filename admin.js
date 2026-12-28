@@ -1917,6 +1917,7 @@
                   <td class="admin-product-table__product">
                     <strong>${escapeHtml(product.model || 'Chưa có model')}</strong>
                     <span>${escapeHtml(productName)}</span>
+                    <span>Tình trạng: ${escapeHtml(window.AnhMinhCard.conditionFor(product))}</span>
                   </td>
                   <td>${escapeHtml(product.brand || 'Chưa có hãng')}</td>
                   <td>${escapeHtml(productSpec)}</td>
@@ -1924,7 +1925,7 @@
                   <td class="admin-product-table__price">${escapeHtml(product.price || 'Chưa có giá')}</td>
                   <td>
                     <span class="admin-table-status ${product.is_active ? 'is-active' : 'is-hidden'}">${product.is_active ? 'Hiển thị' : 'Ẩn'}</span>
-                    <span class="admin-table-status admin-table-status--stock admin-status--${escapeHtml(getProductStockStatus(product.stock_status || product.stockStatus))}">${escapeHtml(getProductStockStatusLabel(product.stock_status || product.stockStatus))}</span>
+                    ${product.stock_status || product.stockStatus ? `<span class="admin-table-status admin-table-status--stock admin-status--${escapeHtml(getProductStockStatus(product.stock_status || product.stockStatus))}">${escapeHtml(getProductStockStatusLabel(product.stock_status || product.stockStatus))}</span>` : ''}
                   </td>
                   <td>
                     <div class="admin-product-table__actions">
@@ -1988,7 +1989,7 @@
       if (current()) dispose = setup(root, client, authorized);
       const queue = document.querySelector('[data-import-queue]');
       if (current() && queue) {
-        import('./ai/queue.mjs?v=publish1').then(({ mount }) => {
+        import('./ai/queue.mjs?v=import14').then(({ mount }) => {
           if (current()) disposeQueue = mount(queue, client, authorized, loadProducts);
         }).catch(() => {
           if (current()) queue.querySelector('p').textContent = 'Không thể tải hàng chờ. Đang khóa nhập liệu.';

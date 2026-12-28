@@ -120,7 +120,7 @@
         </div>
         <h3 class="product-card-name">${escapeHtml(title)}</h3>
         <p class="product-size">${escapeHtml(size)}</p>
-        <p class="product-type">${escapeHtml(product.type || config.title)}</p>
+        <p class="product-type">${escapeHtml(product.type || config.title)} · ${escapeHtml(window.AnhMinhCard.conditionFor(product))}</p>
         <strong class="product-price"><span>Giá:</span> ${renderedOldPrice}<span class="product-price__sale">${escapeHtml(price)}</span></strong>
       </div>
       <div class="product-card__actions">
@@ -142,6 +142,11 @@
       return;
     }
     emptyElement.hidden = true;
+    if (config.family) {
+      const kicker = document.querySelector('.other-products-kicker');
+      if (kicker) kicker.textContent = 'Sản phẩm gia đình';
+      if (config.comingSoon && subtitleElement) subtitleElement.textContent = 'Thông tin và thông số theo từng model.';
+    }
     gridElement.innerHTML = items.map(renderProductCard).join('');
   };
 
