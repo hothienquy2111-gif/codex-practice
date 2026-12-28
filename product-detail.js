@@ -375,7 +375,7 @@
     const size = String(product.size ?? 'Liên hệ tư vấn').trim() || 'Liên hệ tư vấn';
     const capacityOrSize = String(product.capacityOrSize ?? product.capacity_or_size ?? size).trim() || size;
     const type = String(product.type ?? 'Tivi').trim() || 'Tivi';
-    const condition = String(product.condition ?? 'Liên hệ kiểm tra tình trạng').trim() || 'Liên hệ kiểm tra tình trạng';
+    const condition = window.AnhMinhCard.conditionFor?.(product) || product.condition || 'Cần xác nhận';
     const warranty = window.AnhMinhCard.warrantyFor(product);
     const oldPrice = String(product.oldPrice ?? product.old_price ?? product.original_price ?? product.originalPrice ?? '').trim();
     const price = String(product.price ?? 'Giá đang cập nhật').trim() || 'Giá đang cập nhật';
@@ -987,7 +987,7 @@
       <article class="product-detail__info">
         <div class="product-detail__badge-row">
           ${product.badge ? `<span class="product-detail__badge">${escapeDetailHtml(product.badge)}</span>` : ''}
-          ${statusBadge || '<span class="product-detail__badge">'+escapeDetailHtml(product.condition)+'</span>'}
+          <span class="product-detail__badge">${escapeDetailHtml(product.condition)}</span>${statusBadge}
         </div>
         <div class="product-detail__identity">
           <p class="product-detail__brand">${escapeDetailHtml(product.brand)}</p>

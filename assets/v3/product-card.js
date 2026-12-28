@@ -53,7 +53,7 @@
     const old = priceAmount(p.oldPrice ?? p.old_price);
     const hasOld = price !== null && old !== null && old > price;
     const percent = hasOld && used ? Math.round((old-price)/old*100) : 0;
-    const status = p.condition || '';
+    const status = conditionFor(p);
     const url = safeUrl(href);
     const image = safeUrl(p.image);
     const link = url && !actions;
@@ -64,7 +64,7 @@
       +'<div class="am-card-media product-card__media">'+imageMarkup+(type && !compact?'<span class="am-card-badge">'+escape(type)+'</span>':'')+sticker+'</div>'
       +'<div class="am-card-body"><div class="am-card-identity"><span>'+brandMarkup(p.brand)+'</span><span>'+escape(p.model)+'</span></div>'
       +'<h3 class="am-card-title" title="'+escape(name)+'">'+escape(name)+'</h3>'
-      +(!compact?'<div class="am-card-meta">'+(p.size ? '<span>'+icon('tv')+escape(p.size)+'</span>':'')+(status ? '<span class="'+(p.inStock || status === 'Còn hàng'?'am-in-stock':'')+'">'+escape(status)+'</span>':'')+'</div>':'')
+      +(!compact?'<div class="am-card-meta">'+(p.size ? '<span>'+icon('tv')+escape(p.size)+'</span>':'')+(status ? '<span>'+escape(status)+'</span>':'')+'</div>':'')
       +(fresh && !compact?'<div class="am-mini-benefits"><span>'+icon('shield')+'Bảo hành '+escape(warranty)+'</span><span>'+icon('truck')+'Giao hàng tận nơi</span></div>':'')
       +'<div class="am-card-price"><strong>'+escape(price===null ? p.price || 'Liên hệ' : format(price))+'</strong>'+(hasOld?'<del>'+format(old)+'</del>':'')+(percent>0?'<span class="am-discount">−'+percent+'%</span>':'')+'</div>'
       +'</div>'+actions+'</'+tag+'>';
@@ -79,7 +79,12 @@
     }
     return p.warranty || '';
   }
-  const api = Object.freeze({ render, icon, priceAmount, brands, brandMarkup, warrantyFor });
+  function conditionFor(p) {
+    const raw=String(p.condition || '').trim();
+    if (!raw || /^(còn hàng|hết hàng|tạm hết|sắp về|available|out_of_stock|hidden|Liên hệ kiểm tra tình trạng)(?:$|\s|\()/iu.test(raw)) return 'Cần xác nhận';
+    return /^(mới|hàng mới|new)$/iu.test(raw) && !/cũ/iu.test(p.type || '') ? 'Hàng mới' : raw;
+  }
+  const api = Object.freeze({ render, icon, priceAmount, brands, brandMarkup, warrantyFor, conditionFor });
   if (typeof module !== 'undefined') module.exports = api;
   else window.AnhMinhCard = api;
 })();
