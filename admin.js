@@ -927,6 +927,9 @@
     'Thiết kế và lắp đặt',
     'Điện năng và tiết kiệm năng lượng',
     'Phụ kiện',
+    'Giặt và sấy',
+    'Làm lạnh và bảo quản',
+    'Điều hòa không khí',
   ];
   const normalizedSpecificationGroups = new Map(specificationGroupNames.map((group) => [group.toLocaleLowerCase('vi-VN'), group]));
   const stripValueMarker = (line = '') => normalizeText(line).replace(/^[-–—•*]+\s*/, '');
@@ -1014,6 +1017,8 @@
             const label = normalizeText(row?.label || row?.name || '');
             const rawValue = Array.isArray(row?.value) ? row.value.map((item) => `• ${stripValueMarker(item)}`).join('\n') : normalizeText(row?.value || '');
             if (!label || !rawValue) return '';
+            // Keep colons inside values (e.g. DTS Virtual:X) on the label line.
+            if (!rawValue.includes('\n') && (rawValue.includes(':') || isSpecificationGroupHeading(rawValue))) return `${label}: ${rawValue}`;
             return `${label}:\n${rawValue}`;
           })
           .filter(Boolean)
@@ -1947,10 +1952,12 @@
     if (!root || !account || closeAuthenticator) return;
     const expected = dashboardUserId;
     let dispose;
+    let disposeQueue;
     let closed = false;
     closeAuthenticator = () => {
       closed = true;
       dispose?.();
+      disposeQueue?.();
       account.textContent = '';
       closeAuthenticator = null;
     };
@@ -1979,6 +1986,14 @@
       }
       const { setup } = await import('./ai/authenticator.mjs?v=mfa1');
       if (current()) dispose = setup(root, client, authorized);
+      const queue = document.querySelector('[data-import-queue]');
+      if (current() && queue) {
+        import('./ai/queue.mjs?v=import1').then(({ mount }) => {
+          if (current()) disposeQueue = mount(queue, client, authorized);
+        }).catch(() => {
+          if (current()) queue.querySelector('p').textContent = 'Không thể tải hàng chờ. Đang khóa nhập liệu.';
+        });
+      }
     } catch {
       if (closed) return;
       account.textContent = 'Tài khoản quản trị: Chưa xác minh phiên.';

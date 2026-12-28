@@ -1,0 +1,21 @@
+[data-import-queue] .ai-bar { display:flex; align-items:center; flex-wrap:wrap; gap:8px; margin-block:12px }
+[data-import-queue] .ai-bar [aria-pressed=true] { color:white; background:#092c54 }
+[data-import-queue] .ai-row { display:grid; grid-template-columns:24px minmax(0,2fr) minmax(110px,1fr) minmax(0,1fr); gap:12px; align-items:center; border-top:1px solid #d8dfe8; padding-block:12px }
+[data-import-queue] .ai-row button { white-space:normal; height:auto; text-align:left }
+[data-import-queue] :is(input:not([type=checkbox]),select,textarea) { border:1px solid #a2afbc; border-radius:6px; padding:10px; font:inherit; min-width:0; max-width:100% }
+[data-import-queue] input[type=checkbox] { width:18px; height:18px }
+[data-import-queue] dialog { margin:auto; width:min(860px,94vw); max-height:90dvh; border:0; border-radius:8px; padding:20px; overflow:auto; overflow-wrap:anywhere }
+[data-import-queue] dialog::backdrop { background:rgb(12 27 45 / 42%) }
+[data-import-queue] dialog .ai-bar { justify-content:space-between }
+[data-import-queue] fieldset { border:0; padding:0; min-width:0 }
+[data-import-queue] :is(summary,label) { display:block; padding-block:10px }
+[data-import-queue] summary { cursor:pointer; display:list-item; font-weight:600 }
+[data-import-queue] fieldset :is(input,textarea) { display:block; width:100%; margin-top:5px }
+[data-import-queue] textarea { min-height:110px }
+[data-import-queue] .ai-gallery { display:flex; overflow:auto; gap:10px }
+[data-import-queue] .ai-gallery img { width:min(300px,76vw); object-fit:contain; height:190px; flex:none }
+[data-import-queue] [role=status] { color:#784109 }
+@media(max-width:850px){
+ [data-import-queue] .ai-row { grid-template-columns:24px minmax(0,1fr) }
+ [data-import-queue] .ai-row > :nth-child(n+3) { grid-column:2 }
+}
