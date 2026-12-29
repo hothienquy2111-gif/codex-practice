@@ -295,7 +295,7 @@ const TV_SERIES_BY_BRAND = {
   LG: [
     { label: 'OLED', aliases: ['oled'] },
     { label: 'QNED', aliases: ['qned'] },
-    { label: 'NanoCell', aliases: ['nanocell', 'nano cell', 'nano'] },
+    { label: 'NanoCell', aliases: ['nanocell', 'nano cell'] },
     { label: 'UHD / 4K UHD', aliases: ['uhd', '4k uhd', 'ultra hd'] },
     { label: 'LED', aliases: ['led'] },
     { label: 'webOS', aliases: ['webos', 'web os'] },
@@ -1565,31 +1565,49 @@ const getPrimarySeriesOptionsForBrand = (brand = '') => {
   return sortSeriesOptionsByPriority(options, priority);
 };
 
-const getProductSeriesSearchText = (product = {}) => [
-  product.series,
-  product.line,
-  product.tv_line,
-  product.product_line,
-  getProductSearchText(product),
-].map(stringifySearchPart).join(' ');
+// Search may include editorial copy. Primary classification must not.
+const getProductSeriesSearchText = (product = {}) =>
+  product.full_name || product.fullName || product.name || '';
+
+const readSeriesSpec = (product) => {
+  const specs = product.specifications;
+  if (!Array.isArray(specs)) return specs?.Identity?.series || '';
+  for (const group of specs) {
+    if (!Array.isArray(group?.rows)) continue;
+    const row = group.rows.find(item => ['series', 'dong san pham'].includes(normalizeText(item?.label)));
+    if (row?.value) return row.value;
+  }
+  return '';
+};
 
 const seriesOptionHasAlias = (text = '', option = {}) => {
   const values = [option.label, ...(option.aliases || [])];
   return values.some((value) => textHasSeriesAlias(text, value));
 };
 
-const TOSHIBA_MODEL_SERIES_PATTERNS = [
-  { label: 'Z Series', patterns: [/\b(?:\d{2})?z(?:670|770)[a-z0-9]*\b/] },
-  { label: 'M Series', patterns: [/\b(?:\d{2})?m(?:550|650)[a-z0-9]*\b/] },
-  { label: 'C Series', patterns: [/\b(?:\d{2})?c350(?:lp)?\b/, /\b(?:\d{2})?c450[a-z0-9]*\b/] },
-  { label: 'V Series', patterns: [/\b(?:32|43)?v35(?:rp)?\b/] },
-];
+const SERIES_MODEL_RULES = {
+  samsung: [
+    [/^(?:ua)?\d{2,3}(?:u85\d{2}[fh]|bu80\d{2}|au70\d{2})/, 'Crystal UHD'],
+    [/^(?:ua|qa)?\d{2,3}(?:m77h|qn\d)/, 'Neo QLED / Mini LED'],
+    [/^(?:qa)?\d{2,3}q\d/, 'QLED'],
+  ],
+  lg: [
+    [/^oled\d/, 'OLED'], [/^\d{2,3}qned\d/, 'QNED'], [/^\d{2,3}nano\d/, 'NanoCell'],
+    [/^\d{2,3}(?:nu8|ua\d|uq\d|um\d)/, 'UHD / 4K UHD'], [/^\d{2}l[bm]\d/, 'LED'],
+  ],
+  sony: [[/^xr-?\d{2,3}[ax]\d/, 'BRAVIA XR'], [/^(?:k[d]?-?)?\d{2,3}[swx]\d/, 'BRAVIA']],
+};
 
-const detectToshibaModelSeries = (product = {}) => {
-  const modelText = normalizeText([product.model, product.full_name, product.fullName, product.name].map(stringifySearchPart).join(' '));
-  const detailText = normalizeText([product.description, product.features, product.specifications, product.overview].map(stringifySearchPart).join(' '));
-  const compactText = `${modelText} ${detailText}`.replace(/[^a-z0-9]+/g, ' ');
-  return TOSHIBA_MODEL_SERIES_PATTERNS.find((series) => series.patterns.some((pattern) => pattern.test(compactText)))?.label || '';
+const modelSeriesLabel = (product, brand, options) => {
+  const model = normalizeText(product.model).replace(/\s/g, '');
+  if (!model) return '';
+  const exact = options.find(o => o.aliases?.includes(model));
+  if (exact) return exact.label;
+  const rule = SERIES_MODEL_RULES[normalizeBrand(brand)]?.find(([pattern]) => pattern.test(model));
+  if (rule) return options.find(o => o.label === rule[1])?.label || '';
+  // Match only families actually configured for this brand, after the inch prefix.
+  const family = /^(?:th-?)?\d{2,3}([a-z]{1,3})\d/.exec(model)?.[1];
+  return family ? options.find(o => normalizeText(o.label) === family + ' series')?.label || '' : '';
 };
 
 const productMatchesSeriesOption = (product = {}, option = {}, brand = FILTER_ALL_VALUE, text = '') => {
@@ -1620,18 +1638,28 @@ const findSeriesMatch = (text = '', options = [], product = {}, brand = FILTER_A
 
 const getPrimarySeriesForProduct = (product = {}, brand = FILTER_ALL_VALUE) => {
   const productBrand = isAllFilter(brand) ? product.brand : brand;
-  if (normalizeBrand(productBrand) === 'toshiba') {
-    const modelSeries = detectToshibaModelSeries(product);
-    if (modelSeries) return modelSeries;
-  }
   const options = getPrimarySeriesOptionsForBrand(productBrand);
-  return findSeriesMatch(getProductSeriesSearchText(product), options, product, productBrand);
+  const identity = readSeriesSpec(product) || product.series || product.line || product.tv_line || product.product_line;
+  const families = options.filter(o => !['webOS', 'Google TV', 'Android TV', 'VIDAA'].includes(o.label));
+  const match = text => findSeriesMatch(text, families, product, productBrand);
+  const model = modelSeriesLabel(product, productBrand, options);
+  const title = getProductSeriesSearchText(product);
+  const explicit = match(identity);
+  if (explicit) return explicit;
+  const named = match(title);
+  if (model && named && ['tcl', 'sony', 'xiaomi'].includes(normalizeBrand(productBrand))) {
+    return families.find(option => [model, named].includes(option.label))?.label || model;
+  }
+  if (model || named) return model || named;
+  if (textHasSeriesAlias(title, '4k')) return match('4K UHD');
+  return findSeriesMatch(title.replace(/google tivi/i, 'Google TV'), options, product, productBrand);
 };
 
 const detectProductSeries = (product = {}, brand = FILTER_ALL_VALUE) => getPrimarySeriesForProduct(product, brand) || 'Dòng phổ thông';
 
 const productMatchesBrand = (product = {}, brand = FILTER_ALL_VALUE) => (isAllFilter(brand) ? true : normalizeBrand(product.brand) === normalizeBrand(brand));
-const productMatchesSize = (product = {}, size = FILTER_ALL_VALUE) => (isAllFilter(size) ? true : normalizeText(product.size).includes(normalizeText(size)));
+const tvInches = value => Number(/^\s*(\d{2,3})\s*(?:inch|["″”])?\s*$/i.exec(value)?.[1]);
+const productMatchesSize = (product = {}, size = FILTER_ALL_VALUE) => isAllFilter(size) || tvInches(product.size) === tvInches(size);
 const productMatchesSeries = (product = {}, series = FILTER_ALL_LABEL, brand = '') => {
   if (isAllFilter(brand) || isAllFilter(series)) return true;
   return normalizeText(getPrimarySeriesForProduct(product, brand)) === normalizeText(series);
@@ -2159,11 +2187,32 @@ const updatePressedState = (container, activeButton) => {
   });
 };
 
+const syncCatalogSizes = (row, key, items) => {
+  const sizes = new Set(items.map(item => tvInches(item.size)).filter(Boolean));
+  sizes.forEach(size => SEARCH_TV_SIZE_TOKENS.add(String(size)));
+  if (!row) return;
+  const buttons = [...row.querySelectorAll('button')].filter(b => tvInches(b.dataset[key]));
+  if (!buttons.length) return;
+  for (const size of [...sizes].sort((a, b) => a - b)) {
+    if (buttons.some(b => tvInches(b.dataset[key]) === size)) continue;
+    const button = buttons[0].cloneNode(false);
+    button.removeAttribute('id');
+    button.classList.remove('is-active', 'is-disabled');
+    button.disabled = button.hidden = false;
+    button.setAttribute('aria-pressed', 'false');
+    button.setAttribute('aria-disabled', 'false');
+    button.textContent = button.dataset.filterLabel = button.dataset[key] = size + ' inch';
+    row.insertBefore(button, buttons.find(b => tvInches(b.dataset[key]) > size) || null);
+  }
+};
+
 const syncSectionSizeRow = (sectionKey) => {
   const config = sectionKey === 'newTv'
     ? { row: dom.newTvSizeRow, filterState: newTvFilters, dataKey: 'newSize' }
     : { row: dom.usedTvSizeRow, filterState: oldTvFilters, dataKey: 'usedSize' };
 
+  syncCatalogSizes(config.row, config.dataKey, sectionKey === 'newTv' ? getNewTvProducts(products) : getOldTvProducts(products));
+  syncCatalogSizes(dom.sizeOptions, 'size', products);
   config.row?.querySelectorAll('button[aria-pressed]').forEach((button) => {
     const buttonSize = button.dataset[config.dataKey] || FILTER_ALL_VALUE;
     const isActive = (isAllFilter(buttonSize) && isAllFilter(config.filterState.size)) || normalizeText(buttonSize) === normalizeText(config.filterState.size);
