@@ -42,20 +42,9 @@
 }
 [data-import-queue] .ai-loading-row {height:96px;margin:8px 0;background:linear-gradient(#e4eaf1 0 0) left center/110px 80px no-repeat,linear-gradient(#e4eaf1 0 0) 125px 32px/42% 14px no-repeat,linear-gradient(#edf1f6 0 0) 125px 58px/29% 12px no-repeat;border-bottom:1px solid #dde5ef}
 [data-import-queue] .ai-photo img:not([src]) {background:#edf1f6;color:transparent}
-[data-import-queue] .update-row { display:grid; grid-template-columns:22px 110px minmax(150px,1.5fr) 125px 135px 118px; gap:12px; align-items:center; padding:14px 0; border-top:1px solid #dde5ef }
-[data-import-queue] .update-row small { display:block; margin:4px 0; color:#475e76; font-size:13px }
-[data-import-queue] .update-row strong { display:block; color:#092c54 }
-[data-import-queue] .update-row img { width:100%; height:80px; object-fit:contain }
-[data-import-queue] .update-row button { padding:8px; font-size:14px; height:auto; white-space:normal }
-[data-import-queue] .update-pair { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px }
-[data-import-queue] .update-pair pre { white-space:pre-wrap; font:inherit; padding:10px; background:#f1f5fa }
-[data-import-queue] .update-pair img { width:100%; height:130px; object-fit:contain }
-@container(max-width:810px){
- [data-import-queue] .update-row { grid-template-columns:22px 90px minmax(0,1fr); gap:8px }
- [data-import-queue] .update-row > :nth-child(4) { grid-column:1/3 }
- [data-import-queue] .update-row > :last-child { grid-column:1/-1; display:flex; gap:8px }
- [data-import-queue] .update-row > :last-child button { flex:1; min-height:42px }
-}
-@container(max-width:520px){
- [data-import-queue] .update-pair { grid-template-columns:minmax(0,1fr) }
-}
+[data-import-queue] .ai-kind {display:inline-block;border-radius:5px;background:#e6f4ed;color:#155a39;font-size:13px;font-weight:600;padding:4px 8px;margin-bottom:6px}
+[data-import-queue] .ai-kind.price {background:#e9f1ff;color:#103e78}
+[data-import-queue] .ai-row .ai-kind + strong {display:block}
+[data-import-queue] .ai-price .ai-before {color:#475e76;font-size:14px}
+[data-import-queue] .ai-price {overflow-wrap:anywhere}
+[data-import-queue] img.ai-photo {object-fit:contain;cursor:default}

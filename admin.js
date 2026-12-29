@@ -1989,7 +1989,7 @@
       if (current()) dispose = setup(root, client, authorized);
       const queue = document.querySelector('[data-import-queue]');
       if (current() && queue) {
-        import('./ai/import-tabs.mjs?v=smartprice1').then(({ mount }) => {
+        import('./ai/queue.mjs?v=combined2').then(({ mount }) => {
           if (current()) disposeQueue = mount(queue, client, authorized, loadProducts);
         }).catch(() => {
           if (current()) queue.querySelector('p').textContent = 'Không thể tải hàng chờ. Đang khóa nhập liệu.';
