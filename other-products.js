@@ -29,6 +29,10 @@
   const params = new URLSearchParams(window.location.search);
   const categoryKey = params.get('category') || '';
   const config = CATEGORY_CONFIG[categoryKey] || { title: 'Sản phẩm khác' };
+  if (config.family) {
+    location.replace('/san-pham-gia-dinh.html?category='+encodeURIComponent(categoryKey));
+    return;
+  }
   const titleElement = document.querySelector('[data-category-title]');
   const subtitleElement = document.querySelector('[data-category-subtitle]');
   const familyPlaceholder = document.querySelector('[data-family-placeholder]');

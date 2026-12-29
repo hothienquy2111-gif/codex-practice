@@ -507,6 +507,7 @@ const normalizeProduct = (product = {}, index = 0) => {
     type: product.type || 'Tivi',
     category: product.category || '',
     subcategory: product.subcategory || '',
+    updated_at: product.updated_at,
     series: product.series || '',
     line: product.line || '',
     tv_line: product.tv_line || '',
@@ -2297,6 +2298,9 @@ const cardStickers = product =>
   renderPromoSticker(product, 'am-promo-sticker');
 
 const renderFeaturedProductCard = (product) => {
+  if (product.subcategory || product.category==='san-pham-gia-dinh') {
+    return window.AnhMinhCard.render(product,{href:getProductCardDetailUrl(product)});
+  }
   const href = getProductCardDetailUrl(product);
   const title = product.fullName || product.model;
   return window.AnhMinhCard.render(cardPresentation(product, normalizeProductType(product)), {
@@ -3019,6 +3023,7 @@ const refreshPublicProductsFromSupabase = async () => {
     syncSectionBrandRows();
     applyProductFilters(saved ? {resetSections:[]} : {});
   } catch (error) {
+    window.amCatalogError = true;
     console.warn('Không thể tải sản phẩm từ Supabase. Website công khai sẽ không dùng dữ liệu demo products.js.', error);
   } finally {
     productsReady = true;

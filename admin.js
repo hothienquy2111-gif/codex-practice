@@ -936,6 +936,7 @@
   const isSpecificationGroupHeading = (line = '') => {
     const text = normalizeText(line);
     if (!text || text.endsWith(':') || text.includes('|')) return '';
+    if (dom.form?.dataset.productArea==='home' && Object.values(window.AMAppliances.schemas).some(({schema})=>Object.hasOwn(schema,text))) return text;
     return normalizedSpecificationGroups.get(text.toLocaleLowerCase('vi-VN')) || '';
   };
   const formatSpecificationValue = (lines = []) => {
@@ -1462,6 +1463,80 @@
     return compareProductOrder(a, b);
   });
 
+  const homeData=window.AMAppliances;
+  const facets=document.getElementById('home-filters');
+  const homeState={};
+  const homeFields=document.getElementById('home-spec-fields');
+  facets.addEventListener('change',e=>{
+    const key=e.target.dataset.facet;
+    homeState[key]=e.target.value;
+    if(key==='brand') homeState.type='';
+    if(key==='type'||key==='brand') homeState.metric='';
+    renderProducts();
+  });
+  function syncHomeFilters(){
+    facets.hidden=currentProductArea!=='home';
+    if(facets.hidden) return;
+    let rows=products.filter(isHomeProduct).filter(p=>activeProductTypeFilter===HOME_FILTER_ALL||p.subcategory===activeProductTypeFilter).map(homeData.info);
+    for(const [key,label] of Object.entries({brand:'Mọi hãng',type:'Mọi loại',metric:'Mọi mức'})){
+      const select=facets.querySelector('[data-facet="'+key+'"]');
+      const options=[...new Set(rows.map(x=>x[key]).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'vi',{numeric:true}));
+      select.replaceChildren(new Option(label,''),...options.map(x=>new Option(x,x)));
+      select.hidden=key==='metric' && (!options.length || new Set(rows.map(x=>x.type)).size!==1);
+      if(select.hidden || !options.includes(homeState[key])) homeState[key]='';
+      select.value=homeState[key];
+      if(select.value) rows=rows.filter(x=>x[key]===select.value);
+    }
+  }
+  function editHomeSpecs(form,record){
+    const code=form.subcategory.value;
+    const types=Object.keys(homeData.fields).filter(type=>homeData.groupKey(type)===code);
+    const select=document.createElement('select');
+    select.setAttribute('aria-label','Loại thiết bị');
+    select.add(new Option('Chọn loại thiết bị',''));
+    types.forEach(t=>select.add(new Option(t,t)));
+    select.value=record?homeData.info(record).type:types.length===1 || code==='may-giat'?types[0]:'';
+    select.required=true;
+    select.hidden=types.length===1;
+    function refresh(){
+      homeFields.replaceChildren(select);
+      for(const key of homeData.fields[select.value]||[]){
+        const label=document.createElement('label');
+        const input=document.createElement('input');
+        label.textContent=key;
+        input.dataset.spec=key;
+        input.value=homeData.value(record||{},key)||'';
+        input.placeholder=homeData.units[key]||key;
+        input.defaultValue=input.value;
+        label.append(input);
+        homeFields.append(label);
+      }
+    }
+    select.onchange=refresh;
+    refresh();
+  }
+  function mergeHomeSpecs(form,product){
+    const kind=homeFields.querySelector('select').value;
+    const schema=homeData.schemas[product.subcategory].schema;
+    const groups=structuredClone(product.specifications||[]);
+    function set(key,v){
+      const match=groups.find(g=>g.rows.some(r=>r.label===key));
+      const name=Object.keys(schema).find(group=>schema[group].includes(key))||'Tiện ích';
+      let target=match||groups.find(g=>g.group===name);
+      if(!target){target={group:name,rows:[]};groups.push(target)}
+      target.rows=target.rows.filter(r=>r.label!==key);
+      if(v) target.rows.push({label:key,value:v});
+    }
+    if(product.subcategory==='do-gia-dung' && kind!==homeData.typeOf(product)) set('Loại sản phẩm',kind);
+    homeFields.querySelectorAll('input').forEach(input=>{
+      if(input.value!==input.defaultValue) set(input.dataset.spec,input.value.trim());
+    });
+    product.specifications=groups.filter(g=>g.rows.length);
+    const info=homeData.info(product);
+    if(kind==='Máy giặt sấy' && info.type!==kind) throw new Error('Cần khối lượng sấy có đơn vị kg.');
+    if(info.metric && (!editingProduct || info.metric!==homeData.info(editingProduct).metric)) product.capacity_or_size=info.metric;
+  }
+
   const getFilteredProducts = () => {
     const term = normalizeSearchText(productSearchTerm);
     const normalizedType = normalizeKey(activeProductTypeFilter);
@@ -1475,6 +1550,10 @@
         productSubcategory === normalizedType ||
         productType === normalizedType;
       const matchesSearch = !term || getProductSearchText(product).includes(term);
+      if(currentProductArea==='home' && matchesArea){
+        if(homeState.active && String(product.is_active)!==homeState.active) return false;
+        if(!homeData.select([homeData.info(product)],homeState).length) return false;
+      }
       return matchesArea && matchesType && matchesSearch;
     }));
   };
@@ -1863,6 +1942,7 @@
     if (!dom.products) return;
     pruneProductSelection();
     updateProductTypeFilterButtons();
+    syncHomeFilters();
     const filteredProducts = getFilteredProducts();
     const filteredTotal = normalizeText(productSearchTerm) ? filteredProducts.length : getProductTypeFilterTotal();
     updateProductSearchCount(filteredProducts.length, filteredTotal);
@@ -2831,10 +2911,21 @@
     setFormFieldHidden('category', !isHome);
     setFormFieldHidden('subcategory', !isHome);
     setFormFieldHidden('capacity', !isHome);
+    homeFields.hidden=!isHome;
+    if(!isHome) homeFields.replaceChildren();
+    form.type.closest('.admin-field').hidden=isHome;
+    form.size.required=!isHome;
+    form.capacityOrSize.closest('.admin-field').hidden=isHome;
+    if(isHome) form.capacityOrSize.closest('.admin-field').style.display='none';
+    else form.capacityOrSize.closest('.admin-field').style.removeProperty('display');
+    if(!form.specifications.dataset.tvPlaceholder) form.specifications.dataset.tvPlaceholder=form.specifications.placeholder;
+    if(!form.overview.dataset.tvPlaceholder) form.overview.dataset.tvPlaceholder=form.overview.placeholder;
+    form.overview.placeholder=isHome?'Thiết kế\n\nCông nghệ và tiện ích':form.overview.dataset.tvPlaceholder;
+    form.specifications.placeholder=isHome?'Nhóm | Tên thông số | Giá trị':form.specifications.dataset.tvPlaceholder;
     setFormFieldHidden('category-sticker', isHome);
     if (dom.sizeLabel) dom.sizeLabel.textContent = isHome ? 'Kích thước / dung tích' : 'Kích thước';
     if (form.size) form.size.placeholder = isHome ? getHomeSizePlaceholder(form.subcategory?.value || getDefaultHomeSubcategory()) : '55 inch';
-    if (isHome) {
+    if (isHome && form.category) {
       form.category.value = HOME_PRODUCT_CATEGORY;
       if (!form.subcategory.value) form.subcategory.value = getDefaultHomeSubcategory();
       form.type.value = getHomeProductTypeFromSubcategory(form.subcategory.value) || form.type.value || 'Máy giặt';
@@ -2918,6 +3009,7 @@
       form.isActive.value = String(product.is_active !== false);
     }
     updateProductFormMode(formArea, { isNew: !product });
+    if(formArea==='home') editHomeSpecs(form,product);
     syncCustomStickerField();
     renderExistingImages();
     renderProductMainPreview();
@@ -2988,7 +3080,7 @@
       ['brand', 'Vui lòng nhập hãng.'],
       ['model', 'Vui lòng nhập model.'],
       ['fullName', 'Vui lòng nhập tên sản phẩm.'],
-      ['size', 'Vui lòng chọn kích thước.'],
+      ['size', form.dataset.productArea==='home'?'Vui lòng nhập quy cách thiết bị.':'Vui lòng chọn kích thước.'],
       ['type', 'Vui lòng chọn loại sản phẩm.'],
       ['price', 'Vui lòng nhập giá bán.'],
     ];
@@ -3484,6 +3576,11 @@
       product.category = HOME_PRODUCT_CATEGORY;
       product.subcategory = subcategory || getHomeProductSubcategoryFromType(type) || null;
       product.capacity_or_size = capacityOrSize;
+      if(editingProduct){
+        if(form.specifications.value===stringifySpecificationsForAdmin(editingProduct.specifications||[])) product.specifications=editingProduct.specifications;
+        if(form.overview.value===stringifyOverviewForAdmin(editingProduct.overview||[])) product.overview=editingProduct.overview;
+      }
+      mergeHomeSpecs(form,product);
     } else {
       product.category_sticker_mode = getCategoryStickerMode(form.categoryStickerMode?.value);
     }
@@ -3498,10 +3595,11 @@
     let { error } = await request;
     if (!error) return { usedFallback: false };
     const canRetryWithoutStockStatus = payload?.stock_status !== undefined && shouldRetryWithoutStockStatus(error);
-    const canRetryWithoutHomeProductFields = shouldRetryWithoutHomeProductFields(error);
+    const canRetryWithoutHomeProductFields = !canRetryWithoutStockStatus && shouldRetryWithoutHomeProductFields(error);
     if (!payload || (!canRetryWithoutStockStatus && !canRetryWithoutHomeProductFields)) throw error;
     const fallbackPayload = { ...payload };
     if (canRetryWithoutStockStatus) delete fallbackPayload.stock_status;
+    if (canRetryWithoutHomeProductFields && payload.category===HOME_PRODUCT_CATEGORY) throw error;
     if (canRetryWithoutHomeProductFields) {
       delete fallbackPayload.category;
       delete fallbackPayload.subcategory;
@@ -3519,6 +3617,24 @@
     event.preventDefault();
     if (!requireAdminWriteAccess()) return;
     const form = dom.form;
+    if(form?.dataset.productArea==='home'){
+      const selected=homeFields.querySelector('select')?.value;
+      if(!selected){
+        showMessage(dom.formMessage,'Vui lòng chọn loại thiết bị.','error');
+        homeFields.querySelector('select')?.focus();
+        return;
+      }
+      const key=homeData.fields[selected]?.[0];
+      const field=Array.from(homeFields.querySelectorAll('input')).find(input=>input.dataset.spec===key);
+      if(field?.value && homeData.units[key]) {
+        if(!homeData.quantity(field.value,homeData.units[key])){
+          showMessage(dom.formMessage,'Kiểm tra đơn vị '+homeData.units[key]+' của '+key+'.','error');
+          return;
+        }
+        if(field.value!==field.defaultValue) form.size.value=form.capacityOrSize.value=field.value.trim();
+      }
+      if(!form.size.value) form.size.value=form.capacityOrSize.value;
+    }
     if (!form || !validateForm(form)) return;
     const productId = normalizeText(form.id.value) || generateProductId(form.brand.value, form.model.value, form.size.value);
     form.id.value = productId;
@@ -3994,6 +4110,7 @@
   dom.form?.category?.addEventListener('change', syncHomeProductFormFields);
   dom.form?.subcategory?.addEventListener('change', () => {
     syncHomeProductFormFields();
+    if(dom.form?.subcategory.value) editHomeSpecs(dom.form,null);
     if (!dom.form || editingProduct || sortOrderManuallyEdited) return;
     dom.form.sortOrder.value = getNextProductSortOrder(dom.form.type.value);
   });

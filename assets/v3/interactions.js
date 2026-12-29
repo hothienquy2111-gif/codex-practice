@@ -144,6 +144,16 @@
     dockFrame=requestAnimationFrame(()=>{
       dockFrame=0;
       document.body.classList.toggle('am-mobile-deep',scrollY>Math.max(850,innerHeight*1.4));
+      // Yield only while floating controls actually cover the appliance area.
+      const areas=all(document,'[data-appliances] :is(.ap-support,.ap-set,.ap-results,.ap-card,.load-more-button),.ap-detail :is(.product-detail-gallery-slider,[data-gallery-thumb],.am-fact,.am-card,button,a,h1,h2,h3,p,li)').map(el=>el.getBoundingClientRect())
+        .filter(r=>r.width && r.height && r.bottom>0 && r.top<innerHeight);
+      if(document.querySelector('[data-appliances],.ap-detail')){
+        for(const dock of all(document,'.floating-contact,.back-to-top,.am-chatbot-button')){
+          const box=dock.getBoundingClientRect();
+          const overlap=areas.some(area=>area.left<box.right && area.right>box.left && area.top<box.bottom && area.bottom>box.top);
+          dock.classList.toggle('ap-yield',overlap && !dock.matches(':focus-within,.is-open'));
+        }
+      }
       if (!mobile.matches) return;
       const protectedControl='main :is(h1,h2,button,select,.btn,.am-actions a,.am-card-price,.product-detail__price,.product-seo-price,.product-seo-actions a),.local-seo-actions a,[data-contact-choice]:not(.am-mobile-contact),[data-am-back]';
       const targets=all(document,protectedControl).filter(el=>!el.closest('.floating-contact,.am-chatbot-root'))
@@ -216,8 +226,13 @@
   function specs(source) {
     const rows = all(source,'dt').filter(dt => dt.nextElementSibling);
     const priority = /kích thước.*(?:màn hình|tivi)|^kích thước$|độ phân giải|hệ điều hành|tần số quét|công suất loa|bảo hành/i;
-    rows.sort((a,b)=>Number(priority.test(b.textContent))-Number(priority.test(a.textContent)));
-    if (!rows.length || !window.HTMLDialogElement) return;
+    const preferred=window.AMAppliances?.fields[source.dataset.kind];
+    if(preferred) {
+      const rank=node=>preferred.indexOf(node.textContent.trim());
+      rows.sort((a,b)=>rank(a)-rank(b));
+      for(let i=rows.length-1;i>=0;i--) if(rank(rows[i])<0) rows.splice(i,1);
+    } else rows.sort((a,b)=>Number(priority.test(b.textContent))-Number(priority.test(a.textContent)));
+    if (!source.querySelector('dt') || !window.HTMLDialogElement) return;
     const preview = make('dl','am-summary');
     const labels = new Set();
     for (const dt of rows) {
@@ -226,7 +241,8 @@
       labels.add(label);
       const tile = make('div','am-fact');
       const key = make('dt','',label);
-      key.prepend(icon(/bảo hành/i.test(label)?3:/loa|âm thanh/i.test(label)?6:5));
+      if(preferred) key.insertAdjacentHTML('afterbegin',cards.icon('grid'));
+      else key.prepend(icon(/bảo hành/i.test(label)?3:/loa|âm thanh/i.test(label)?6:5));
       tile.append(key,make('dd','',dt.nextElementSibling.textContent.trim()));
       preview.append(tile);
       if (labels.size === 6) break;

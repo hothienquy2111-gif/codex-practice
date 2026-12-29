@@ -1666,3 +1666,11 @@
   border-radius: 6px;
   font-size: 18px;
 }
+#home-filters:not([hidden]),#home-spec-fields:not([hidden]){display:grid;grid-template-columns:repeat(auto-fit,minmax(min(155px,100%),1fr));gap:10px;margin:10px 0}
+#home-filters select,#home-spec-fields select,#home-spec-fields input{max-width:100%;min-width:0;padding:9px;border:1px solid #ccd5df;border-radius:6px;background:white;font:inherit}
+#home-spec-fields label{display:grid;gap:4px}
+.admin-product-filter-zone:has(#home-filters:not([hidden])){flex-wrap:wrap;justify-content:space-between}
+#home-filters:not([hidden]){flex:1 0 100%;order:1;margin:0}
+.admin-page .admin-product-filter-zone [data-product-filter-group="home"]{flex-wrap:wrap}
+#home-filters [hidden],#home-spec-fields [hidden]{display:none}
+[data-product-area="home"] :is(.admin-spec-field,.admin-field:has(#product-overview)) .admin-help-text{display:none}

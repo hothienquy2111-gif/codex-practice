@@ -3291,6 +3291,8 @@
     if (isTransactionIntent(normalizedMessage)) {
       return buildPaymentReply();
     }
+    const homeReply=window.AMAppliances?.query(message,window.AnhMinhSearchRuntime?.getProducts() || chatbotCatalogCache);
+    if (homeReply) return {id:'appliances',text:homeReply,actions:[],products:[]};
     const earlyConversationReply = (normalizedMessage !== 'alo' && (isMainlyGreeting(normalizedMessage) || isMainlyThanks(normalizedMessage))) ? getConversationIntent(normalizedMessage) : null;
     if (earlyConversationReply) return earlyConversationReply;
 
@@ -3513,6 +3515,7 @@
     const startedAt = performance.now();
     try {
       await loadAuthoritativeChatbotCatalog();
+      if (!window.AMAppliances) await import('/assets/v3/appliances.js?v=2');
     } catch (error) {
       console.warn('[AM AI] Catalog fallback được sử dụng.', { stage: 'message_catalog', message: error?.message || String(error) });
     }
