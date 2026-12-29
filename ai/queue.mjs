@@ -197,13 +197,13 @@ export function mount(host,client,authorized,refresh){
   if(!limit)return 'Máy chủ đang khóa phát hành.'
   if(!list.length)return 'Chọn hồ sơ đủ điều kiện.'
   if(list.length>limit||list.some(t=>(pilot&&t.id!==pilot)||(allowedBatch&&t.batch!==allowedBatch)))return 'Ngoài phạm vi lô được phép.'
-  if(list.some(t=>!eligible(t)||t.kind!==list[0].kind||t.batch!==list[0].batch))return 'Chọn hồ sơ hợp lệ trong cùng lô.'
+  if(list.some(t=>!eligible(t)))return 'Chọn hồ sơ hợp lệ.'
   return ''
  }
- async function finish(list){
+ async function finish(list,summary='',pricesChanged=false){
   let done=0,images=0,retries=0
   const failures=[],start=performance.now()
-  const progress=()=>notify('Phát hành '+done+'/'+list.length+' · '+images+' ảnh · '+Math.floor((performance.now()-start)/1000)+' giây · '+retries+' lần thử lại'+(failures.length?' · '+failures.join('; '):''))
+  const progress=()=>notify(summary+'Phát hành '+done+'/'+list.length+' · '+images+' ảnh · '+Math.floor((performance.now()-start)/1000)+' giây · '+retries+' lần thử lại'+(failures.length?' · '+failures.join('; '):''))
   const timer=setInterval(progress,1000)
   try{
    for(const t of list){
@@ -237,11 +237,11 @@ export function mount(host,client,authorized,refresh){
    clearInterval(timer)
    if(!closed){
     await load()
-    if(done)await refresh()
+    if(done||pricesChanged)await refresh()
     progress()
    }
   }
-  notify('Đã phát hành '+done+'/'+list.length+'. '+images+' ảnh · '+Math.round(performance.now()-start)+' ms. '+failures.join('; '))
+  notify(summary+'Đã phát hành '+done+'/'+list.length+'. '+images+' ảnh · '+Math.round(performance.now()-start)+' ms. '+failures.join('; '))
  }
  async function recover(){
   await load()
@@ -262,16 +262,18 @@ export function mount(host,client,authorized,refresh){
  }
  async function approval(chosen,undo=false){
   if(!undo&&blocked(chosen))return notify(blocked(chosen))
-  const price=chosen[0]?.kind==='price'
-  const title=undo?'Hoàn tác giá':price?'Duyệt và cập nhật':submitText
+  const multiple=chosen.length>1
+  const price=chosen.every(t=>t.kind==='price')
+  const mixed=!price&&chosen.some(t=>t.kind==='price')
+  const title=mixed?'Duyệt nhập mới và cập nhật giá':undo?'Hoàn tác giá':price?'Duyệt và cập nhật':submitText
   modal(title+' · '+chosen.length+' sản phẩm')
-  for(const t of chosen)el(dialog,'p',t.model+' · '+(price?priceChange(t,undo):name(t)+' · '+t.price+' đ · '+t.total+' ảnh · bản '+t.rev))
+  for(const t of chosen)el(dialog,'p',t.model+' · '+(t.kind==='price'?priceChange(t,undo):name(t)+' · '+t.price+' đ · '+t.total+' ảnh · bản '+t.rev))
   const label=el(dialog,'label')
   const rights=input(label,price?'Xác nhận giá':'Quyền sử dụng ảnh','checkbox')
-  label.append(price?' Tôi xác nhận các thay đổi giá trên.':' Tôi xác nhận nội dung và quyền sử dụng ảnh cho lô này.')
+  label.append(mixed?' Tôi xác nhận nội dung, quyền sử dụng ảnh và các thay đổi giá trên.':price?' Tôi xác nhận các thay đổi giá trên.':' Tôi xác nhận nội dung và quyền sử dụng ảnh cho lô này.')
   const request=action(dialog,'Tạo yêu cầu xác thực',async()=>{
    if(!rights.checked||!chosen.length)return
-   const q=price?await call('update-challenge',{selection:chosen.map(({id,stamp})=>({id,stamp})),confirmed:true,action:undo?'REVERTED':'APPLIED'}):await call('challenge',{selection:chosen.map(ref),rights:true,intent:'publish-v1'})
+   const q=multiple?await call('selection-challenge',{confirmed:true,selection:chosen.map(t=>t.kind==='price'?{kind:'price',id:t.id,stamp:t.stamp}:{kind:'new',...ref(t)})}):price?await call('update-challenge',{selection:chosen.map(({id,stamp})=>({id,stamp})),confirmed:true,action:undo?'REVERTED':'APPLIED'}):await call('challenge',{selection:chosen.map(ref),rights:true,intent:'publish-v1'})
    if(!dialog.open)return
    rights.disabled=true
    request.remove()
@@ -282,7 +284,7 @@ export function mount(host,client,authorized,refresh){
    const confirm=action(dialog,'Xác nhận duyệt',async()=>{
     if(!/^\d{6}$/.test(code.value))return notify('Mã cần đủ 6 chữ số.')
     const value=code.value;code.value=''
-    const result=await call(price?'update-confirm':'approve-batch',{id:q.id,manifest:q.manifest,code:value})
+    const result=await call(!multiple&&price?'update-confirm':'approve-batch',{id:q.id,manifest:q.manifest,code:value})
     confirm.disabled=true
     selection.clear()
     clean()
@@ -290,7 +292,15 @@ export function mount(host,client,authorized,refresh){
      const {error}=await client.auth.setSession(result.session)
      if(error)throw Error('TOKEN')
     }
-    if(price){
+    if(multiple){
+     const outcomes=new Map(result.outcomes.map(r=>[r.id,r.state]))
+     const publish=chosen.filter(t=>t.kind==='new'&&outcomes.get(t.id)==='AUTHORIZED')
+     const applied=chosen.filter(t=>t.kind==='price'&&outcomes.get(t.id)==='APPLIED')
+     const failed=chosen.filter(t=>outcomes.get(t.id)==='STALE')
+     const summary='Biên nhận '+result.receipt+' · Đã cập nhật '+applied.length+' giá. '+(failed.length?'Cần đối soát: '+failed.map(t=>t.model).join(', ')+'. ':'')
+     if(publish.length)await finish(publish,summary,applied.length>0)
+     else {await load();if(applied.length)await refresh();notify(summary)}
+    }else if(price){
      await load()
      await refresh()
      notify((undo?'Đã hoàn tác ':'Đã cập nhật ')+result.count+' · Biên nhận '+result.receipt)
@@ -392,22 +402,18 @@ export function mount(host,client,authorized,refresh){
   const chosen=[...selection.values()]
   if(tab==='done')return
   if(chosen.length)el(actions,'strong','Đã chọn '+chosen.length)
-  const batch=chosen[0]?.batch||rows[0]?.batch
-  action(actions,'Chọn tất cả hợp lệ trong lô',async()=>{
-   const all=[]
-   for(let i=0;i<25;i++){
-    const data=await call('combined-queue',{page:i,search:batch,tab,filter:filter.value})
-    all.push(...data.rows.filter(t=>t.batch===batch&&eligible(t)))
-    if((i+1)*20>=data.total)break
-   }
+  action(actions,'Chọn tất cả hợp lệ',async()=>{
+   const data=await call('eligible-selection',{search:search.value.trim(),filter:filter.value})
+   if(data.total>limit)return notify('Có '+data.total+' hồ sơ. Lọc còn tối đa '+limit+' để duyệt.')
+   if(data.rows.length!==data.total||data.rows.some(t=>!eligible(t)))throw Error('STALE')
    selection.clear()
-   for(const t of all)selection.set(t.id,t)
+   for(const t of data.rows)selection.set(t.id,t)
    syncBoxes()
-  }).disabled=!batch||(!chosen.length&&rows.some(t=>t.batch!==batch))
+  }).disabled=!limit||!rows.length
   if(!chosen.length)return
   action(actions,'Bỏ chọn',()=>{selection.clear();syncBoxes()}).disabled=!chosen.length
   const why=blocked(chosen)
-  action(actions,chosen[0]?.kind==='price'?'Duyệt và cập nhật':submitText,()=>approval(chosen),true).disabled=!!why
+  action(actions,chosen.every(t=>t.kind==='price')?'Duyệt và cập nhật':chosen.some(t=>t.kind==='price')?'Duyệt nhập mới và cập nhật giá':submitText,()=>approval(chosen),true).disabled=!!why
   if(why)el(actions,'span',why)
  }
  function syncBoxes(){
@@ -420,8 +426,8 @@ export function mount(host,client,authorized,refresh){
   box.disabled=!eligible(t)
   box.onchange=()=>{
    if(busy)return syncBoxes()
-   if(box.checked&&selection.size&&(selection.values().next().value.batch!==t.batch||selection.values().next().value.kind!==t.kind)){
-    box.checked=false;notify('Bỏ chọn lô trước để đổi lô.');return
+   if(box.checked&&selection.size>=limit){
+    notify('Tối đa '+limit+' hồ sơ mỗi lần duyệt.');return syncBoxes()
    }
    if(box.checked)selection.set(t.id,t);else selection.delete(t.id)
    drawActions()
@@ -533,7 +539,7 @@ export function mount(host,client,authorized,refresh){
    }
   },{rootMargin:'100px'})
   for(const t of rows){
-   if(selection.has(t.id)&&(selection.get(t.id).rev!==t.rev||!eligible(t)))selection.delete(t.id)
+   if(selection.has(t.id)&&(selection.get(t.id).rev!==t.rev||selection.get(t.id).stamp!==t.stamp||!eligible(t)))selection.delete(t.id)
    render(t)
   }
   syncBoxes()
