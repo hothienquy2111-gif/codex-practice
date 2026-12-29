@@ -38,6 +38,8 @@ export function mount(host,client,authorized,refresh){
  const defaultView=host.cloneNode(true)
  host.replaceChildren()
  const tabs=el(host,'div',null,'ai-bar')
+ const stages=el(host,'div',null,'ai-bar')
+ let tab='pending'
  const bar=el(host,'form',null,'ai-bar')
  const search=input(bar,'Tìm tên hoặc model')
  const filter=el(bar,'select')
@@ -137,11 +139,11 @@ export function mount(host,client,authorized,refresh){
    return
   }
   const data=await call('thumbnails',{rows:group.map(({t})=>({...ref(t),sha:t.thumb_hash}))},signal)
-  const buf=await data.arrayBuffer(),view=new DataView(buf)
+  const buf=data instanceof ArrayBuffer?data:await data.arrayBuffer(),view=new DataView(buf)
   let offset=0
   for(const job of group){
    const n=view.getUint32(offset);offset+=4
-   if(n&&offset+n<=buf.byteLength)job.resolve(new Blob([buf.slice(offset,offset+n)],{type:'image/png'}))
+   if(n>=8&&offset+n<=buf.byteLength&&view.getUint32(offset)===0x89504e47)job.resolve(new Blob([buf.slice(offset,offset+n)],{type:'image/png'}))
    else job.reject(Error('ASSET'))
    offset+=n
   }
@@ -149,6 +151,7 @@ export function mount(host,client,authorized,refresh){
  const photo=async(t,index,img,small=false)=>{
   const thumb=small&&!!t.thumb_hash
   const sha=index===0?t.thumb_hash:t.assets?.[index]?.sha256
+  if(thumb&&photos.has([t.id,t.rev,sha||index,false].join(':')))return photo(t,index,img)
   const key=[t.id,t.rev,sha||index,thumb].join(':')
   if(!photos.has(key)){
    const entry={ready:false}
@@ -160,12 +163,24 @@ export function mount(host,client,authorized,refresh){
    entry.request.then(()=>{entry.ready=true},()=>{if(photos.get(key)===entry)photos.delete(key)})
    while(photos.size>96)photos.delete(photos.keys().next().value)
   }
-  const blob=await photos.get(key).request
+  const signal=controller.signal
+  let blob
+  try{blob=await photos.get(key).request}
+  catch(e){
+   if(thumb&&!signal.aborted&&img.isConnected&&!closed&&!['TOKEN','FORBIDDEN','RATE','STALE'].includes(e.message))return photo(t,index,img)
+   throw e
+  }
   if(closed||!img.isConnected)return
   const url=URL.createObjectURL(blob)
   const release=()=>URL.revokeObjectURL(url)
   img.addEventListener('load',release,{once:true})
-  img.addEventListener('error',release,{once:true})
+  img.onerror=()=>{
+   release()
+   if(thumb&&!signal.aborted&&img.isConnected&&!closed){
+    photos.delete(key)
+    photo(t,index,img).then(src=>{if(src&&img.isConnected)img.src=src}).catch(()=>{img.alt='Lỗi tải ảnh'})
+   }
+  }
   return url
  }
  function clearPage(){
@@ -366,7 +381,7 @@ export function mount(host,client,authorized,refresh){
   action(actions,'Chọn tất cả hợp lệ trong lô',async()=>{
    const all=[]
    for(let i=0;i<25;i++){
-    const data=await call('owner-queue',{area,page:i,search:batch,filter:''})
+    const data=await call('owner-queue',{area,page:i,search:batch,tab,filter:''})
     all.push(...data.rows.filter(t=>t.batch===batch&&eligible(t)))
     if((i+1)*20>=data.total)break
    }
@@ -421,13 +436,15 @@ export function mount(host,client,authorized,refresh){
     amount.value=t.price?.replaceAll('.','')||''
     amount.focus()
     drawActions()
-    const cancel=button(price,'Hủy',()=>{amount.remove();save.remove();cancel.remove();price.append(edit);drawActions()})
-    const save=action(price,'Lưu giá',async()=>{
+    const confirmNew=t.category==='tivi'&&!t.condition&&t.type==='Tivi mới'
+    const notice=confirmNew?el(price,'small','Lưu cùng tình trạng Hàng mới'):null
+    const cancel=button(price,'Hủy',()=>{notice?.remove();amount.remove();save.remove();cancel.remove();price.append(edit);drawActions()})
+    const save=action(price,confirmNew?'Lưu giá và Hàng mới':'Lưu giá',async()=>{
      const raw=amount.value.trim()
      if(!/^[1-9](?:\d*|\d{0,2}(?:\.\d{3})+)$/.test(raw)||!Number.isSafeInteger(Number(raw.replaceAll('.','')))){
       amount.setCustomValidity(errors.PRICE_REQUIRED);amount.reportValidity();return
      }
-     await change('edit',t,{changes:{price:Number(raw.replaceAll('.',''))}})
+     await change('edit',t,{changes:{...(confirmNew?{condition:'Hàng mới'}:{}),price:Number(raw.replaceAll('.',''))}})
     })
     amount.oninput=()=>amount.setCustomValidity('')
     amount.onkeydown=e=>{if(e.key==='Enter')save.click()}
@@ -451,7 +468,7 @@ export function mount(host,client,authorized,refresh){
   status.textContent='Đang tải hàng chờ…'
   for(let i=0;i<3;i++)el(body,'div',null,'ai-loading-row').setAttribute('aria-hidden','true')
   let result
-  try{result=await call('owner-queue',{area,page,search:search.value.trim(),filter:filter.value})}
+  try{result=await call('owner-queue',{area,page,search:search.value.trim(),tab,filter:filter.value})}
   catch(e){body.replaceChildren();lock(false);drawActions();throw e}
   body.replaceChildren()
   if(closed)return
@@ -484,11 +501,19 @@ export function mount(host,client,authorized,refresh){
   area=value;page=0;selection.clear();search.value=''
   for(const b of tabs.children)b.setAttribute('aria-pressed',b.dataset.area===area)
   filter.replaceChildren()
-  for(const [k,v] of Object.entries({'':'Tất cả',...states,...(area==='home'?categories:{})}))filter.add(new Option(v,k))
+  for(const [k,v] of Object.entries({'':'Tất cả',...(area==='home'?categories:{})}))filter.add(new Option(v,k))
   return recover()
  }
  for(const [k,v] of Object.entries({tv:'Nhập sản phẩm Tivi',home:'Nhập sản phẩm Gia dụng gia đình'}))
   action(tabs,v,()=>switchArea(k)).dataset.area=k
+ for(const [key,label] of Object.entries({pending:'Chờ duyệt',processing:'Đang xử lý',done:'Đã phát hành',rejected:'Đã từ chối',error:'Lỗi cần xử lý'})){
+  const b=action(stages,label,async()=>{
+   tab=key;page=0;selection.clear()
+   for(const other of stages.children)other.setAttribute('aria-pressed',other===b)
+   await load()
+  })
+  b.setAttribute('aria-pressed',key===tab)
+ }
  const submit=()=>run(async()=>{page=0;selection.clear();await load()})
  button(bar,'Tìm',submit)
  bar.onsubmit=e=>{e.preventDefault();submit()}
