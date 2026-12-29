@@ -30,14 +30,15 @@ const issue=t=>t.state!=='PREPARED'?'':t.duplicate?'Trùng model':t.blocker?'C�
 export function mount(host,client,authorized,refresh){
  const badge=document.querySelector('[data-import-locked]')
  const selection=new Map()
- let area='tv',page=0,closed=false,busy=false,connected=false
+ let page=0,closed=false,busy=false,connected=false
  const lock=ok=>{
   connected=ok
   badge.textContent=ok&&limit?'Chủ cửa hàng duyệt bằng MFA':'Đang khóa phát hành'
  }
  const defaultView=host.cloneNode(true)
  host.replaceChildren()
- const tabs=el(host,'div',null,'ai-bar')
+ const stages=el(host,'div',null,'ai-bar')
+ let tab='pending'
  const bar=el(host,'form',null,'ai-bar')
  const search=input(bar,'Tìm tên hoặc model')
  const filter=el(bar,'select')
@@ -115,7 +116,7 @@ export function mount(host,client,authorized,refresh){
   await load()
  }
  const name=t=>categories[t.category]||'Tivi'
- const eligible=t=>t.state==='PREPARED'&&!issue(t)
+ const eligible=t=>t.kind==='price'?t.state==='PENDING':t.state==='PREPARED'&&!issue(t)
  const submitText='Duyệt và phát hành'
  let limit=0,pilot=null,allowedBatch=null,rows=[],observer
  const photos=new Map()
@@ -137,11 +138,11 @@ export function mount(host,client,authorized,refresh){
    return
   }
   const data=await call('thumbnails',{rows:group.map(({t})=>({...ref(t),sha:t.thumb_hash}))},signal)
-  const buf=await data.arrayBuffer(),view=new DataView(buf)
+  const buf=data instanceof ArrayBuffer?data:await data.arrayBuffer(),view=new DataView(buf)
   let offset=0
   for(const job of group){
    const n=view.getUint32(offset);offset+=4
-   if(n&&offset+n<=buf.byteLength)job.resolve(new Blob([buf.slice(offset,offset+n)],{type:'image/png'}))
+   if(n>=8&&offset+n<=buf.byteLength&&view.getUint32(offset)===0x89504e47)job.resolve(new Blob([buf.slice(offset,offset+n)],{type:'image/png'}))
    else job.reject(Error('ASSET'))
    offset+=n
   }
@@ -149,6 +150,7 @@ export function mount(host,client,authorized,refresh){
  const photo=async(t,index,img,small=false)=>{
   const thumb=small&&!!t.thumb_hash
   const sha=index===0?t.thumb_hash:t.assets?.[index]?.sha256
+  if(thumb&&photos.has([t.id,t.rev,sha||index,false].join(':')))return photo(t,index,img)
   const key=[t.id,t.rev,sha||index,thumb].join(':')
   if(!photos.has(key)){
    const entry={ready:false}
@@ -160,12 +162,24 @@ export function mount(host,client,authorized,refresh){
    entry.request.then(()=>{entry.ready=true},()=>{if(photos.get(key)===entry)photos.delete(key)})
    while(photos.size>96)photos.delete(photos.keys().next().value)
   }
-  const blob=await photos.get(key).request
+  const signal=controller.signal
+  let blob
+  try{blob=await photos.get(key).request}
+  catch(e){
+   if(thumb&&!signal.aborted&&img.isConnected&&!closed&&!['TOKEN','FORBIDDEN','RATE','STALE'].includes(e.message))return photo(t,index,img)
+   throw e
+  }
   if(closed||!img.isConnected)return
   const url=URL.createObjectURL(blob)
   const release=()=>URL.revokeObjectURL(url)
   img.addEventListener('load',release,{once:true})
-  img.addEventListener('error',release,{once:true})
+  img.onerror=()=>{
+   release()
+   if(thumb&&!signal.aborted&&img.isConnected&&!closed){
+    photos.delete(key)
+    photo(t,index,img).then(src=>{if(src&&img.isConnected)img.src=src}).catch(()=>{img.alt='Lỗi tải ảnh'})
+   }
+  }
   return url
  }
  function clearPage(){
@@ -183,7 +197,7 @@ export function mount(host,client,authorized,refresh){
   if(!limit)return 'Máy chủ đang khóa phát hành.'
   if(!list.length)return 'Chọn hồ sơ đủ điều kiện.'
   if(list.length>limit||list.some(t=>(pilot&&t.id!==pilot)||(allowedBatch&&t.batch!==allowedBatch)))return 'Ngoài phạm vi lô được phép.'
-  if(list.some(t=>!eligible(t)||t.batch!==list[0].batch))return 'Chọn hồ sơ hợp lệ trong cùng lô.'
+  if(list.some(t=>!eligible(t)||t.kind!==list[0].kind||t.batch!==list[0].batch))return 'Chọn hồ sơ hợp lệ trong cùng lô.'
   return ''
  }
  async function finish(list){
@@ -222,8 +236,8 @@ export function mount(host,client,authorized,refresh){
   }finally{
    clearInterval(timer)
    if(!closed){
-    if(done)await refresh()
     await load()
+    if(done)await refresh()
     progress()
    }
   }
@@ -232,20 +246,32 @@ export function mount(host,client,authorized,refresh){
  async function recover(){
   await load()
   if(!limit)return
-  const pending=await call('recovery',{area})
-  if(pending.rows.length){notify('Đang tiếp tục lô đã duyệt…');await finish(pending.rows)}
-  else if(rows.some(t=>t.state==='PUBLISHED'))await refresh()
+  for(const area of ['tv','home']){
+   const pending=await call('recovery',{area})
+   if(pending.rows.length){notify('Đang tiếp tục lô đã duyệt…');await finish(pending.rows)}
+  }
  }
- async function approval(chosen){
-  if(blocked(chosen))return notify(blocked(chosen))
-  modal(submitText+' · '+chosen.length+' sản phẩm')
-  for(const t of chosen)el(dialog,'p',t.model+' · '+name(t)+' · '+t.price+' đ · '+t.total+' ảnh · bản '+t.rev)
+ const money=price=>price?price+' đ':'Chưa có giá'
+ const priceChange=(t,undo=false)=>[money(undo?t.proposed:t.price),money(undo?t.price:t.proposed)].join(' → ')
+ async function priceDetail(t){
+  const detail=await call('update-review',{id:t.id})
+  if(detail.stamp!==t.stamp)throw Error('STALE')
+  modal(t.title)
+  el(dialog,'p',priceChange(t))
+  for(const entry of detail.history)el(dialog,'p',(entry.action==='APPLIED'?'Đã cập nhật':'Đã hoàn tác')+' · '+new Date(entry.at_time).toLocaleString('vi-VN')+' · Biên nhận '+entry.approval)
+ }
+ async function approval(chosen,undo=false){
+  if(!undo&&blocked(chosen))return notify(blocked(chosen))
+  const price=chosen[0]?.kind==='price'
+  const title=undo?'Hoàn tác giá':price?'Duyệt và cập nhật':submitText
+  modal(title+' · '+chosen.length+' sản phẩm')
+  for(const t of chosen)el(dialog,'p',t.model+' · '+(price?priceChange(t,undo):name(t)+' · '+t.price+' đ · '+t.total+' ảnh · bản '+t.rev))
   const label=el(dialog,'label')
-  const rights=input(label,'Quyền sử dụng ảnh','checkbox')
-  label.append(' Tôi xác nhận nội dung và quyền sử dụng ảnh cho lô này.')
+  const rights=input(label,price?'Xác nhận giá':'Quyền sử dụng ảnh','checkbox')
+  label.append(price?' Tôi xác nhận các thay đổi giá trên.':' Tôi xác nhận nội dung và quyền sử dụng ảnh cho lô này.')
   const request=action(dialog,'Tạo yêu cầu xác thực',async()=>{
    if(!rights.checked||!chosen.length)return
-   const q=await call('challenge',{selection:chosen.map(ref),rights:true,intent:'publish-v1'})
+   const q=price?await call('update-challenge',{selection:chosen.map(({id,stamp})=>({id,stamp})),confirmed:true,action:undo?'REVERTED':'APPLIED'}):await call('challenge',{selection:chosen.map(ref),rights:true,intent:'publish-v1'})
    if(!dialog.open)return
    rights.disabled=true
    request.remove()
@@ -256,7 +282,7 @@ export function mount(host,client,authorized,refresh){
    const confirm=action(dialog,'Xác nhận duyệt',async()=>{
     if(!/^\d{6}$/.test(code.value))return notify('Mã cần đủ 6 chữ số.')
     const value=code.value;code.value=''
-    const result=await call('approve-batch',{id:q.id,manifest:q.manifest,code:value})
+    const result=await call(price?'update-confirm':'approve-batch',{id:q.id,manifest:q.manifest,code:value})
     confirm.disabled=true
     selection.clear()
     clean()
@@ -264,7 +290,11 @@ export function mount(host,client,authorized,refresh){
      const {error}=await client.auth.setSession(result.session)
      if(error)throw Error('TOKEN')
     }
-    await finish(chosen)
+    if(price){
+     await load()
+     await refresh()
+     notify((undo?'Đã hoàn tác ':'Đã cập nhật ')+result.count+' · Biên nhận '+result.receipt)
+    }else await finish(chosen)
    },true)
   })
   request.disabled=true
@@ -360,13 +390,13 @@ export function mount(host,client,authorized,refresh){
  function drawActions(){
   actions.replaceChildren()
   const chosen=[...selection.values()]
-  const count=rows.filter(eligible).length
-  el(actions,'strong','Đã chọn '+chosen.length+' · Trang này: '+count+' đủ điều kiện, '+(rows.length-count)+' chưa đủ hoặc đã xử lý')
+  if(tab==='done')return
+  if(chosen.length)el(actions,'strong','Đã chọn '+chosen.length)
   const batch=chosen[0]?.batch||rows[0]?.batch
   action(actions,'Chọn tất cả hợp lệ trong lô',async()=>{
    const all=[]
    for(let i=0;i<25;i++){
-    const data=await call('owner-queue',{area,page:i,search:batch,filter:''})
+    const data=await call('combined-queue',{page:i,search:batch,tab,filter:filter.value})
     all.push(...data.rows.filter(t=>t.batch===batch&&eligible(t)))
     if((i+1)*20>=data.total)break
    }
@@ -374,9 +404,10 @@ export function mount(host,client,authorized,refresh){
    for(const t of all)selection.set(t.id,t)
    syncBoxes()
   }).disabled=!batch||(!chosen.length&&rows.some(t=>t.batch!==batch))
+  if(!chosen.length)return
   action(actions,'Bỏ chọn',()=>{selection.clear();syncBoxes()}).disabled=!chosen.length
   const why=blocked(chosen)
-  action(actions,submitText,()=>approval(chosen),true).disabled=!!why
+  action(actions,chosen[0]?.kind==='price'?'Duyệt và cập nhật':submitText,()=>approval(chosen),true).disabled=!!why
   if(why)el(actions,'span',why)
  }
  function syncBoxes(){
@@ -389,11 +420,36 @@ export function mount(host,client,authorized,refresh){
   box.disabled=!eligible(t)
   box.onchange=()=>{
    if(busy)return syncBoxes()
-   if(box.checked&&selection.size&&selection.values().next().value.batch!==t.batch){
+   if(box.checked&&selection.size&&(selection.values().next().value.batch!==t.batch||selection.values().next().value.kind!==t.kind)){
     box.checked=false;notify('Bỏ chọn lô trước để đổi lô.');return
    }
    if(box.checked)selection.set(t.id,t);else selection.delete(t.id)
    drawActions()
+  }
+  if(tab==='done')box.disabled=true
+  if(t.kind==='price'){
+   const img=el(row,'img',null,'ai-photo')
+   img.alt=t.model;img.loading='lazy'
+   if(t.image?.startsWith('https://urmpvtwmjsdptvhuains.supabase.co/storage/v1/object/public/product-images/'))img.src=t.image
+   const meta=el(row,'div')
+   el(meta,'span','Đã có · Cập nhật giá','ai-kind price')
+   el(meta,'strong',t.title)
+   el(meta,'p',t.brand+' · '+t.model+' · '+name(t))
+   const prices=el(row,'div',null,'ai-price')
+   el(prices,'span',money(t.price)+' → ','ai-before')
+   el(prices,'strong',money(t.proposed))
+   const tools=el(row,'div',null,'ai-tools')
+   action(tools,'Xem chi tiết',()=>priceDetail(t))
+   if(t.state==='PENDING'){
+    action(tools,'Duyệt và cập nhật',()=>approval([t]),true).disabled=!!blocked([t])
+    action(tools,'Từ chối',async()=>{
+     if(!window.confirm('Từ chối đề xuất '+t.model+'?'))return
+     await call('update-reject',{id:t.id,stamp:t.stamp})
+     selection.delete(t.id);await load()
+    })
+   }else if(t.state==='APPLIED')action(tools,'Hoàn tác',()=>approval([t],true))
+   else el(meta,'small',t.state==='STALE'?'Dữ liệu đã đổi, cần đối soát':'Đã hoàn tác')
+   return
   }
   const preview=button(row,null,()=>run(()=>detail(t)),'ai-photo')
   preview.setAttribute('aria-label','Phóng to '+t.model)
@@ -406,6 +462,7 @@ export function mount(host,client,authorized,refresh){
    else void loadImage()
   }else img.alt='Thiếu ảnh'
   const meta=el(row,'div')
+  el(meta,'span','Sản phẩm mới','ai-kind')
   el(meta,'strong',t.title)
   el(meta,'p',[t.brand,t.model,name(t),t.condition||'Cần xác nhận tình trạng',t.total+' ảnh'].filter(Boolean).join(' · '))
   const reason=issue(t)
@@ -413,6 +470,9 @@ export function mount(host,client,authorized,refresh){
   const price=el(row,'div',null,'ai-price')
   el(price,'strong',t.price?t.price+' đ':'Chưa có giá')
   if(t.state==='PREPARED'){
+   if(!t.condition&&t.type==='Tivi mới'&&t.price){
+    action(price,'Lưu Hàng mới',()=>change('edit',t,{changes:{condition:'Hàng mới'}}))
+   }
    const edit=button(price,t.price?'Sửa giá':'Nhập giá',()=>{
     if(busy||body.querySelector('.ai-price input'))return
     edit.remove()
@@ -421,13 +481,15 @@ export function mount(host,client,authorized,refresh){
     amount.value=t.price?.replaceAll('.','')||''
     amount.focus()
     drawActions()
-    const cancel=button(price,'Hủy',()=>{amount.remove();save.remove();cancel.remove();price.append(edit);drawActions()})
-    const save=action(price,'Lưu giá',async()=>{
+    const confirmNew=!t.price&&t.category==='tivi'&&!t.condition&&t.type==='Tivi mới'
+    const notice=confirmNew?el(price,'small','Lưu cùng tình trạng Hàng mới'):null
+    const cancel=button(price,'Hủy',()=>{notice?.remove();amount.remove();save.remove();cancel.remove();price.append(edit);drawActions()})
+    const save=action(price,confirmNew?'Lưu giá và Hàng mới':'Lưu giá',async()=>{
      const raw=amount.value.trim()
      if(!/^[1-9](?:\d*|\d{0,2}(?:\.\d{3})+)$/.test(raw)||!Number.isSafeInteger(Number(raw.replaceAll('.','')))){
       amount.setCustomValidity(errors.PRICE_REQUIRED);amount.reportValidity();return
      }
-     await change('edit',t,{changes:{price:Number(raw.replaceAll('.',''))}})
+     await change('edit',t,{changes:{...(confirmNew?{condition:'Hàng mới'}:{}),price:Number(raw.replaceAll('.',''))}})
     })
     amount.oninput=()=>amount.setCustomValidity('')
     amount.onkeydown=e=>{if(e.key==='Enter')save.click()}
@@ -435,6 +497,7 @@ export function mount(host,client,authorized,refresh){
   }
   const tools=el(row,'div',null,'ai-tools')
   action(tools,'Xem chi tiết',()=>detail(t))
+  if(tab==='done')return
   const why=blocked([t])
   action(tools,submitText,()=>approval([t]),true).disabled=!!why
   action(tools,'Từ chối',async()=>{
@@ -451,7 +514,7 @@ export function mount(host,client,authorized,refresh){
   status.textContent='Đang tải hàng chờ…'
   for(let i=0;i<3;i++)el(body,'div',null,'ai-loading-row').setAttribute('aria-hidden','true')
   let result
-  try{result=await call('owner-queue',{area,page,search:search.value.trim(),filter:filter.value})}
+  try{result=await call('combined-queue',{page,search:search.value.trim(),tab,filter:filter.value})}
   catch(e){body.replaceChildren();lock(false);drawActions();throw e}
   body.replaceChildren()
   if(closed)return
@@ -480,15 +543,15 @@ export function mount(host,client,authorized,refresh){
   action(pager,'Sau',async()=>{page++;await load()}).disabled=(page+1)*20>=result.total
   drawActions()
  }
- function switchArea(value){
-  area=value;page=0;selection.clear();search.value=''
-  for(const b of tabs.children)b.setAttribute('aria-pressed',b.dataset.area===area)
-  filter.replaceChildren()
-  for(const [k,v] of Object.entries({'':'Tất cả',...states,...(area==='home'?categories:{})}))filter.add(new Option(v,k))
-  return recover()
+ for(const [k,v] of Object.entries({'':'Tất cả danh mục',tivi:'Tivi',...categories}))filter.add(new Option(v,k))
+ for(const [key,label] of Object.entries({pending:'Chưa duyệt',done:'Đã duyệt'})){
+  const b=action(stages,label,async()=>{
+   tab=key;page=0;selection.clear()
+   for(const other of stages.children)other.setAttribute('aria-pressed',other===b)
+   await load()
+  })
+  b.setAttribute('aria-pressed',key===tab)
  }
- for(const [k,v] of Object.entries({tv:'Nhập sản phẩm Tivi',home:'Nhập sản phẩm Gia dụng gia đình'}))
-  action(tabs,v,()=>switchArea(k)).dataset.area=k
  const submit=()=>run(async()=>{page=0;selection.clear();await load()})
  button(bar,'Tìm',submit)
  bar.onsubmit=e=>{e.preventDefault();submit()}
@@ -497,7 +560,7 @@ export function mount(host,client,authorized,refresh){
  const reconnect=()=>{if(!busy&&!dialog.open)run(recover)}
  window.addEventListener('online',reconnect)
  lock(false)
- run(()=>switchArea('tv'))
+ run(recover)
  return ()=>{
   closed=true;clearPage();window.removeEventListener('online',reconnect);clean();selection.clear();lock(false)
   host.replaceChildren(...defaultView.childNodes)

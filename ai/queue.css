@@ -42,3 +42,9 @@
 }
 [data-import-queue] .ai-loading-row {height:96px;margin:8px 0;background:linear-gradient(#e4eaf1 0 0) left center/110px 80px no-repeat,linear-gradient(#e4eaf1 0 0) 125px 32px/42% 14px no-repeat,linear-gradient(#edf1f6 0 0) 125px 58px/29% 12px no-repeat;border-bottom:1px solid #dde5ef}
 [data-import-queue] .ai-photo img:not([src]) {background:#edf1f6;color:transparent}
+[data-import-queue] .ai-kind {display:inline-block;border-radius:5px;background:#e6f4ed;color:#155a39;font-size:13px;font-weight:600;padding:4px 8px;margin-bottom:6px}
+[data-import-queue] .ai-kind.price {background:#e9f1ff;color:#103e78}
+[data-import-queue] .ai-row .ai-kind + strong {display:block}
+[data-import-queue] .ai-price .ai-before {color:#475e76;font-size:14px}
+[data-import-queue] .ai-price {overflow-wrap:anywhere}
+[data-import-queue] img.ai-photo {object-fit:contain;cursor:default}
