@@ -107,6 +107,7 @@
     const size = product.capacity_or_size || product.capacityOrSize || product.size || 'Liên hệ tư vấn';
     const price = product.price || 'Giá đang cập nhật';
     const oldPrice = product.old_price || product.oldPrice || '';
+    const condition = window.AnhMinhCard.publicConditionFor?.(product);
     const renderedOldPrice = oldPrice ? `<span class="product-price__old">${escapeHtml(oldPrice)}</span>` : '';
 
     return `<article class="product-card product-card--clickable" data-product-detail-url="${escapeHtml(detailUrl)}">
@@ -120,7 +121,7 @@
         </div>
         <h3 class="product-card-name">${escapeHtml(title)}</h3>
         <p class="product-size">${escapeHtml(size)}</p>
-        <p class="product-type">${escapeHtml(product.type || config.title)} · ${escapeHtml(window.AnhMinhCard.conditionFor(product))}</p>
+        <p class="product-type">${escapeHtml(product.type || config.title)}${condition ? ' · ' + escapeHtml(condition) : ''}</p>
         <strong class="product-price"><span>Giá:</span> ${renderedOldPrice}<span class="product-price__sale">${escapeHtml(price)}</span></strong>
       </div>
       <div class="product-card__actions">

@@ -586,7 +586,7 @@ const buildComparableProduct = (product = {}) => {
     original_price: product.original_price || product.originalPrice || product.old_price || product.oldPrice || '',
     oldPrice: product.oldPrice || product.old_price || product.original_price || product.originalPrice || '',
     warranty: product.warranty || '',
-    condition: window.AnhMinhCard?.conditionFor?.(product) || product.condition || 'Cần xác nhận',
+    condition: window.AnhMinhCard?.publicConditionFor?.(product) || '',
     status: product.status || product.stockStatus || product.stock_status || '',
     overview: product.overview || product.description || '',
     features: Array.isArray(product.features) ? product.features.slice(0, 4) : product.features || '',
@@ -733,7 +733,7 @@ const renderComparePage = () => {
     ['Giá bán', (item) => renderValue(item.price)],
     ['Giá gạch nếu có', (item) => renderValue(item.original_price || item.oldPrice)],
     ['Bảo hành', (item) => renderValue(window.AnhMinhCard.warrantyFor(item))],
-    ['Tình trạng / trạng thái nếu có', (item) => renderValue(item.condition || item.status)],
+    ...(items.some(item => item.condition) ? [['Tình trạng', (item) => renderValue(item.condition)]] : []),
     ['Công nghệ nổi bật / tổng quan nếu có', (item) => renderValue(item.features || item.overview)],
     ['Hệ điều hành nếu có', (item) => renderValue(item.operating_system)],
     ['Năm sản xuất nếu có', (item) => renderValue(item.production_year)],
@@ -778,7 +778,7 @@ const renderComparePage = () => {
           <p><strong>Loại:</strong> ${renderValue(item.type)}</p>
           <p><strong>Giá bán:</strong> ${renderValue(item.price)}</p>
           <p><strong>Bảo hành:</strong> ${renderValue(window.AnhMinhCard.warrantyFor(item))}</p>
-          <p><strong>Tình trạng:</strong> ${renderValue(item.condition || item.status)}</p>
+          ${item.condition ? `<p><strong>Tình trạng:</strong> ${renderValue(item.condition)}</p>` : ''}
           <a class="btn btn--primary" href="${escapeHtml(item.detail_url || createProductDetailUrl(item))}">Xem chi tiết</a>
           <button class="btn btn--secondary" type="button" data-compare-remove="${escapeHtml(item.id)}">Xoá khỏi so sánh</button>
         </article>`).join('')}
@@ -2261,7 +2261,7 @@ const renderFeaturedProductCard = (product) => {
 
 const renderTvCatalogProductCard = (product, dataset, isUsed) => {
   const href = getProductCardDetailUrl(product);
-  return window.AnhMinhCard.render(cardPresentation(product, isUsed ? 'Tivi cũ' : 'Tivi mới'), {
+  return window.AnhMinhCard.render(cardPresentation(product, product.type || (isUsed ? 'Tivi cũ' : 'Tivi mới')), {
     href,
     classes: 'tv-catalog-card',
     attrs: dataset,
