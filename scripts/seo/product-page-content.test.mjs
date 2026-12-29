@@ -66,7 +66,7 @@ test('approved editorial content reaches static HTML and Product schema without 
   assert.doesNotMatch(html, /<dd>Còn hàng<\/dd>/);
   assert.doesNotMatch(html, /Còn hàng|tel:0905111223/);
   assert.doesNotMatch(html, /2 năm/);
-  assert.match(html, /<dd>Đã qua sử dụng<\/dd>/);
+  assert.match(html, /<dt>Tình trạng<\/dt><dd>Tivi cũ<\/dd>/);
   assert.match(html, /<dd>4K<\/dd>/);
 });
 

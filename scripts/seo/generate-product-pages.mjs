@@ -1,3 +1,4 @@
+import cards from '../../assets/v3/product-card.js';
 import { top, bottom, navigationScript, backLink } from '../v3/shell.mjs';
 import { mkdir, rename, writeFile } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
@@ -141,7 +142,7 @@ const renderPrice = (product) => {
 };
 
 const renderSpecs = (product) => {
-  const condition = product.conditionType === 'new' ? 'Mới' : product.conditionType === 'used' ? 'Đã qua sử dụng' : '';
+  const condition = cards.publicConditionFor(product);
   const identity = [
     ['Thương hiệu', product.brand], ['Model', product.model], ['Kích thước', product.size], ['Loại sản phẩm', product.type], ['Tình trạng', condition], ['Bảo hành', product.seoContent?.warranty],
   ].filter(([, value]) => value);
@@ -245,7 +246,7 @@ const staticShell = ({ title, description, canonical, body, schema, payload = nu
   <link rel="stylesheet" href="/assets/v3/storefront.css?v=r0410" />
   <link rel="stylesheet" href="/assets/v3/review.css?v=r04101" />
   ${navigationScript}
-  <script src="/assets/v3/product-card.js?v=r04premium"></script>
+  <script src="/assets/v3/product-card.js?v=publicCondition1"></script>
   <script defer src="/assets/v3/interactions.js?v=r0410"></script>
   <script type="application/ld+json">${safeJson(schema)}</script>
 </head>
@@ -259,7 +260,7 @@ const staticShell = ({ title, description, canonical, body, schema, payload = nu
       <a href="#" data-zalo-choice>Zalo</a>
     </div>
 
-    <button class="back-to-top" type="button" aria-label="Lên đầu trang">↑</button><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script><script src="/supabase-config.js" defer></script><script src="/supabase-client.js" defer></script><script src="/product-url-map.js" defer></script><script src="/script.js?v=r04premium" defer></script><script src="/product-detail.js?v=showroom1" defer></script><script src="/product-static.js" defer></script><script src="/chatbot.js?v=showroom1" defer></script>` : ''}
+    <button class="back-to-top" type="button" aria-label="Lên đầu trang">↑</button><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script><script src="/supabase-config.js" defer></script><script src="/supabase-client.js" defer></script><script src="/product-url-map.js" defer></script><script src="/script.js?v=publicCondition1" defer></script><script src="/product-detail.js?v=publicCondition1" defer></script><script src="/product-static.js" defer></script><script src="/chatbot.js?v=showroom1" defer></script>` : ''}
 </body>
 </html>
 `.replace(/^[ \t]+$/gm, '');

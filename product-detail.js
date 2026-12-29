@@ -375,7 +375,7 @@
     const size = String(product.size ?? 'Liên hệ tư vấn').trim() || 'Liên hệ tư vấn';
     const capacityOrSize = String(product.capacityOrSize ?? product.capacity_or_size ?? size).trim() || size;
     const type = String(product.type ?? 'Tivi').trim() || 'Tivi';
-    const condition = window.AnhMinhCard.conditionFor?.(product) || product.condition || 'Cần xác nhận';
+    const condition = window.AnhMinhCard.publicConditionFor?.(product) || '';
     const warranty = window.AnhMinhCard.warrantyFor(product);
     const oldPrice = String(product.oldPrice ?? product.old_price ?? product.original_price ?? product.originalPrice ?? '').trim();
     const price = String(product.price ?? 'Giá đang cập nhật').trim() || 'Giá đang cập nhật';
@@ -404,6 +404,7 @@
       category: String(product.category ?? '').trim(),
       subcategory: String(product.subcategory ?? '').trim(),
       condition,
+      inventoryNote: product.stock_status || product.stockStatus ? '' : window.AnhMinhCard.inventoryNote?.(product),
       status,
       warranty,
       features: Array.isArray(product.features) && product.features.length
@@ -987,7 +988,7 @@
       <article class="product-detail__info">
         <div class="product-detail__badge-row">
           ${product.badge ? `<span class="product-detail__badge">${escapeDetailHtml(product.badge)}</span>` : ''}
-          <span class="product-detail__badge">${escapeDetailHtml(product.condition)}</span>${statusBadge}
+          ${product.condition ? `<span class="product-detail__badge">${escapeDetailHtml(product.condition)}</span>` : ''}${statusBadge}
         </div>
         <div class="product-detail__identity">
           <p class="product-detail__brand">${escapeDetailHtml(product.brand)}</p>
@@ -1002,7 +1003,8 @@
           <div><dt>Model</dt><dd class="product-spec-value">${escapeDetailHtml(product.model)}</dd></div>
           <div><dt>Kích thước</dt><dd class="product-spec-value">${escapeDetailHtml(product.size)}</dd></div>
           <div><dt>Loại sản phẩm</dt><dd class="product-spec-value">${escapeDetailHtml(product.type)}</dd></div>
-          <div><dt>Tình trạng</dt><dd class="product-spec-value">${escapeDetailHtml(product.condition)}</dd></div>
+          ${product.condition ? `<div><dt>Tình trạng</dt><dd class="product-spec-value">${escapeDetailHtml(product.condition)}</dd></div>` : ''}
+          ${product.inventoryNote ? `<div><dt>Tồn kho</dt><dd class="product-spec-value">${escapeDetailHtml(product.inventoryNote)}</dd></div>` : ''}
           ${warrantySpec}
         </dl>
 

@@ -53,7 +53,7 @@
     const old = priceAmount(p.oldPrice ?? p.old_price);
     const hasOld = price !== null && old !== null && old > price;
     const percent = hasOld && used ? Math.round((old-price)/old*100) : 0;
-    const status = conditionFor(p);
+    const status = publicConditionFor(p);
     const url = safeUrl(href);
     const image = safeUrl(p.image);
     const link = url && !actions;
@@ -84,7 +84,26 @@
     if (!raw || /^(còn hàng|hết hàng|tạm hết|sắp về|available|out_of_stock|hidden|Liên hệ kiểm tra tình trạng)(?:$|\s|\()/iu.test(raw)) return 'Cần xác nhận';
     return /^(mới|hàng mới|new)$/iu.test(raw) && !/cũ/iu.test(p.type || '') ? 'Hàng mới' : raw;
   }
-  const api = Object.freeze({ render, icon, priceAmount, brands, brandMarkup, warrantyFor, conditionFor });
+  // Admin review labels and inventory messages are not product conditions.
+  function publicConditionFor(p = {}) {
+    const clean = value => String(value ?? '').normalize('NFC').trim().replace(/\s+/g, ' ');
+    const type = clean(p.type || p.productType).toLowerCase();
+    const raw = clean(p.condition);
+    const tv = !p.subcategory && p.category !== 'san-pham-gia-dinh';
+    if (tv && /^(tivi|tv) mới$/.test(type)) return 'Hàng mới';
+    if (tv && /^(tivi|tv) cũ màn( hình)? mới$/.test(type)) return 'Màn mới';
+    const used = tv && /^(tivi|tv) cũ$/.test(type);
+    const unknown = !raw || /^(còn hàng|hết hàng|tạm hết|sắp về|available|out_of_stock|hidden|in stock|out of stock|liên hệ kiểm tra tình trạng|chưa xác nhận|chưa cập nhật|cần xác nhận|cần kiểm tra|cần đối soát|needs_review|condition_review|pending)(?:$|[\s(:.-])/iu.test(raw);
+    if (unknown) return used ? 'Tivi cũ' : '';
+    if (used && /^màn( hình)? mới$/iu.test(raw)) return 'Màn mới';
+    if (/^(mới|hàng mới|new)$/iu.test(raw)) return used ? 'Tivi cũ' : 'Hàng mới';
+    return raw;
+  }
+  function inventoryNote(p) {
+    const raw=String(p.condition || '').trim();
+    return /^(còn hàng|hết hàng|tạm hết hàng|sắp về)(?:$|\s*\([^<>]*\)$)/iu.test(raw) ? raw : '';
+  }
+  const api = Object.freeze({ render, icon, priceAmount, brands, brandMarkup, warrantyFor, conditionFor, publicConditionFor, inventoryNote });
   if (typeof module !== 'undefined') module.exports = api;
   else window.AnhMinhCard = api;
 })();
