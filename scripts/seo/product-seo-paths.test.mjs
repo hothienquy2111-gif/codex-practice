@@ -1,3 +1,4 @@
+import { readSyncState } from './product-sync-state.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { access, readFile } from 'node:fs/promises';
@@ -6,7 +7,6 @@ import {
   dataDirectory,
   filesystemPathToUrlPath,
   isFilesystemPathWithin,
-  readJson,
   repositoryRoot,
   urlPathSegments,
   urlPathToFilesystemPath,
@@ -71,10 +71,10 @@ test('a true missing file remains detectable', async () => {
 });
 
 test('all current runtime product URL paths resolve to existing files', async () => {
-  const map = await readJson(join(dataDirectory, 'product-url-map.generated.json'), null);
+  const { activeMap: map, catalog } = await readSyncState(dataDirectory);
   assert.ok(map);
   const entries = Object.values(map);
-  assert.equal(entries.length, 107);
+  assert.equal(entries.length, catalog.length);
   for (const entry of entries) {
     assert.match(entry.url, /^\/san-pham\/[a-z0-9-]+\.html$/);
     assert.equal(entry.url.includes('\\'), false);
@@ -93,9 +93,10 @@ test('representative generated hub paths exist', async () => {
   for (const hub of hubs) await access(urlPathToFilesystemPath(hub));
 });
 
-test('product sitemap keeps 107 canonical forward-slash URLs', async () => {
+test('product sitemap contains exactly the current canonical forward-slash URLs', async () => {
   const sitemap = await readFile(join(repositoryRoot, 'sitemap-products.xml'), 'utf8');
   const urls = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => match[1]);
-  assert.equal(urls.length, 107);
+  const { activeMap } = await readSyncState(dataDirectory);
+  assert.deepEqual(urls.sort(), Object.values(activeMap).map(p => 'https://www.anhminhstore.io.vn' + p.url).sort());
   assert.equal(urls.some((url) => url.includes('\\')), false);
 });

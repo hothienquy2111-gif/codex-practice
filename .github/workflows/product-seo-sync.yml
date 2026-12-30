@@ -29,7 +29,7 @@ jobs:
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
-          ref: main
+          ref: ${{ github.ref == 'refs/heads/main' && 'main' || github.sha }}
           persist-credentials: false
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
@@ -41,7 +41,11 @@ jobs:
         run: node scripts/seo/run-product-seo.mjs
       - name: Validate generated SEO
         run: node scripts/validate-seo.mjs
+      - name: Run isolated sync regressions on manual test branches
+        if: github.ref != 'refs/heads/main'
+        run: node --test scripts/seo/*.test.mjs scripts/v3/*.test.cjs
       - name: Create or update draft SEO PR
+        if: github.ref == 'refs/heads/main'
         uses: peter-evans/create-pull-request@22a9089034f40e5a961c8808d113e2c98fb63676 # v7.0.11
         with:
           token: ${{ github.token }}

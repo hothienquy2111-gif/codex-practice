@@ -1,6 +1,8 @@
+import { assertIdentity, isHome, readSyncState } from './product-sync-state.mjs';
+import { assertReconciledCopy, reconcileProduct } from './release-v3.mjs';
 import cards from '../../assets/v3/product-card.js';
 import { top, bottom, navigationScript, backLink } from '../v3/shell.mjs';
-import { mkdir, rename, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, rename, writeFile } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { fetchPublicProducts, formatPrice, isIndexableProduct, normalizePrice, parsePrice } from './product-source.mjs';
@@ -126,7 +128,7 @@ const specificationProperties = (product) => {
   const direct = [
     product.size ? { name: 'Kích thước', value: product.size } : null,
     product.type ? { name: 'Loại sản phẩm', value: product.type } : null,
-    product.seoContent?.warranty ? { name: 'Bảo hành', value: product.seoContent.warranty } : null,
+    (!isHome(product) && product.seoContent?.warranty) ? { name: 'Bảo hành', value: product.seoContent.warranty } : null,
   ].filter(Boolean);
   return [...direct, ...rows.map((row) => ({ name: row.label, value: row.value }))].slice(0, 14);
 };
@@ -144,7 +146,7 @@ const renderPrice = (product) => {
 const renderSpecs = (product) => {
   const condition = cards.publicConditionFor(product);
   const identity = [
-    ['Thương hiệu', product.brand], ['Model', product.model], ['Kích thước', product.size], ['Loại sản phẩm', product.type], ['Tình trạng', condition], ['Bảo hành', product.seoContent?.warranty],
+    ['Thương hiệu', product.brand], ['Model', product.model], ['Kích thước', product.size], ['Loại sản phẩm', product.type], ['Tình trạng', condition], ['Bảo hành', (!isHome(product) && product.seoContent?.warranty)],
   ].filter(([, value]) => value);
   const identityMarkup = identity.map(([label, value]) => `<div><dt>${escapeHtml(label)}</dt><dd>${escapeHtml(value)}</dd></div>`).join('');
   const detailed = product.specifications.map((group) => {
@@ -182,9 +184,11 @@ const renderApprovedSections = (product) => {
   return `${considerations}${faqs}${internalLinks}`;
 };
 
+const cardAttributes = p => `data-am-category="${escapeHtml(p.category || '')}" data-am-subcategory="${escapeHtml(p.subcategory || '')}" data-am-condition="${escapeHtml(cards.publicConditionFor(p))}"`;
+
 const renderRelated = (product, related, map) => {
   if (!related.length) return '';
-  return `<section class="product-seo-related" aria-labelledby="related-products-title"><h2 id="related-products-title">Sản phẩm liên quan</h2><ul>${related.map((item) => `<li><a href="${escapeHtml(map[item.id].url)}">${item.images?.[0] ? `<img src="${escapeHtml(item.images[0])}" alt="" width="320" height="240" loading="lazy" decoding="async" />` : ''}${escapeHtml(item.fullName)}</a>${item.model ? `<span>${escapeHtml(item.model)}</span>` : ''}${parsePrice(item.price) ? `<strong>${formatPrice(parsePrice(item.price))}</strong>` : ''}</li>`).join('')}</ul></section>`;
+  return `<section class="product-seo-related" aria-labelledby="related-products-title"><h2 id="related-products-title">Sản phẩm liên quan</h2><ul>${related.map((item) => `<li ${cardAttributes(item)}><a href="${escapeHtml(map[item.id].url)}">${item.images?.[0] ? `<img src="${escapeHtml(item.images[0])}" alt="" width="320" height="240" loading="lazy" decoding="async" />` : ''}${escapeHtml(item.fullName)}</a>${item.model ? `<span>${escapeHtml(item.model)}</span>` : ''}${parsePrice(item.price) ? `<strong>${formatPrice(parsePrice(item.price))}</strong>` : ''}</li>`).join('')}</ul></section>`;
 };
 
 const buildSchema = (product, map) => {
@@ -246,8 +250,10 @@ const staticShell = ({ title, description, canonical, body, schema, payload = nu
   <link rel="stylesheet" href="/assets/v3/storefront.css?v=r0410" />
   <link rel="stylesheet" href="/assets/v3/review.css?v=r04101" />
   ${navigationScript}
-  <script src="/assets/v3/product-card.js?v=publicCondition1"></script>
-  <script defer src="/assets/v3/interactions.js?v=r0410"></script>
+  <link rel="stylesheet" href="/assets/v3/appliances.css?v=2" />
+  <script src="/assets/v3/appliances.js?v=2"></script>
+  <script src="/assets/v3/product-card.js?v=home2"></script>
+  <script defer src="/assets/v3/interactions.js?v=seoSync1"></script>
   <script type="application/ld+json">${safeJson(schema)}</script>
 </head>
 <body class="product-seo-page">
@@ -260,7 +266,7 @@ const staticShell = ({ title, description, canonical, body, schema, payload = nu
       <a href="#" data-zalo-choice>Zalo</a>
     </div>
 
-    <button class="back-to-top" type="button" aria-label="Lên đầu trang">↑</button><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script><script src="/supabase-config.js" defer></script><script src="/supabase-client.js" defer></script><script src="/product-url-map.js" defer></script><script src="/script.js?v=publicCondition1" defer></script><script src="/product-detail.js?v=publicCondition1" defer></script><script src="/product-static.js" defer></script><script src="/chatbot.js?v=showroom1" defer></script>` : ''}
+    <button class="back-to-top" type="button" aria-label="Lên đầu trang">↑</button><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script><script src="/supabase-config.js" defer></script><script src="/supabase-client.js" defer></script><script src="/product-url-map.js" defer></script><script src="/script.js?v=publicCatalog1" defer></script><script src="/product-detail.js?v=publicCatalog1" defer></script><script src="/product-static.js" defer></script><script src="/chatbot.js?v=showroom1" defer></script>` : ''}
 </body>
 </html>
 `.replace(/^[ \t]+$/gm, '');
@@ -282,6 +288,7 @@ export const buildProductPage = (product, products, map) => {
   const introduction = product.seoContent?.introduction || product.description || description;
   const body = `<main class="product-seo-main"><article class="product-seo-product">${breadcrumb}<div class="product-seo-layout"><div class="product-seo-gallery-column">${renderGallery(product)}</div><header class="product-seo-identity"><p class="product-seo-brand-label">${escapeHtml(product.brand || 'Sản phẩm')}</p>${product.model ? `<p class="product-seo-model">Model: ${escapeHtml(product.model)}</p>` : ''}<h1>${escapeHtml(productHeading(product))}</h1>${renderPrice(product)}<p class="product-seo-description">${escapeHtml(introduction)}</p><div class="product-seo-actions"><a href="/lien-he.html">Liên hệ tư vấn</a><a href="/lien-he.html">Nhắn Anh Minh Store</a></div></header></div>${renderSpecs(product)}${highlightsMarkup}${renderApprovedSections(product)}${renderRelated(product, related, map)}</article></main>`;
   const staticPayload = { id: product.id, fullName: product.fullName, model: product.model, images: product.images,
+    category: product.category, subcategory: product.subcategory, condition: cards.publicConditionFor(product),
     size: product.size, type: product.type, brand: product.brand, description: introduction,
     price: formatPrice(price.value), priceValue: price.value, priceStatus: price.status };
   return staticShell({ title, description, canonical, body, schema: buildSchema(product, map), payload: staticPayload });
@@ -301,7 +308,7 @@ const buildRetiredProductPage = (entry) => {
 
 const buildHubPage = ({ title, description, canonicalPath, products, map, page = 1, pageCount = 1 }) => {
   const canonical = `${SITE_ORIGIN}${canonicalPath}`;
-  const list = products.map((product) => `<li data-am-type="${escapeHtml(product.type || '')}" data-am-size="${escapeHtml(product.size || '')}" data-am-warranty="${escapeHtml(product.seoContent?.warranty || '')}" data-am-old="${escapeHtml(product.oldPrice || '')}"><a href="${escapeHtml(map[product.id].url)}">${product.images?.[0] ? `<img src="${escapeHtml(product.images[0])}" alt="" loading="lazy" width="320" height="215">` : ''}<span>${escapeHtml(product.brand)}</span>${escapeHtml(product.fullName)}</a>${product.model ? `<small>${escapeHtml(product.model)}</small>` : ''}${parsePrice(product.price) ? `<strong>${formatPrice(parsePrice(product.price))}</strong>` : ''}</li>`).join('');
+  const list = products.map((product) => `<li ${cardAttributes(product)} data-am-type="${escapeHtml(product.type || '')}" data-am-size="${escapeHtml(product.size || '')}" data-am-warranty="${escapeHtml((!isHome(product) && product.seoContent?.warranty) || '')}" data-am-old="${escapeHtml(product.oldPrice || '')}"><a href="${escapeHtml(map[product.id].url)}">${product.images?.[0] ? `<img src="${escapeHtml(product.images[0])}" alt="" loading="lazy" width="320" height="215">` : ''}<span>${escapeHtml(product.brand)}</span>${escapeHtml(product.fullName)}</a>${product.model ? `<small>${escapeHtml(product.model)}</small>` : ''}${parsePrice(product.price) ? `<strong>${formatPrice(parsePrice(product.price))}</strong>` : ''}</li>`).join('');
   const pages = pageCount > 1 ? `<nav class="product-seo-pagination" aria-label="Phân trang">${Array.from({ length: pageCount }, (_, index) => { const number = index + 1; const href = number === 1 ? '/san-pham/' : `/san-pham/trang-${number}.html`; return `<a href="${href}"${number === page ? ' aria-current="page"' : ''}>${number}</a>`; }).join('')}</nav>` : '';
   const body = `<main class="product-seo-main"><article class="product-seo-hub"><nav class="product-seo-breadcrumb" aria-label="Breadcrumb"><a href="/">Trang chủ</a><span>/</span><span aria-current="page">${escapeHtml(title)}</span></nav><h1>${escapeHtml(title)}</h1><p>${escapeHtml(description)}</p><ul class="product-seo-list">${list}</ul>${pages}</article></main>`;
   const schema = { '@context': 'https://schema.org', '@graph': [
@@ -333,11 +340,11 @@ export const createWritePlan = (products, map) => {
   for (const [brand, brandProducts] of brands) {
     const path = brandHubs[brand];
     if (!path) continue;
-    files.set(join(repositoryRoot, path.slice(1)), buildHubPage({ title: `Tivi ${brand}`, description: `Các sản phẩm ${brand} công khai tại Anh Minh Store. Xem model, hình ảnh, thông tin và tư vấn chọn sản phẩm phù hợp.`, canonicalPath: path, products: brandProducts.sort(byName), map }));
+    files.set(join(repositoryRoot, path.slice(1)), buildHubPage({ title: brandProducts.some(isHome) ? `Sản phẩm ${brand}` : `Tivi ${brand}`, description: `Các sản phẩm ${brand} công khai tại Anh Minh Store. Xem model, hình ảnh, thông tin và tư vấn chọn sản phẩm phù hợp.`, canonicalPath: path, products: brandProducts.sort(byName), map }));
   }
   const sizeGroups = new Map();
   products.forEach((product) => {
-    if (!product.size) return;
+    if (isHome(product) || !product.size) return;
     sizeGroups.set(product.size, [...(sizeGroups.get(product.size) || []), product]);
   });
   const sizeProductsBySlug = new Map();
@@ -355,7 +362,7 @@ export const createWritePlan = (products, map) => {
   }
   let typeHubCount = 0;
   for (const [key, title] of [['new', 'Tivi mới'], ['used', 'Tivi cũ']]) {
-    const typeProducts = products.filter((product) => product.conditionType === key);
+    const typeProducts = products.filter((product) => !isHome(product) && product.conditionType === key);
     if (typeProducts.length < HUB_THRESHOLD) continue;
     const path = key === 'new' ? '/tivi/tivi-moi.html' : '/tivi/tivi-cu.html';
     files.set(join(repositoryRoot, path.slice(1)), buildHubPage({ title, description: `${title} công khai tại Anh Minh Store. Xem model, hình ảnh, thông tin và tư vấn chọn sản phẩm phù hợp.`, canonicalPath: path, products: typeProducts.sort(byName), map }));
@@ -410,32 +417,83 @@ export const createArtifactPlan = ({ allProducts, eligible, map, continuity, ret
   return { files: artifacts, manifest, runtimeMap };
 };
 
+const readExisting = async path => {
+  try { return (await readFile(path, 'utf8')).replaceAll('\r\n', '\n'); }
+  catch (error) { if (error.code !== 'ENOENT') throw error; return null; }
+};
+
+// Source timestamps can also change on internal edits that do not affect the public page.
+async function preserveDates(products, map, files) {
+  const xml = await readExisting(join(repositoryRoot, 'sitemap-products.xml')) || '';
+  const dates = new Map([...xml.matchAll(/<loc>([^<]+)<\/loc>\s*<lastmod>([^<]+)<\/lastmod>/g)]
+    .map(([, url, date]) => [url, date]));
+  const dated = [];
+  for (const product of products) {
+    const { slug } = map[product.id];
+    const prior = dates.get(toAbsoluteProductUrl(slug));
+    const path = join(productDirectory, slug + '.html');
+    dated.push(prior && prior !== product.updatedAt && await readExisting(path) === files.get(path)
+      ? { ...product, updatedAt: prior } : product);
+  }
+  return buildProductSitemap(dated, map);
+}
+
+// A hub may drop below threshold or pagination can shrink. Never retain stale prices.
+async function retireMissingHubs(files) {
+  const old = await readExisting(join(repositoryRoot, 'sitemap-product-hubs.xml')) || '';
+  for (const [, url] of old.matchAll(/<loc>([^<]+)<\/loc>/g)) {
+    const { origin, pathname } = new URL(url);
+    if (origin !== SITE_ORIGIN || !/^\/(?:(?:thuong-hieu|tivi)\/[a-z0-9-]+|san-pham\/trang-\d+)\.html$/.test(pathname)) continue;
+    const path = join(repositoryRoot, pathname.slice(1));
+    if (files.has(path)) continue;
+    const html = await readExisting(path);
+    if (!html?.startsWith(GENERATED_HEADER)) throw new Error('Not a generated hub: ' + pathname);
+    files.set(path, staticShell({
+      title: 'Danh mục sản phẩm - Anh Minh Store', description: 'Xem danh sách sản phẩm hiện có.',
+      canonical: url, body: '<main><h1>Danh mục sản phẩm</h1><a href="/san-pham/">Xem sản phẩm</a></main>',
+      robots: 'noindex,follow', schema: {},
+    }));
+  }
+}
+
 const writeAtomically = async (path, content) => {
   await mkdir(dirname(path), { recursive: true });
+  if (await readExisting(path) === content) return;
   const temp = `${path}.tmp-${process.pid}`;
   await writeFile(temp, content, 'utf8');
   await rename(temp, path);
 };
 
 export const runGeneration = async () => {
-  if (await readJson(join(dataDirectory, 'products.release-v3.json'), null)) {
-    const { generateRevision } = await import('./release-v3.mjs');
-    return generateRevision();
-  }
+  const state = await readSyncState(dataDirectory);
   const allProducts = await fetchPublicProducts({ configPath });
+  for (const product of allProducts) {
+    if (!product.isActive || product.stockStatus === 'hidden') continue;
+    assertIdentity(product, state.previous.get(product.id));
+    if (!isIndexableProduct(product)) throw new Error('Invalid public product: ' + product.id);
+    reconcileProduct(product);
+  }
   const quality = assertCatalogGenerationSafe(allProducts, { source: {
     kind: 'public_catalog', reference: 'public products REST via publishable/anon access',
     observedAt: new Date().toISOString(), verified: true,
   } });
-  const previousMap = await readJson(mapPath, {});
+  const previousMap = Object.fromEntries([...state.previous].map(([id, { slug, url }]) => [id, { slug, url }]));
   const overrides = await readJson(overridesPath, {});
   const contentAudit = auditProductContent(allProducts);
   const approvedContentIds = parseApprovedProductIds(process.env.SEO_V5_APPROVED_CONTENT_IDS);
   const eligible = assignUniqueTitles(allProducts
     .map((product) => applyApprovedContent(product, overrides[product.id], { approvedProductIds: approvedContentIds }))
     .filter(isIndexableProduct));
+  // Distinguish shared copy using only published facts. Never synthesize editorial approval.
+  const shared = new Set(contentAudit.duplicateDescriptions.flat());
+  for (const product of eligible) {
+    if (!product.seoDescription && (!product.description || shared.has(product.id))) {
+      product.seoDescription = [productHeading(product), product.type, product.description]
+        .filter(Boolean).join('. ');
+    }
+  }
   assertUniqueSeoDescriptions(eligible);
-  const previousManifest = await readJson(manifestPath, { products: [] });
+  const previousManifest = state.manifest;
   const continuity = assertCatalogContinuity({
     previousProducts: previousManifest.products,
     currentProducts: eligible,
@@ -443,11 +501,19 @@ export const runGeneration = async () => {
   });
   logCatalogContinuity(continuity);
   const map = buildMap(eligible, previousMap, overrides);
+  const identity = auditProductQuality(eligible, map).identityIssues;
+  if (identity.length) throw new Error('Mapping conflict: ' + identity.map(i => i.productId).join(', '));
+  for (const { id } of eligible) {
+    if (!/^[a-z0-9-]+$/.test(map[id].slug) || /^(index|trang-\d+)$/.test(map[id].slug)) throw new Error('Invalid or reserved slug: ' + id);
+  }
   const urls = new Set(eligible.map((product) => map[product.id]?.url));
   if (urls.size !== eligible.length) throw new Error('Slug/canonical trùng; dừng trước khi ghi output.');
   const { files, pageCount, brandHubCount, sizeHubCount, typeHubCount } = createWritePlan(eligible, map);
+  for (const product of eligible) {
+    assertReconciledCopy(product, files.get(join(productDirectory, map[product.id].slug + '.html')));
+  }
   const eligibleIds = new Set(eligible.map((product) => product.id));
-  const retired = (previousManifest.products || []).filter((entry) => entry?.id && entry?.slug && !eligibleIds.has(entry.id) && /^[a-z0-9-]+$/.test(entry.slug));
+  const retired = [...state.previous.values()].filter((entry) => entry?.id && entry?.slug && !eligibleIds.has(entry.id) && /^[a-z0-9-]+$/.test(entry.slug));
   retired.forEach((entry) => files.set(join(productDirectory, `${entry.slug}.html`), buildRetiredProductPage(entry)));
   const titles = new Set();
   for (const product of eligible) { const title = productTitle(product); if (titles.has(title)) throw new Error('Title SEO trùng sau khi chuẩn hóa; dừng trước khi ghi output.'); titles.add(title); }
@@ -484,7 +550,23 @@ export const runGeneration = async () => {
     skipped: allProducts.filter((product) => !isIndexableProduct(product)).map((product) => product.id),
   };
   const initializeOverrides = !(await readJson(overridesPath, null));
-  const { files: artifacts } = createArtifactPlan({ allProducts, eligible, map, continuity, retired, dataWarnings, files, initializeOverrides });
+  // Preserve the last membership transition as evidence on a no-op run.
+  const previousReport = await readJson(reportPath, null);
+  const evidence = state.dynamic && !continuity.addedCount && !continuity.removedCount
+    && previousReport?.continuity?.currentCount === eligible.length ? previousReport.continuity : continuity;
+  const { files: artifacts, manifest } = createArtifactPlan({
+    allProducts, eligible, map, continuity: evidence, retired, dataWarnings, files, initializeOverrides,
+  });
+  // The original .generated files are inputs to the V3 history checksums, never sync targets.
+  for (const path of [snapshotPath, mapPath]) {
+    artifacts.set(path.replace('.generated.json', '.current.json'), artifacts.get(path));
+    artifacts.delete(path);
+  }
+  manifest.version = 2;
+  manifest.retired = retired.map(({ id, slug, url, brand, model }) => ({ id, slug, url, brand, model }));
+  artifacts.set(manifestPath, JSON.stringify(manifest, null, 2) + '\n');
+  artifacts.set(join(repositoryRoot, 'sitemap-products.xml'), await preserveDates(eligible, map, files));
+  await retireMissingHubs(files);
   for (const [path, content] of [...files, ...artifacts]) await writeAtomically(path, content);
   console.log(JSON.stringify({ discovered: allProducts.length, eligible: eligible.length, generated: eligible.length, continuity, retired: retired.length, skipped: dataWarnings.skipped.length, sitemapUrls: eligible.length, productIndexPages: pageCount, brandHubs: brandHubCount, sizeHubs: sizeHubCount, typeHubs: typeHubCount, merchantFeedEligible: 0, warnings: Object.fromEntries(Object.entries(dataWarnings).filter(([key]) => key !== 'skipped').map(([key, value]) => [key, value.length])) }, null, 2));
 };

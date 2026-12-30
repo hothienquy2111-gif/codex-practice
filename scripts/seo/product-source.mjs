@@ -196,13 +196,25 @@ export const fetchPublicProducts = async ({ configPath } = {}) => {
   const total = Number.parseInt(totalMatch[1], 10);
   const rows = await firstResponse.json();
   if (!Array.isArray(rows)) throw new Error('Public catalog không trả danh sách hợp lệ.');
-  for (let from = rows.length; from < total; from += PAGE_SIZE) {
+  const checkRange = (response, start, page) => {
+    const expected = start + '-' + (start + page.length - 1) + '/' + total;
+    if (!page.length || response.headers.get('content-range') !== expected) {
+      throw new Error('Public catalog incomplete or count changed during pagination.');
+    }
+  };
+  checkRange(firstResponse, 0, rows);
+  while (rows.length < total) {
+    const from = rows.length;
     const response = await fetchPage(from, Math.min(from + PAGE_SIZE - 1, total - 1));
     const page = await response.json();
     if (!Array.isArray(page) || !page.length) throw new Error('Public catalog bị thiếu trang; dừng để giữ output cũ.');
+    checkRange(response, from, page);
     rows.push(...page);
   }
   if (rows.length !== total) throw new Error('Public catalog không đầy đủ; dừng để giữ output cũ.');
+  if (rows.some(row => row?.is_active !== true || !row.full_name?.trim() || !Object.hasOwn(row, 'price'))) {
+    throw new Error('Incomplete or non-public catalog row.');
+  }
   const ids = new Set();
   const records = rows.map(normalizeProductRecord).sort((left, right) => left.id.localeCompare(right.id, 'en'));
   for (const product of records) {

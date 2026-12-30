@@ -4,7 +4,6 @@ import { createHash } from 'node:crypto';
 import { pathToFileURL } from 'node:url';
 import { dataDirectory, repositoryRoot, readJson, getBrandSlug } from './product-seo-utils.mjs';
 import { fetchPublicProducts, isIndexableProduct } from './product-source.mjs';
-import { assertCatalogGenerationSafe, buildProductPage } from './generate-product-pages.mjs';
 import { auditProductQuality } from './product-quality.mjs';
 
 const revision = join(dataDirectory, 'products.release-v3.json');
@@ -25,7 +24,39 @@ export function assertRevisionBaseline(snapshot, history, map) {
   check(snapshot?.historyHash === historyDigest(history) && snapshot.mapHash === digest(JSON.stringify(map)), 'baseline');
 }
 
+// Shared corrections are identity-bound. Frozen price/gallery counts apply only to historical replay.
+export function reconcileProduct(product, historical = false) {
+  const { id } = product;
+  const model = targets.get(id);
+  if (!model) return product;
+  check(product?.model === model, id);
+  if (model === '50NU7400K') {
+    check(product.size === '50 inch', id);
+    if (!product.description) product.description = product.fullName + ' ' + model + '. ' +
+      product.type + ' tại Anh Minh Store Đà Nẵng. Xem ảnh máy và thông số trước khi chọn mua.';
+  }
+  if (historical && model === 'QA55Q7FA') check(product.priceValue === 11640000, id);
+  if (model === '75C6K') check((!historical || product.images.length === 4) && !product.images.some(url => url.includes('1783396395157')), id);
+  const conflict = copyConflict(model);
+  if (conflict?.test(product.description)) product.description = product.fullName + ' ' + model + '.';
+  if (conflict) {
+    product.features = product.features.filter(text => !conflict.test(text));
+    product.specifications = product.specifications.map(group => ({
+      ...group, rows: group.rows.filter(row => !conflict.test(String(row.value))),
+    })).filter(group => group.rows.length);
+  }
+  return product;
+}
+
+const copyConflict = model => ({ '75C6K': /75C6KS/i, '65C6K': /65C6KS/i, 'L43MB-AUSEA': /AFSEA|FHD|Full HD/i }[model]);
+
+export function assertReconciledCopy({ id }, html) {
+  const conflict = copyConflict(targets.get(id));
+  check(!conflict?.test(html.replace(/<section class="product-seo-related"[\s\S]*?<\/section>/g, '').replace(/https?:[^" ]+/g, '')), id + ' copy');
+}
+
 export async function generateRevision(capture = false) {
+  const { assertCatalogGenerationSafe, buildProductPage } = await import('./generate-product-pages.mjs');
   const map = await readJson(join(dataDirectory, 'product-url-map.generated.json'));
   const history = await readFile(join(dataDirectory, 'products.generated.json'), 'utf8');
   const stable = JSON.parse(history).products;
@@ -42,7 +73,7 @@ export async function generateRevision(capture = false) {
   assertRevisionBaseline(snapshot, history, map);
   const products = structuredClone(snapshot.products);
   check(products.length === 107 && stable.every(p => products.some(x => x.id === p.id)), 'ID set');
-  // Scheduled runs must verify the pinned inputs against the current public catalog.
+  // Explicit historical release verification checks the pinned inputs against the current public catalog.
   const live = await fetchPublicProducts({ configPath: join(repositoryRoot, 'supabase-config.js') });
   for (const product of products) {
     const current = live.find(p => p.id === product.id);
@@ -57,23 +88,9 @@ export async function generateRevision(capture = false) {
   for (const [id, model] of targets) {
     const product = products.find(x => x.id === id);
     check(product?.model === model, id);
-    if (model === '50NU7400K') {
-      check(product.size === '50 inch', id);
-      if (!product.description) product.description = product.fullName + ' ' + model + '. ' +
-        product.type + ' tại Anh Minh Store Đà Nẵng. Xem ảnh máy và thông số trước khi chọn mua.';
-    }
-    if (model === 'QA55Q7FA') check(product.priceValue === 11640000, id);
-    if (model === '75C6K') check(product.images.length === 4 && !product.images.some(url => url.includes('1783396395157')), id);
-    const conflict = { '75C6K': /75C6KS/i, '65C6K': /65C6KS/i, 'L43MB-AUSEA': /AFSEA|FHD|Full HD/i }[model];
-    if (conflict?.test(product.description)) product.description = product.fullName + ' ' + model + '.';
-    if (conflict) {
-      product.features = product.features.filter(text => !conflict.test(text));
-      product.specifications = product.specifications.map(group => ({
-        ...group, rows: group.rows.filter(row => !conflict.test(String(row.value))),
-      })).filter(group => group.rows.length);
-    }
+    reconcileProduct(product, true);
     const html = buildProductPage(product, products, map);
-    check(!conflict?.test(html.replace(/<section class="product-seo-related"[\s\S]*?<\/section>/g, '').replace(/https?:[^" ]+/g, '')), id + ' copy');
+    assertReconciledCopy(product, html);
     pages.push([join(repositoryRoot, map[id].url.slice(1)), html]);
   }
   if (capture) await writeFile(revision, JSON.stringify(snapshot, null, 2) + '\n', { flag: 'wx' });
