@@ -8,9 +8,12 @@ Deno.test('one slot per stream, guarded replacement, library survives disable', 
   await db.exec('create role anon;create role authenticated;create role service_role;')
   await db.exec(Deno.readTextFileSync(new URL('../migrations/202612310001_global_sticker.sql',import.meta.url)))
   await db.exec(Deno.readTextFileSync(new URL('../migrations/202612310002_sticker_position.sql',import.meta.url)))
+  await db.exec("create table public.products(id text primary key, category text, subcategory text,is_active boolean);insert into public.products values ('tv1',null,null,true),('tv2',null,null,true),('h','san-pham-gia-dinh','tu-lanh',true),('hidden',null,null,false)")
+  await db.exec(Deno.readTextFileSync(new URL('../migrations/202612310003_sticker_targets.sql',import.meta.url)))
   const rpc=async(op,args={})=>(await db.query('select public.am_sticker_v1($1,$2) result',[op,JSON.stringify(args)])).rows[0].result
   for(const role of ['anon','authenticated']){
    await db.exec('set role '+role)
+   await assert.rejects(db.query('select * from am_sticker.product_override'),/permission denied/)
    await assert.rejects(rpc('list'),/permission denied/)
    await assert.rejects(db.query('select * from am_sticker.library'),/permission denied/)
    await db.exec('reset role')
@@ -49,6 +52,33 @@ Deno.test('one slot per stream, guarded replacement, library survives disable', 
   await apply('home',null)
   assert.deepEqual(Object.keys(await rpc('active')),['tv'])
   assert.equal((await rpc('list')).total,3)
+  const b=rows.find(r=>r.name==='B')
+  async function batch(){
+   const {tv,home}=(await rpc('list')).scopes
+   return {id:b.id,version:b.version,groups:{
+    tv:{revision:tv.revision,ids:['tv1'],x:1,y:2,scale:33,angle:60},
+    home:{revision:home.revision,ids:['h'],x:90,y:80,scale:23,angle:-40}
+   }}
+  }
+  const args=await batch()
+  for(const ids of [['tv1'],['unknown'],['h','h'],['hidden']]){
+   const bad=structuredClone(args)
+   bad.groups.home.ids=ids
+   await assert.rejects(rpc('batch',bad))
+   assert.deepEqual((await rpc('list')).items,{})
+  }
+  await rpc('batch',args)
+  await assert.rejects(rpc('batch',args),/STALE/)
+  await assert.rejects(rpc('replace',b),/IN_USE/)
+  const live=await rpc('active')
+  assert.equal(live.items.tv1.angle,60)
+  assert.equal(live.items.h.angle,-40)
+  assert.deepEqual(live.images,{[b.id]:b.data})
+  assert.equal(live.items.tv2,undefined)
+  await rpc('batch',{...await batch(),id:null})
+  assert.equal((await rpc('active')).items.tv1.asset,null)
+  await apply('tv','A')
+  assert.deepEqual(Object.keys((await rpc('list')).items),['h'])
   await db.exec('reset role; revoke execute on function public.am_sticker_v1(text,jsonb) from service_role; set role service_role')
   await assert.rejects(rpc('active'),/permission denied/)
   await db.exec('reset role; grant execute on function public.am_sticker_v1(text,jsonb) to service_role; set role service_role')

@@ -98,7 +98,10 @@ export function start(){
  let current={},generation=0,requested=false
  function draw(node){
   if(!node.isConnected)return
-  const asset=current[node.parentElement.classList.contains('ap-card')?'home':'tv']
+  const card=node.parentElement
+  const scope=card.classList.contains('ap-card')?'home':'tv'
+  const item=current.items?.[card.dataset.stickerId]
+  const asset=item?.scope===scope?item:current[scope]
   if(asset||node.querySelector('[data-am-promo]'))paint(node,asset)
  }
  async function load(){
@@ -111,6 +114,12 @@ export function start(){
    if(!response.ok)return
    const config=await response.json()
    if(ticket!==generation)return
+   const shared=new Map()
+   for(const [id,item] of Object.entries(config.items||{})){
+    const key=JSON.stringify(item)
+    if(!shared.has(key))shared.set(key,{...item,data:config.images?.[item.asset]})
+    config.items[id]=shared.get(key)
+   }
    current=config||{}
    document.querySelectorAll(selector).forEach(draw)
   }catch{ /* Public cards never depend on the promotion service. */ }
