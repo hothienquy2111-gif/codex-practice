@@ -191,7 +191,7 @@ const renderApprovedSections = (product) => {
   return `${considerations}${faqs}${internalLinks}`;
 };
 
-const cardAttributes = p => `data-am-category="${escapeHtml(p.category || '')}" data-am-subcategory="${escapeHtml(p.subcategory || '')}" data-am-condition="${escapeHtml(cards.publicConditionFor(p))}"${cards.reference(p)?` data-am-old="${escapeHtml(p.oldPrice)}" data-am-ref="${p.price_reference.kind}" data-am-checked="${p.price_reference.checked}"`:''}`;
+const cardAttributes = p => `data-am-category="${escapeHtml(p.category || '')}" data-am-subcategory="${escapeHtml(p.subcategory || '')}" data-am-condition="${escapeHtml(cards.publicConditionFor(p))}"${cards.reference(p)?.kind==='legacy'?` data-am-old="${escapeHtml(p.oldPrice)}"`:cards.reference(p)?` data-am-old="${escapeHtml(p.oldPrice)}" data-am-ref="${p.price_reference.kind}" data-am-checked="${p.price_reference.checked}"`:''}`;
 
 const renderRelated = (product, related, map) => {
   if (!related.length) return '';
@@ -259,8 +259,8 @@ const staticShell = ({ title, description, canonical, body, schema, payload = nu
   ${navigationScript}
   <link rel="stylesheet" href="/assets/v3/appliances.css?v=2" />
   <script src="/assets/v3/appliances.js?v=2"></script>
-  <script src="/assets/v3/product-card.js?v=pricing1"></script>
-  <script defer src="/assets/v3/interactions.js?v=pricing1"></script>
+  <script src="/assets/v3/product-card.js?v=pricing2"></script>
+  <script defer src="/assets/v3/interactions.js?v=pricing2"></script>
   <script type="application/ld+json">${safeJson(schema)}</script>
 </head>
 <body class="product-seo-page">
