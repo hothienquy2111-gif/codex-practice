@@ -86,6 +86,10 @@
     },{rootMargin:'1400px 0px'});
     observer.observe(root);
   }
-  window.addEventListener('storefrontproductsready',()=>{if(near) load()});
-  if(near && runtime.isReady()) load();
+  const renderReady=()=>{
+    // Settle empty/error states even when the home section is below the fold.
+    if(near || !runtime.getProducts().some(H.isHome)) load();
+  };
+  window.addEventListener('storefrontproductsready',renderReady);
+  if(runtime.isReady()) renderReady();
 })();

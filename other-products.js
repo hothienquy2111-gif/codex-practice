@@ -170,7 +170,7 @@
         .order('sort_order', { ascending: true })
         .order('created_at', { ascending: false });
       if (error) throw error;
-      renderProducts(normalizeProducts(Array.isArray(data) ? data : []));
+      renderProducts(normalizeProducts(Array.isArray(data) ? data.filter(window.AnhMinhSearchRuntime.isPublishedRow) : []));
     } catch (error) {
       console.warn('Không thể tải danh mục sản phẩm khác.', error);
       renderProducts([]);

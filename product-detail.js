@@ -460,6 +460,7 @@
   };
 
   function isPublicRecord(row) {
+    if (window.AnhMinhSearchRuntime?.isPublishedRow && !window.AnhMinhSearchRuntime.isPublishedRow(row)) return false;
     return (row.is_active ?? row.isActive) === true && !row.is_draft && !row.is_hidden &&
       ![row.status,row.product_status,row.stock_status,row.stockStatus,row.visibility].some(value =>
         /^(draft|hidden|inactive|private|archived|unpublished)$/.test(normalizeText(value)));

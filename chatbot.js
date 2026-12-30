@@ -931,155 +931,6 @@
     return normalizedProduct;
   };
 
-  const pickText = (root, selectors = []) => {
-    for (const selector of selectors) {
-      const element = root.querySelector(selector);
-      const text = element?.textContent?.trim();
-      if (text) return text;
-      const attrText = element?.getAttribute?.('aria-label')?.trim();
-      if (attrText) return attrText;
-    }
-    return '';
-  };
-
-  const pickAttribute = (root, selectors = [], attribute = 'src') => {
-    for (const selector of selectors) {
-      const element = root.querySelector(selector);
-      const value = element?.getAttribute?.(attribute)?.trim();
-      if (value) return value;
-    }
-    return '';
-  };
-
-  const isElementHiddenFromChatbotScrape = (element) => {
-    if (!element) return true;
-    if (element.hidden || element.getAttribute?.('aria-hidden') === 'true') return true;
-    const style = window.getComputedStyle ? window.getComputedStyle(element) : null;
-    return style?.display === 'none' || style?.visibility === 'hidden';
-  };
-
-  const isOldPriceElement = (element) => {
-    if (!element) return false;
-    const oldPricePattern = /old|original|compare|strike|was|line-through/i;
-    const descriptor = [element.className, element.id, element.getAttribute?.('data-price-type'), element.getAttribute?.('aria-label')].join(' ');
-    const style = window.getComputedStyle ? window.getComputedStyle(element) : null;
-    return oldPricePattern.test(descriptor)
-      || ['DEL', 'S', 'STRIKE'].includes(element.tagName)
-      || Boolean(element.closest?.('del, s, strike, .product-price__old, .old-price, .compare-price, .original-price, .strike, [data-old-price]'))
-      || style?.textDecorationLine?.includes('line-through');
-  };
-
-  const pickDomSalePrice = (root) => {
-    const directSelectors = [
-      '.product-price__sale',
-      '.sale-price',
-      '.current-price',
-      '.price-current',
-      '.price-sale',
-      '[data-product-price]',
-      '[data-price]',
-    ];
-    for (const selector of directSelectors) {
-      const element = root.querySelector(selector);
-      const text = element?.textContent?.trim() || element?.getAttribute?.('data-product-price') || element?.getAttribute?.('data-price') || '';
-      if (text && !isElementHiddenFromChatbotScrape(element) && !isOldPriceElement(element) && parseVietnamesePriceToNumber(text)) return text.trim();
-    }
-
-    const priceContainer = root.querySelector('.product-price, .price, .product-card-price') || root;
-    const candidates = Array.from(priceContainer.querySelectorAll('*'))
-      .filter((element) => !isElementHiddenFromChatbotScrape(element) && !isOldPriceElement(element))
-      .map((element) => ({ text: element.textContent?.trim() || '', price: parseVietnamesePriceToNumber(element.textContent || '') }))
-      .filter((item) => item.text && item.price);
-
-    if (candidates.length) return candidates[candidates.length - 1].text;
-
-    const textWithoutOldPrices = Array.from(priceContainer.childNodes).map((node) => {
-      if (node.nodeType === Node.ELEMENT_NODE && (isElementHiddenFromChatbotScrape(node) || isOldPriceElement(node))) return '';
-      return node.textContent || '';
-    }).join(' ');
-    const match = textWithoutOldPrices.match(/(?:gia\s*:?\s*)?\d{1,3}(?:[.,]\d{3}){1,3}\s*(?:đ|₫|vnd|vnđ)?|\d+\s*(?:trieu|triệu|tr\b)/i);
-    return match ? match[0].trim() : '';
-  };
-
-  const pickDomOldPrice = (root) => {
-    const oldElement = root.querySelector('.product-price__old, .old-price, .compare-price, .original-price, del, s, strike, [data-old-price]');
-    return oldElement?.textContent?.trim() || oldElement?.getAttribute?.('data-old-price') || '';
-  };
-
-  const findProductIdFromHref = (href = '') => {
-    if (!href) return '';
-    try {
-      const url = new URL(href, window.location.href);
-      return url.searchParams.get('id') || '';
-    } catch (error) {
-      const match = String(href).match(/[?&]id=([^&]+)/);
-      return match ? decodeURIComponent(match[1]) : '';
-    }
-  };
-
-  const readDomProductsForChatbot = () => {
-    const productsFromDom = [];
-    const cardSelector = [
-      '.product-card',
-      '.product-card-wrap',
-      '.used-tv-card',
-      '.product-item',
-      '.product',
-      '[data-product-id]',
-      '[data-product-card]',
-      '[data-used-tv-card]',
-      '[data-new-tv-card]',
-    ].join(', ');
-
-    document.querySelectorAll(cardSelector).forEach((card, index) => {
-      if (card.closest(CHATBOT_PRODUCT_SOURCE_EXCLUDE_SELECTOR) || isElementHiddenFromChatbotScrape(card)) return;
-      const productRoot = card.matches('.product-card-wrap') ? card : card.closest('.product-card-wrap') || card;
-      if (productRoot.closest(CHATBOT_PRODUCT_SOURCE_EXCLUDE_SELECTOR) || isElementHiddenFromChatbotScrape(productRoot)) return;
-      const link = card.matches('a[href]') ? card : productRoot.querySelector('a[href]');
-      const href = link?.getAttribute('href') || '';
-      const name = pickText(productRoot, ['.product-card-name', '.product-title', '.product-name', 'h3', 'h2', '[data-product-name]', '[data-title]']);
-      const explicitModel = pickText(productRoot, ['.product-card-model', '.product-model', '.model', '[data-product-model]', '[data-model]']);
-      const inferredModel = (name || productRoot.textContent || '').match(/\b(?:UA|QA|KD|XR|KDL|OLED|QNED|TCL|L|55|43|50|65)[A-Z0-9-]{4,}\b/i)?.[0] || '';
-      const model = explicitModel || inferredModel;
-      const brand = pickText(productRoot, ['.product-card-brand', '.product-brand', '.brand', '[data-product-brand]', '[data-brand]'])
-        || productRoot.getAttribute('data-used-brand')
-        || productRoot.getAttribute('data-new-brand')
-        || '';
-      const size = pickText(productRoot, ['.product-size', '.product-card__size', '.screen-size', '[data-product-size]', '[data-size]'])
-        || productRoot.getAttribute('data-used-size')
-        || productRoot.getAttribute('data-new-size')
-        || '';
-      const type = pickText(productRoot, ['.product-type', '.product-card__type', '.category', '[data-product-type]', '[data-type]'])
-        || productRoot.getAttribute('data-used-type')
-        || productRoot.getAttribute('data-new-type')
-        || '';
-      const price = pickDomSalePrice(productRoot);
-      const oldPrice = pickDomOldPrice(productRoot);
-      const image = pickAttribute(productRoot, ['img.product-card__image', 'img'], 'src') || pickAttribute(productRoot, ['img'], 'data-src');
-      const badge = pickText(productRoot, ['.product-card__badge', '.badge']);
-      const allText = productRoot.textContent?.trim() || '';
-
-      if (name || model || brand || price || allText) {
-        productsFromDom.push({
-          id: productRoot.getAttribute('data-product-id') || findProductIdFromHref(href) || '',
-          fullName: name || allText.slice(0, 90),
-          model,
-          brand,
-          size,
-          type,
-          price,
-          oldPrice,
-          image,
-          href,
-          badge,
-          features: allText,
-          __chatbotSource: 'dom',
-          __chatbotPriority: PRODUCT_SOURCE_PRIORITY.dom,
-        });
-      }
-    });
-    return productsFromDom;
-  };
 
   const cloneProductsWithSource = (items = [], source = 'unknown', priority = PRODUCT_SOURCE_PRIORITY.unknown) => items.map((item) => ({
     ...(item || {}),
@@ -1087,24 +938,6 @@
     __chatbotPriority: item?.__chatbotPriority ?? priority,
   }));
 
-  const collectProductArraysFromObject = (source, rawProducts, sourceName = 'state', priority = PRODUCT_SOURCE_PRIORITY.live) => {
-    if (!source || typeof source !== 'object') return;
-    [
-      'products',
-      'allProducts',
-      'loadedProducts',
-      'siteProducts',
-      'currentProducts',
-      'filteredProducts',
-      'visibleProducts',
-      'supabaseProducts',
-      'productCache',
-      'cachedProducts',
-      'items',
-    ].forEach((key) => {
-      if (Array.isArray(source[key])) rawProducts.push(...cloneProductsWithSource(source[key], `${sourceName}.${key}`, priority));
-    });
-  };
 
   const getProductDedupKeys = (product) => {
     const keys = [];
@@ -1160,42 +993,9 @@
 
   const getAvailableProductsForChatbot = () => {
     if (chatbotCatalogCache.length) return chatbotCatalogCache;
-    const rawProducts = [];
-    try {
-      const currentKeys = [
-        'currentProducts',
-        'anhMinhProducts',
-        'siteProducts',
-        'loadedProducts',
-        'allProducts',
-        'filteredProducts',
-        'visibleProducts',
-        'supabaseProducts',
-        'productCache',
-        'cachedProducts',
-      ];
-      const liveProducts = [];
-      currentKeys.forEach((key) => {
-        if (Array.isArray(window[key])) liveProducts.push(...cloneProductsWithSource(window[key], `window.${key}`, PRODUCT_SOURCE_PRIORITY.live));
-      });
-
-      [
-        window.AnhMinhStore,
-        window.anhMinhStore,
-        window.AnhMinhProductsState,
-        window.AnhMinhProductStore,
-        window.anhMinhProductStore,
-        window.AnhMinhSupabase,
-        window.anhMinhSupabase,
-      ].forEach((state, index) => collectProductArraysFromObject(state, liveProducts, `state${index + 1}`, PRODUCT_SOURCE_PRIORITY.supabase));
-
-      if (liveProducts.length) rawProducts.push(...liveProducts);
-      else rawProducts.push(...readDomProductsForChatbot());
-
-    } catch (error) {
-      console.warn('[AM AI] Không thể lấy dữ liệu sản phẩm cho chatbot.', error);
-      return [];
-    }
+    const runtime = window.AnhMinhSearchRuntime;
+    if (!runtime?.isReady() || window.amCatalogError) return [];
+    const rawProducts = cloneProductsWithSource(runtime.getProducts(), 'storefront.active', PRODUCT_SOURCE_PRIORITY.live);
 
     const unique = new Map();
     const aliasToPrimaryKey = new Map();
@@ -1224,6 +1024,14 @@
     if (chatbotCatalogCache.length) return chatbotCatalogCache;
     if (chatbotCatalogPromise) return chatbotCatalogPromise;
     chatbotCatalogPromise = (async () => {
+      const runtime = window.AnhMinhSearchRuntime;
+      if (runtime?.isPublishedRow) {
+        if (!runtime.isReady()) {
+          await new Promise(resolve => window.addEventListener('storefrontproductsready', resolve, {once:true}));
+        }
+        chatbotCatalogCache = getAvailableProductsForChatbot();
+        return chatbotCatalogCache;
+      }
       const storeSupabase = window.AnhMinhSupabase || window.anhMinhSupabase;
       if (storeSupabase?.isConfigured && storeSupabase.client) {
         try {
@@ -1235,6 +1043,7 @@
           if (error) throw error;
           if (Array.isArray(data)) {
             chatbotCatalogCache = data
+              .filter(item => item?.id && item.is_active === true && !item.is_hidden && !item.is_draft && !item.is_test && !item.is_demo && !item.test_only)
               .map((item, index) => normalizeProductForChatbot({ ...item, __chatbotSource: 'supabase.active', __chatbotPriority: PRODUCT_SOURCE_PRIORITY.supabase }, index))
               .filter((product) => product.isActive !== false);
             return chatbotCatalogCache;

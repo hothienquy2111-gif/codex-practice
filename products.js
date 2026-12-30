@@ -1,7 +1,5 @@
-// Dữ liệu demo chỉ dùng để tham khảo khi phát triển cục bộ.
-// Website công khai không tự nạp hoặc hiển thị danh sách này.
-window.ENABLE_DEMO_PRODUCTS = window.ENABLE_DEMO_PRODUCTS === true;
-const demoProducts = [
+// Legacy fixture for Node tests only; never populate browser globals.
+if (typeof window === 'undefined' && typeof module !== 'undefined') module.exports = [
   {
     id: "samsung-qa55q7fa",
     brand: "Samsung",
@@ -434,9 +432,4 @@ const demoProducts = [
     image: "",
     images: []
   }
- ];
-
-window.demoProducts = demoProducts;
-if (window.ENABLE_DEMO_PRODUCTS) {
-  window.products = demoProducts;
-}
+];

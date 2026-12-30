@@ -9,14 +9,10 @@
     stockStatus: product.stockStatus || product.stock_status || 'available',
     capacityOrSize: product.capacityOrSize || product.capacity_or_size || product.size || '',
   });
-  const resolvePreviewCampaign = () => {
-    const ids = Array.isArray(window.TET2027_CAMPAIGN_PREVIEW_IDS) ? window.TET2027_CAMPAIGN_PREVIEW_IDS : [];
-    const all = Array.isArray(window.V2Products) ? window.V2Products : [];
-    return ids.map((id) => all.find((product) => product.id === id)).filter(Boolean);
-  };
-  let source = (Array.isArray(window.Tet2027CampaignProducts) ? window.Tet2027CampaignProducts : resolvePreviewCampaign())
+  const readCampaign = () => (window.AnhMinhSearchRuntime?.getCampaignProducts?.() || [])
     .map(normalizeCampaignProduct)
     .filter((product) => product?.id && product?.fullName && product?.image && product?.stockStatus !== 'hidden' && product.isActive !== false && product.is_active !== false);
+  let source = readCampaign();
   const grid = root.querySelector('[data-v2-grid]');
   const viewport = root.querySelector('.v2-showcase__viewport');
   const filterRoot = root.querySelector('[data-v2-filters]');
@@ -571,9 +567,8 @@
     renderTrack();
   });
 
-  window.addEventListener('tet2027campaignchange', (event) => {
-    const next = Array.isArray(event.detail?.products) ? event.detail.products : [];
-    source = next.map(normalizeCampaignProduct).filter((product) => product?.id && product?.fullName && product?.image && product?.stockStatus !== 'hidden' && product.isActive !== false && product.is_active !== false);
+  window.addEventListener('tet2027campaignchange', () => {
+    source = readCampaign();
     resetMotion();
     state.pointer=null;
     state.category = '';
