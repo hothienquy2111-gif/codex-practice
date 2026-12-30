@@ -13,10 +13,21 @@ test('verified reference computes savings against the reference, across categori
  assert.match(cards.referenceHtml({...product,price_reference:{...product.price_reference,kind:'store'}},true),/trước đây/)
  assert.equal(cards.reference({...product,price:15000000}).percent,8)
 })
-test('invalid, expired and unproven prices never advertise savings',()=>{
+test('legacy prices compare without claiming verified market or store history',()=>{
+ for(const price_reference of [undefined,null]){
+  const item={...product,price_reference}
+  assert.equal(cards.reference(item).kind,'legacy')
+  assert.match(cards.render(item),/<del>16\.230\.000đ<\/del><span class="am-discount">-13%/)
+  assert.doesNotMatch(cards.referenceHtml(item,true),/data-checked|thị trường|Tiết kiệm|trước đây/)
+  assert.equal(cards.reference({...item,price:15000000}).percent,8)
+  for(const old_price of [null,'','1.10.00',0,14199000,13000000])assert.equal(cards.referenceHtml({...item,old_price}),'')
+ }
+ assert.equal(cards.reference({price:'3.375.000 đ',oldPrice:'5.499.000'}).percent,39)
+})
+test('invalid and expired verified prices never fall back to legacy',()=>{
  for(const old_price of [null,0,-5,'1.100.00',12000000,14199000,'9e9'])
   assert.equal(cards.referenceHtml({...product,old_price}),'')
- for(const price_reference of [null,{}, {kind:'market',checked:'2020-02-01'}, {kind:'store',checked:'2099-12-31'}])
+ for(const price_reference of [{}, {kind:'market',checked:'2020-02-01'}, {kind:'store',checked:'2099-12-31'}])
   assert.doesNotMatch(cards.render({...product,price_reference}),/<del>|am-discount/)
  assert.doesNotMatch(cards.render({...product,price:16229999}),/am-discount/)
 })

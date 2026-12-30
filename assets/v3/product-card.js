@@ -50,22 +50,28 @@
   function reference(p, now=Date.now()) {
     const meta=p.price_reference;
     const sale=priceAmount(p.price), compare=priceAmount(p.old_price ?? p.oldPrice);
-    if (!sale || !compare || compare<=sale || !['market','store'].includes(meta?.kind)) return null;
+    if (!sale || !compare || compare<=sale) return null;
+    const saving=compare-sale;
+    const amounts={sale,compare,saving,percent:Math.round(100*saving/compare)};
+    // A legacy amount is a comparison only, never evidence of a previous sale.
+    if (meta == null) return {...amounts,kind:'legacy',label:'Giá đối chiếu'};
+    if (!['market','store'].includes(meta.kind)) return null;
     const day=Date.parse(meta.checked);
     const today=Math.floor((now+7*3600000)/86400000)*86400000;
     if (!Number.isFinite(day) || new Date(day).toISOString().slice(0,10)!==meta.checked ||
         day>today || today-day>30*86400000) return null;
-    const saving=compare-sale;
-    return {sale,compare,saving,percent:Math.round(saving/compare*100),
+    return {...amounts,kind:meta.kind,
       label:meta.kind==='store'?'Giá trước đây tại Anh Minh':'Giá tham chiếu thị trường'};
   }
   function referenceHtml(p,detail=false) {
     const r=reference(p);
     if (!r) return '';
     const badge=r.percent>0?'<span class="am-discount">-'+r.percent+'%</span>':'';
-    const label=detail?r.label:(p.price_reference.kind==='store'?'Giá cũ':'Tham chiếu');
-    const amount=detail?'<span class="am-saving">'+(p.price_reference.kind==='store'?'Tiết kiệm':'Thấp hơn giá tham chiếu')+' '+format(r.saving)+'</span>':'';
-    return '<span class="am-reference" data-checked="'+p.price_reference.checked+'" title="'+r.label+'"><span>'+label+'</span> <span class="am-pair"><del>'+format(r.compare)+'</del>'+badge+'</span>'+amount+'</span>';
+    const label=detail?r.label:{legacy:'Đối chiếu',store:'Giá cũ',market:'Tham chiếu'}[r.kind];
+    const difference={legacy:'Chênh lệch',store:'Tiết kiệm',market:'Thấp hơn giá tham chiếu'}[r.kind];
+    const amount=detail?'<span class="am-saving">'+difference+' '+format(r.saving)+'</span>':'';
+    const provenance=r.kind==='legacy'?'data-kind="legacy"':'data-checked="'+p.price_reference.checked+'"';
+    return '<span class="am-reference" '+provenance+' title="'+r.label+'"><span>'+label+'</span> <span class="am-pair"><del>'+format(r.compare)+'</del>'+badge+'</span>'+amount+'</span>';
   }
   const safeUrl = src => /^(?:https?:\/\/|\/(?!\/)|[a-z0-9][a-z0-9._-]*(?:[/?]|\.html)|#)/i.test(src || '') ? escape(src) : '';
   function render(p, {href='', attrs='', classes='', compact=false, campaign=false, actions='', sticker=''} = {}) {

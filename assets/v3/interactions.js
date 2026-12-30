@@ -201,8 +201,12 @@
   }
   all(document,'.am-perks > *').forEach((item,i)=>item.prepend(icon([0,1,2,3,3,4][i])));
   // Static HTML can outlive a verified quote. Never infer evidence from legacy markup.
-  for (const old of all(document,'.product-seo-price > del')) old.remove();
+  for (const old of all(document,'.product-seo-price > del')) {
+    const price=old.parentElement.querySelector('strong')?.textContent;
+    old.outerHTML=window.AnhMinhCard.referenceHtml({price,oldPrice:old.textContent},true);
+  }
   for (const quote of all(document,'.product-seo-price > .am-reference')) {
+    if (quote.dataset.kind==='legacy') continue;
     const checked=Date.parse(quote.dataset.checked);
     const age=Math.floor((Date.now()+7*3600000)/86400000)-checked/86400000;
     if (!Number.isInteger(age) || age<0 || age>30) quote.remove();
@@ -376,7 +380,8 @@
       model: item.querySelector('small, :scope > span')?.textContent.trim(),
       size, image: a.querySelector('img')?.getAttribute('src'), price: item.querySelector('strong')?.textContent.trim(),
       oldPrice:item.dataset.amOld, type:item.dataset.amType, condition:item.dataset.amCondition,
-      price_reference:{kind:item.dataset.amRef,checked:item.dataset.amChecked},
+      price_reference:item.hasAttribute('data-am-ref') || item.hasAttribute('data-am-checked')
+        ? {kind:item.dataset.amRef,checked:item.dataset.amChecked} : null,
       category:item.dataset.amCategory, subcategory:item.dataset.amSubcategory,
       warranty:item.dataset.amWarranty,
     };
