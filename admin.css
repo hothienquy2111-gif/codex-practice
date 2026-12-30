@@ -1012,6 +1012,15 @@
   white-space: nowrap;
 }
 
+.admin-product-table__price .am-reference {
+  display:flex; flex-wrap:wrap; align-items:center; gap:4px;
+  font-size:12px; font-weight:500; color:#626268; white-space:normal;
+}
+.admin-product-table__price .am-pair {white-space:nowrap}
+.admin-product-table__price .am-discount {
+  display:inline-block; margin-left:4px; border-radius:4px;
+  padding:2px 5px; background:#ffebed; color:#b71924; font-weight:700;
+}
 .admin-product-table__price {
   color: var(--admin-navy);
   font-weight: 700;

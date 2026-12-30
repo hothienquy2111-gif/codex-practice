@@ -258,11 +258,16 @@ export function mount(host,client,authorized,refresh){
  }
  const money=price=>price?price+' đ':'Chưa có giá'
  const priceChange=(t,undo=false)=>[money(undo?t.proposed:t.price),money(undo?t.price:t.proposed)].join(' → ')
+ const referenceText=t=>{
+  const r=window.AnhMinhCard.reference(t)
+  return r?r.label+': '+money(t.old_price)+(r.percent?' (-'+r.percent+'%)':''):''
+ }
  async function priceDetail(t){
   const detail=await call('update-review',{id:t.id})
   if(detail.stamp!==t.stamp)throw Error('STALE')
   modal(t.title)
   el(dialog,'p',priceChange(t))
+  el(dialog,'p','Chỉ đổi giá bán. Giá tham chiếu giữ nguyên: '+(referenceText({...t,price:t.proposed})||'không hiển thị'))
   for(const entry of detail.history)el(dialog,'p',(entry.action==='APPLIED'?'Đã cập nhật':'Đã hoàn tác')+' · '+new Date(entry.at_time).toLocaleString('vi-VN')+' · Biên nhận '+entry.approval)
  }
  async function approval(chosen,undo=false){
@@ -272,7 +277,7 @@ export function mount(host,client,authorized,refresh){
   const mixed=!price&&chosen.some(t=>t.kind==='price')
   const title=mixed?'Duyệt nhập mới và cập nhật giá':undo?'Hoàn tác giá':price?'Duyệt và cập nhật':submitText
   modal(title+' · '+chosen.length+' sản phẩm')
-  for(const t of chosen)el(dialog,'p',t.model+' · '+(t.kind==='price'?priceChange(t,undo):name(t)+' · '+t.price+' đ · '+t.total+' ảnh · bản '+t.rev))
+  for(const t of chosen)el(dialog,'p',t.model+' · '+(t.kind==='price'?priceChange(t,undo):name(t)+' · '+t.price+' đ · '+t.total+' ảnh · bản '+t.rev)+(referenceText({...t,price:t.proposed||t.price})?' · '+referenceText({...t,price:t.proposed||t.price}):''))
   const label=el(dialog,'label')
   const rights=input(label,price?'Xác nhận giá':'Quyền sử dụng ảnh','checkbox')
   label.append(mixed?' Tôi xác nhận nội dung, quyền sử dụng ảnh và các thay đổi giá trên.':price?' Tôi xác nhận các thay đổi giá trên.':' Tôi xác nhận nội dung và quyền sử dụng ảnh cho lô này.')
@@ -354,6 +359,7 @@ export function mount(host,client,authorized,refresh){
   }
   if(assets.length)show(0)
   el(dialog,'strong',p.brand+' · '+p.model+' · '+name(t)+' · '+(p.condition||'Cần xác nhận tình trạng')+' · '+(p.price?p.price+' đ':'Chưa có giá'))
+  if(referenceText(p))el(dialog,'p',referenceText(p))
   el(dialog,'h4','Đặc điểm nổi bật')
   const highlights=el(dialog,'ul')
   for(const value of p.features)el(highlights,'li',value)
@@ -362,6 +368,12 @@ export function mount(host,client,authorized,refresh){
   editor.disabled=!['PREPARED','AUTHORIZED'].includes(r.state)
   const price=textField(editor,'Giá bán (đồng)',p.price?.replaceAll('.',''))
   price.inputMode='numeric'
+  const priceProof=p.price_reference
+  const compare=textField(editor,'Giá niêm yết thị trường (đồng)',p.old_price?.replaceAll('.','')||'')
+  compare.inputMode='numeric'
+  const source=textField(editor,'Nguồn giá niêm yết (HTTPS)',priceProof?.source||'')
+  const day=textField(editor,'Ngày kiểm chứng',priceProof?.checked||'')
+  day.type='date'
   const description=textField(editor,'Mô tả ngắn',p.description,true)
   const section=title=>{const d=el(editor,'details');el(d,'summary',title);return d}
   const overview=section('Tổng quan · '+p.overview.length+' mục')
@@ -388,6 +400,12 @@ export function mount(host,client,authorized,refresh){
    if(price.value!==(p.price?.replaceAll('.','')||'')){
     if(!/^[1-9]\d*$/.test(price.value))throw Error('PRICE_REQUIRED')
     changes.price=Number(price.value)
+   }
+   if(compare.value!==(p.old_price?.replaceAll('.','')||'')||source.value!==(priceProof?.source||'')||day.value!==(priceProof?.checked||'')){
+    const amount=window.AnhMinhCard.priceAmount(compare.value)
+    const sale=window.AnhMinhCard.priceAmount(price.value)
+    if(compare.value&&(!amount||!sale||amount<=sale||!day.value||!source.value))return notify('Kiểm tra giá niêm yết, ngày và nguồn.')
+    changes.reference=compare.value?{kind:'market',model:p.model,checked:day.value,source:source.value.trim(),amount}:null
    }
    if(description.value!==p.description)changes.description=description.value
    const next=parts.map(([title,content])=>({title:title.value,content:content.value}))
@@ -449,6 +467,7 @@ export function mount(host,client,authorized,refresh){
    const prices=el(row,'div',null,'ai-price')
    el(prices,'span',money(t.price)+' → ','ai-before')
    el(prices,'strong',money(t.proposed))
+   el(prices,'small',referenceText({...t,price:t.proposed})||'Chỉ đổi giá bán')
    const tools=el(row,'div',null,'ai-tools')
    action(tools,'Xem chi tiết',()=>priceDetail(t))
    if(t.state==='PENDING'){
@@ -480,6 +499,7 @@ export function mount(host,client,authorized,refresh){
   el(meta,'span',states[t.state]+(reason?' · '+reason:eligible(t)?' · Đủ điều kiện':''),reason?'ai-warning':'')
   const price=el(row,'div',null,'ai-price')
   el(price,'strong',t.price?t.price+' đ':'Chưa có giá')
+  if(referenceText(t))el(price,'small',referenceText(t))
   if(t.state==='PREPARED'){
    if(!t.condition&&t.type==='Tivi mới'&&t.price){
     action(price,'Lưu Hàng mới',()=>change('edit',t,{changes:{condition:'Hàng mới'}}))

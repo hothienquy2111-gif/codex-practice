@@ -140,13 +140,16 @@ export const normalizeProductRecord = (product = {}) => {
     size: String(product.size || product.capacity_or_size || product.capacityOrSize || '').trim(),
     type,
     condition: String(product.condition || '').trim(),
-    conditionType: conditionFromType(type),
+    conditionType: product.subcategory || product.category==='san-pham-gia-dinh'
+      ? ({'hang moi':'new','moi':'new','hang cu':'used','da qua su dung':'used'})[normalizeText(String(product.condition||''))] || ''
+      : conditionFromType(type),
     category: String(product.category || '').trim(),
     subcategory: String(product.subcategory || '').trim(),
     price: String(product.price ?? '').trim(),
     priceValue: parsePrice(product.price),
     priceStatus: normalizePrice(product.price).status,
     oldPrice: String(product.old_price ?? product.oldPrice ?? '').trim(),
+    ...(product.price_reference ? {price_reference:{kind:product.price_reference.kind,checked:product.price_reference.checked}} : {}),
     description,
     features,
     images,
@@ -214,6 +217,10 @@ export const fetchPublicProducts = async ({ configPath } = {}) => {
   if (rows.length !== total) throw new Error('Public catalog không đầy đủ; dừng để giữ output cũ.');
   if (rows.some(row => row?.is_active !== true || !row.full_name?.trim() || !Object.hasOwn(row, 'price'))) {
     throw new Error('Incomplete or non-public catalog row.');
+  }
+  if (rows.some(row => row?.test_only === true || row?.is_demo === true ||
+      /^(?:TEST_ONLY|DEMO)(?:[-_ ]|$)/i.test(row?.id || ''))) {
+    throw new Error('Test product in public catalog; refusing SEO publication.');
   }
   const ids = new Set();
   const records = rows.map(normalizeProductRecord).sort((left, right) => left.id.localeCompare(right.id, 'en'));

@@ -200,6 +200,13 @@
     return svg;
   }
   all(document,'.am-perks > *').forEach((item,i)=>item.prepend(icon([0,1,2,3,3,4][i])));
+  // Static HTML can outlive a verified quote. Never infer evidence from legacy markup.
+  for (const old of all(document,'.product-seo-price > del')) old.remove();
+  for (const quote of all(document,'.product-seo-price > .am-reference')) {
+    const checked=Date.parse(quote.dataset.checked);
+    const age=Math.floor((Date.now()+7*3600000)/86400000)-checked/86400000;
+    if (!Number.isInteger(age) || age<0 || age>30) quote.remove();
+  }
   for (const price of all(document,'.product-seo-list strong,.product-seo-related strong,.product-seo-price strong,.product-seo-price del')) {
     if (/^\d{1,3}(\.\d{3})+$/.test(price.textContent.trim())) price.append(' đ');
   }
@@ -369,6 +376,7 @@
       model: item.querySelector('small, :scope > span')?.textContent.trim(),
       size, image: a.querySelector('img')?.getAttribute('src'), price: item.querySelector('strong')?.textContent.trim(),
       oldPrice:item.dataset.amOld, type:item.dataset.amType, condition:item.dataset.amCondition,
+      price_reference:{kind:item.dataset.amRef,checked:item.dataset.amChecked},
       category:item.dataset.amCategory, subcategory:item.dataset.amSubcategory,
       warranty:item.dataset.amWarranty,
     };

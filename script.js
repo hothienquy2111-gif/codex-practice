@@ -516,6 +516,7 @@ const normalizeProduct = (product = {}, index = 0) => {
     warranty: product.warranty || '',
     features: Array.isArray(product.features) && product.features.length ? product.features : [],
     oldPrice: product.oldPrice || product.old_price || '',
+    price_reference: product.price_reference,
     price: product.price || 'Giá đang cập nhật',
     image: product.image || product.image_url || product.imageUrl || (Array.isArray(product.image_urls) ? product.image_urls[0] : '') || (Array.isArray(product.imageUrls) ? product.imageUrls[0] : ''),
     images: Array.isArray(product.images) ? product.images : (Array.isArray(product.image_urls) ? product.image_urls : (Array.isArray(product.imageUrls) ? product.imageUrls : [])),
@@ -586,6 +587,7 @@ const buildComparableProduct = (product = {}) => {
     price: product.price || 'Giá đang cập nhật',
     original_price: product.original_price || product.originalPrice || product.old_price || product.oldPrice || '',
     oldPrice: product.oldPrice || product.old_price || product.original_price || product.originalPrice || '',
+    price_reference: product.price_reference,
     warranty: product.warranty || '',
     condition: window.AnhMinhCard?.publicConditionFor?.(product) || '',
     status: product.status || product.stockStatus || product.stock_status || '',
@@ -731,8 +733,7 @@ const renderComparePage = () => {
     ['Model', (item) => renderValue(item.model)],
     ['Kích thước', (item) => renderValue(item.size)],
     ['Loại sản phẩm', (item) => renderValue(item.type)],
-    ['Giá bán', (item) => renderValue(item.price)],
-    ['Giá gạch nếu có', (item) => renderValue(item.original_price || item.oldPrice)],
+    ['Giá bán', (item) => renderValue(item.price) + window.AnhMinhCard.referenceHtml(item,true)],
     ['Bảo hành', (item) => renderValue(window.AnhMinhCard.warrantyFor(item))],
     ...(items.some(item => item.condition) ? [['Tình trạng', (item) => renderValue(item.condition)]] : []),
     ['Công nghệ nổi bật / tổng quan nếu có', (item) => renderValue(item.features || item.overview)],
@@ -777,7 +778,7 @@ const renderComparePage = () => {
           <p><strong>Model:</strong> ${renderValue(item.model)}</p>
           <p><strong>Kích thước:</strong> ${renderValue(item.size)}</p>
           <p><strong>Loại:</strong> ${renderValue(item.type)}</p>
-          <p><strong>Giá bán:</strong> ${renderValue(item.price)}</p>
+          <p><strong>Giá bán:</strong> ${renderValue(item.price)} ${window.AnhMinhCard.referenceHtml(item,true)}</p>
           <p><strong>Bảo hành:</strong> ${renderValue(window.AnhMinhCard.warrantyFor(item))}</p>
           ${item.condition ? `<p><strong>Tình trạng:</strong> ${renderValue(item.condition)}</p>` : ''}
           <a class="btn btn--primary" href="${escapeHtml(item.detail_url || createProductDetailUrl(item))}">Xem chi tiết</a>
@@ -1320,7 +1321,7 @@ const renderSearchSuggestionCard = (product, index) => {
       </div>
       <h3>${escapeHtml(fullName)}</h3>
       <p>${escapeHtml(size)} • ${escapeHtml(type)}</p>
-      <div class="search-suggestion-card__price">${escapeHtml(price)}</div>
+      <div class="search-suggestion-card__price">${escapeHtml(price)} ${window.AnhMinhCard.referenceHtml(product)}</div>
     </div>
   </a>`;
 };

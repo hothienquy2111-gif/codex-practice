@@ -110,9 +110,8 @@
     const image = product.image || (Array.isArray(product.images) ? product.images[0] : '');
     const size = product.capacity_or_size || product.capacityOrSize || product.size || 'Liên hệ tư vấn';
     const price = product.price || 'Giá đang cập nhật';
-    const oldPrice = product.old_price || product.oldPrice || '';
     const condition = window.AnhMinhCard.publicConditionFor?.(product);
-    const renderedOldPrice = oldPrice ? `<span class="product-price__old">${escapeHtml(oldPrice)}</span>` : '';
+    const renderedOldPrice = window.AnhMinhCard.referenceHtml(product);
 
     return `<article class="product-card product-card--clickable" data-product-detail-url="${escapeHtml(detailUrl)}">
       <div class="product-card__media${image ? '' : ' product-card__media--placeholder'}">
@@ -126,7 +125,7 @@
         <h3 class="product-card-name">${escapeHtml(title)}</h3>
         <p class="product-size">${escapeHtml(size)}</p>
         <p class="product-type">${escapeHtml(product.type || config.title)}${condition ? ' · ' + escapeHtml(condition) : ''}</p>
-        <strong class="product-price"><span>Giá:</span> ${renderedOldPrice}<span class="product-price__sale">${escapeHtml(price)}</span></strong>
+        <strong class="product-price"><span>Giá:</span> <span class="product-price__sale">${escapeHtml(price)}</span>${renderedOldPrice}</strong>
       </div>
       <div class="product-card__actions">
         <a class="btn btn--primary product-card__cta" href="${escapeHtml(detailUrl)}">Xem chi tiết</a>
