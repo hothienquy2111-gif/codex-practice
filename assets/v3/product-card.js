@@ -191,11 +191,13 @@
     const items=(cached?p.cardHighlights:highlights(p)).slice(0,compact?2:4);
     return items.length?'<div class="am-highlights">'+items.map(([k,v])=>'<span>'+icon(k)+escape(v)+'</span>').join('')+'</div>':'';
   }
-  function render(p, {href='', attrs='', classes='', compact=false, campaign=false, actions='', sticker=''} = {}) {
+  function render(p, {href='', attrs='', classes='', compact=false, campaign=false, actions=''} = {}) {
     const name = p.fullName || p.full_name || p.name || p.model || 'Sản phẩm';
     const home = p.category === 'san-pham-gia-dinh' || Boolean(p.subcategory);
     const info = home && globalThis.AMAppliances?.info(p);
     const type = info?.type || p.type || '';
+    const mode = String(p.categoryStickerMode ?? p.category_sticker_mode ?? 'auto').trim().toLowerCase();
+    const badge = home ? type : mode === 'none' ? '' : mode === 'new' ? 'Tivi mới' : mode === 'used' ? 'Tivi cũ' : type;
     if (home) {
       classes += ' ap-card';
       p = {...p, size:info ? info.metric : p.capacity_or_size || ''};
@@ -211,7 +213,7 @@
     const warranty = warrantyFor(p);
     const imageMarkup = image ? '<img class="am-card-image product-card__image" src="'+image+'" alt="" width="480" height="310" loading="lazy" decoding="async"><span class="am-image-empty">Ảnh đang cập nhật</span>' : '<span class="am-image-empty">Ảnh đang cập nhật</span>';
     return '<'+tag+' class="am-card '+classes+(fresh?' am-card-new':'')+(compact?' am-card-compact':'')+(campaign?' am-card-campaign':'')+'" '+attrs+(link?' href="'+url+'"':'')+'>'
-      +'<div class="am-card-media product-card__media">'+imageMarkup+(type && !compact?'<span class="am-card-badge">'+escape(type)+'</span>':'')+sticker+'</div>'
+      +'<div class="am-card-media product-card__media">'+imageMarkup+(badge && !compact?'<span class="am-card-badge">'+escape(badge)+'</span>':'')+'</div>'
       +'<div class="am-card-body"><div class="am-card-identity"><span>'+brandMarkup(p.brand)+'</span><span>'+escape(p.model)+'</span></div>'
       +'<h3 class="am-card-title" title="'+escape(name)+'">'+escape(name)+'</h3>'
       +(!compact?'<div class="am-card-meta">'+(p.size ? '<span>'+(home?'':icon('tv'))+escape(p.size)+'</span>':'')+(status ? '<span>'+escape(status)+'</span>':'')+'</div>':'')

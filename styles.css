@@ -4010,7 +4010,7 @@ body.zalo-choice-modal-open {
   }
 }
 
-/* Focused homepage and promo sticker fixes */
+/* Focused homepage fixes */
 .hero {
   background:
     radial-gradient(circle at top left, rgba(19, 111, 206, 0.08), transparent 34%),
@@ -4031,75 +4031,9 @@ body.zalo-choice-modal-open {
   box-shadow: 0 16px 38px rgba(6, 42, 86, 0.14);
 }
 
-.product-category-badge,
-.product-promo-sticker {
-  display: block !important;
-  width: 84px;
-  height: auto;
-  object-fit: contain;
-  pointer-events: none;
-  user-select: none;
-  border: 0 !important;
-  border-radius: 0 !important;
-  padding: 0 !important;
-  background: transparent !important;
-  box-shadow: none !important;
-  filter: none !important;
-}
-
-.product-category-badge--card {
-  flex: 0 0 auto;
-  width: clamp(82px, 34%, 115px);
-  max-width: 52%;
-}
-
-.product-promo-sticker--card {
-  position: absolute;
-  right: 9px;
-  bottom: 9px;
-  z-index: 4;
-  width: clamp(130px, 42%, 155px);
-  max-width: 64%;
-}
-
-.product-category-badge--detail {
-  position: absolute;
-  top: -14px;
-  left: -12px;
-  z-index: 56;
-  width: clamp(115px, 18vw, 150px);
-  max-width: 42%;
-}
-
-.product-promo-sticker--detail {
-  position: absolute;
-  top: -14px;
-  right: -12px;
-  z-index: 57;
-  width: clamp(125px, 19vw, 165px);
-  max-width: 46%;
-}
-
 .product-detail__media {
   position: relative;
   overflow: visible;
-}
-
-.product-detail__gallery-stickers {
-  position: absolute;
-  inset: 0;
-  z-index: 55;
-  pointer-events: none;
-  user-select: none;
-}
-
-.product-detail__sticker-set {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 10px;
-  min-width: 0;
 }
 
 .product-detail__price-box--near-title {
@@ -4152,25 +4086,11 @@ body.zalo-choice-modal-open {
   display: block;
 }
 
-.product-category-badge--card {
-  position: absolute;
-  top: -30px;
-  left: -30px;
-  z-index: 31;
-}
-
 .product-card__stock-badge {
   position: absolute;
   left: 8px;
   bottom: 8px;
   max-width: calc(100% - 16px);
-}
-
-.product-promo-sticker--card {
-  top: -30px;
-  right: -30px;
-  bottom: auto;
-  z-index: 32;
 }
 
 @media (min-width: 900px) {
@@ -4199,17 +4119,6 @@ body.zalo-choice-modal-open {
     white-space: normal;
   }
 
-  .product-category-badge--card {
-    top: -26px;
-    left: -26px;
-  }
-
-  .product-promo-sticker--card {
-    top: -26px;
-    right: -26px;
-    width: clamp(115px, 40%, 135px);
-    max-width: 60%;
-  }
 }
 
 @media (max-width: 560px) {
@@ -4218,46 +4127,10 @@ body.zalo-choice-modal-open {
     box-sizing: border-box;
   }
 
-  .product-category-badge--card {
-    top: -40px;
-    left: -50px;
-    width: clamp(88px, 48%, 108px);
-    max-width: 58%;
-    z-index: 60;
-  }
-
-  .product-promo-sticker--card {
-    top: -40px;
-    right: -50px;
-    bottom: auto;
-    width: clamp(105px, 58%, 130px);
-    max-width: 68%;
-    z-index: 65;
-  }
-
   .product-detail__price-box--near-title {
     grid-template-columns: 1fr;
   }
 
-  .product-detail__sticker-set {
-    justify-content: flex-start;
-  }
-
-  .product-category-badge--detail {
-    top: -24px;
-    left: -18px;
-    width: clamp(88px, 30vw, 115px);
-    max-width: 42%;
-    z-index: 60;
-  }
-
-  .product-promo-sticker--detail {
-    top: -24px;
-    right: -18px;
-    width: clamp(100px, 34vw, 130px);
-    max-width: 46%;
-    z-index: 65;
-  }
 }
 
 @media (max-width: 360px) {
@@ -4265,31 +4138,6 @@ body.zalo-choice-modal-open {
     padding-inline: 14px;
   }
 
-  .product-category-badge--card {
-    top: -34px;
-    left: -42px;
-    width: clamp(82px, 48%, 98px);
-    max-width: 58%;
-    z-index: 60;
-  }
-
-  .product-promo-sticker--card {
-    top: -34px;
-    right: -42px;
-    width: clamp(96px, 58%, 116px);
-    max-width: 66%;
-    z-index: 65;
-  }
-
-  .product-category-badge--detail {
-    top: -18px;
-    left: -12px;
-  }
-
-  .product-promo-sticker--detail {
-    top: -18px;
-    right: -12px;
-  }
 }
 
 @media (max-width: 380px) {

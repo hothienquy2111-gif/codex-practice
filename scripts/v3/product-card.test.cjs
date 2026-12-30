@@ -2,6 +2,21 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const { render, priceAmount, warrantyFor } = require('../../assets/v3/product-card.js');
 
+test('only one text category badge, independent of promotions and warranty', () => {
+  const tv = { type:'Tivi mới', promo_sticker_mode:'custom', custom_sticker_url:'/legacy.png' };
+  for (const [mode, label] of [['auto','Tivi mới'], ['used','Tivi cũ'], ['new','Tivi mới'], ['none','']]) {
+    const html = render({...tv, category_sticker_mode:mode}, {sticker:'<img src="/legacy.png">'});
+    assert.deepEqual([...html.matchAll(/class="am-card-badge">([^<]+)/g)].map(m=>m[1]), label ? [label] : []);
+    assert.doesNotMatch(html, /legacy\.png/);
+    assert.match(html, /Bảo hành 2 năm/);
+  }
+  assert.match(render({type:'Tivi cũ',categoryStickerMode:'auto'}), /am-card-badge">Tivi cũ/);
+  for (const type of ['Máy giặt','Tủ lạnh']) {
+    const html = render({category:'san-pham-gia-dinh',type,category_sticker_mode:'none'});
+    assert.ok(html.includes('am-card-badge">'+type));
+  }
+});
+
 test('used TV warranty requires explicit new screen confirmation', () => {
   assert.equal(warrantyFor({ type:'Tivi mới' }), '2 năm');
   assert.equal(warrantyFor({ type:'Tivi cũ', condition:'Màn mới' }), '6 tháng');
