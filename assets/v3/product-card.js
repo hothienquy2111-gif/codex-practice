@@ -22,6 +22,10 @@
     const src = logos.get(name.toLowerCase());
     return src ? '<img class="am-card-logo" src="'+src+'" alt="'+escape(name)+'" decoding="async">' : escape(name);
   }
+  if (typeof document !== 'undefined') document.addEventListener('error', event => {
+    const img=event.target;
+    if (img.matches?.('img.am-card-logo')) img.replaceWith(document.createTextNode(img.alt.toUpperCase()));
+  },true);
   const paths = {
     message:'M3 21l1.4-4.2A9 9 0 1 1 7.2 19.6z',
     pin:'M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0z M15 10a3 3 0 1 1-6 0 3 3 0 1 1 6 0',
@@ -46,7 +50,13 @@
   const safeUrl = src => /^(?:https?:\/\/|\/(?!\/)|[a-z0-9][a-z0-9._-]*(?:[/?]|\.html)|#)/i.test(src || '') ? escape(src) : '';
   function render(p, {href='', attrs='', classes='', compact=false, campaign=false, actions='', sticker=''} = {}) {
     const name = p.fullName || p.full_name || p.name || p.model || 'Sản phẩm';
-    const type = p.type || '';
+    const home = p.category === 'san-pham-gia-dinh' || Boolean(p.subcategory);
+    const info = home && globalThis.AMAppliances?.info(p);
+    const type = info?.type || p.type || '';
+    if (home) {
+      classes += ' ap-card';
+      p = {...p, size:info ? info.metric : p.capacity_or_size || ''};
+    }
     const used = type === 'Tivi cũ';
     const fresh = type === 'Tivi mới';
     const price = priceAmount(p.price);
@@ -64,12 +74,13 @@
       +'<div class="am-card-media product-card__media">'+imageMarkup+(type && !compact?'<span class="am-card-badge">'+escape(type)+'</span>':'')+sticker+'</div>'
       +'<div class="am-card-body"><div class="am-card-identity"><span>'+brandMarkup(p.brand)+'</span><span>'+escape(p.model)+'</span></div>'
       +'<h3 class="am-card-title" title="'+escape(name)+'">'+escape(name)+'</h3>'
-      +(!compact?'<div class="am-card-meta">'+(p.size ? '<span>'+icon('tv')+escape(p.size)+'</span>':'')+(status ? '<span>'+escape(status)+'</span>':'')+'</div>':'')
+      +(!compact?'<div class="am-card-meta">'+(p.size ? '<span>'+(home?'':icon('tv'))+escape(p.size)+'</span>':'')+(status ? '<span>'+escape(status)+'</span>':'')+'</div>':'')
       +(fresh && !compact?'<div class="am-mini-benefits"><span>'+icon('shield')+'Bảo hành '+escape(warranty)+'</span><span>'+icon('truck')+'Giao hàng tận nơi</span></div>':'')
       +'<div class="am-card-price"><strong>'+escape(price===null ? p.price || 'Liên hệ' : format(price))+'</strong>'+(hasOld?'<del>'+format(old)+'</del>':'')+(percent>0?'<span class="am-discount">−'+percent+'%</span>':'')+'</div>'
       +'</div>'+actions+'</'+tag+'>';
   }
   function warrantyFor(p) {
+    if (p.category === 'san-pham-gia-dinh' || p.subcategory) return '';
     const type = String(p.type || '').trim().toLowerCase();
     if (type === 'tivi mới') return p.warranty || '2 năm';
     if (type === 'tivi cũ màn mới') return '6 tháng';

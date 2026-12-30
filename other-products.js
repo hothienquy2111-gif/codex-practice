@@ -29,6 +29,10 @@
   const params = new URLSearchParams(window.location.search);
   const categoryKey = params.get('category') || '';
   const config = CATEGORY_CONFIG[categoryKey] || { title: 'Sản phẩm khác' };
+  if (config.family) {
+    location.replace('/san-pham-gia-dinh.html?category='+encodeURIComponent(categoryKey));
+    return;
+  }
   const titleElement = document.querySelector('[data-category-title]');
   const subtitleElement = document.querySelector('[data-category-subtitle]');
   const familyPlaceholder = document.querySelector('[data-family-placeholder]');
@@ -166,7 +170,7 @@
         .order('sort_order', { ascending: true })
         .order('created_at', { ascending: false });
       if (error) throw error;
-      renderProducts(normalizeProducts(Array.isArray(data) ? data : []));
+      renderProducts(normalizeProducts(Array.isArray(data) ? data.filter(window.AnhMinhSearchRuntime.isPublishedRow) : []));
     } catch (error) {
       console.warn('Không thể tải danh mục sản phẩm khác.', error);
       renderProducts([]);

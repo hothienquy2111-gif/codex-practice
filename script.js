@@ -496,7 +496,7 @@ const normalizeProduct = (product = {}, index = 0) => {
 
   return {
     id,
-    brand: product.brand || 'Anh Minh Store',
+    brand: String(product.brand || '').trim(),
     model: product.model || 'Tivi đang cập nhật',
     name: product.name || '',
     fullName: product.fullName || product.full_name || product.name || product.model || 'Tivi đang cập nhật',
@@ -507,6 +507,7 @@ const normalizeProduct = (product = {}, index = 0) => {
     type: product.type || 'Tivi',
     category: product.category || '',
     subcategory: product.subcategory || '',
+    updated_at: product.updated_at,
     series: product.series || '',
     line: product.line || '',
     tv_line: product.tv_line || '',
@@ -830,6 +831,13 @@ window.addEventListener('DOMContentLoaded', () => {
 });
 
 let products = [];
+let campaignProducts = [];
+
+// Validate the raw public query result before defaults can hide its origin or visibility.
+const isPublishedRow = row => Boolean(row?.id && row.is_active === true &&
+  !row.is_hidden && !row.is_draft && !row.is_test && !row.is_demo && !row.test_only &&
+  ![row.source,row.data_source,row.status,row.product_status,row.visibility,row.stock_status,row.stockStatus]
+    .some(value => /^(demo|mock|fixture|test[_-]?only|draft|hidden|inactive|private|archived|unpublished|sold)$/i.test(String(value ?? '').trim())));
 
 const publishProductsForChatbot = () => {
   window.anhMinhProducts = products;
@@ -841,10 +849,6 @@ const normalizeSourceProducts = (sourceProducts = []) => {
   productIds = new Set();
   return sourceProducts.map(normalizeProduct).sort((a, b) => (a.sortOrder || 0) - (b.sortOrder || 0));
 };
-
-if (Array.isArray(window.V2Products) || Array.isArray(window.demoProducts)) {
-  products = normalizeSourceProducts(window.V2Products || window.demoProducts);
-}
 
 publishProductsForChatbot();
 
@@ -1834,6 +1838,16 @@ const syncBrandPanelActive = () => {
   });
 };
 
+// The logo registry supplies artwork and preferred ordering, never inventory.
+const catalogBrands = rows => {
+  const names = new Map();
+  for (const {brand} of rows) {
+    if (brand?.trim()) names.set(normalizeBrand(brand), brand.trim());
+  }
+  const known = BRAND_DATA.filter(item => names.delete(normalizeBrand(item.name)));
+  return known.concat(Array.from(names.values(), name => ({name:name.toUpperCase()})));
+};
+
 const renderBrandPanel = () => {
   if (!dom.brandList) return;
   const allButton = `<li>
@@ -1842,7 +1856,7 @@ const renderBrandPanel = () => {
       <span class="brand-name">${BRAND_ALL_LABEL}</span>
     </button>
   </li>`;
-  const brandButtons = BRAND_DATA.map((brand) => `<li>
+  const brandButtons = catalogBrands([...getOldTvProducts(), ...getNewTvProducts()]).map((brand) => `<li>
     <button class="brand-list__button" type="button" data-brand="${escapeHtml(brand.name)}" aria-pressed="false">
       ${createBrandLogoElement(brand)}
       <span class="brand-name">${escapeHtml(brand.name)}</span>
@@ -2120,11 +2134,11 @@ const renderBrandFilterRow = ({ container, sectionType }) => {
     <span class="old-tv-brand-card__name">Tất cả</span>
     ${renderBrandCount(totalCount)}
   </button>`;
-  const brandCards = BRAND_DATA.map((brand) => {
+  const brandCards = catalogBrands(sectionProducts).map((brand) => {
     const count = getBrandProductCount(brand.name);
     const disabledAttrs = count ? '' : ' disabled aria-disabled="true"';
     return `<button class="${cardClass}${count ? '' : ' is-disabled'}" type="button" ${dataAttr}="${escapeHtml(brand.name)}" aria-pressed="false" aria-label="${escapeHtml(brand.name)}, ${count} sản phẩm"${disabledAttrs}>
-      ${createBrandLogoElement(brand, logoClass)}
+      ${brand.logo ? createBrandLogoElement(brand, logoClass) : `<span class="old-tv-brand-card__name">${escapeHtml(brand.name)}</span>`}
       ${renderBrandCount(count)}
     </button>`;
   }).join('');
@@ -2297,6 +2311,9 @@ const cardStickers = product =>
   renderPromoSticker(product, 'am-promo-sticker');
 
 const renderFeaturedProductCard = (product) => {
+  if (product.subcategory || product.category==='san-pham-gia-dinh') {
+    return window.AnhMinhCard.render(product,{href:getProductCardDetailUrl(product)});
+  }
   const href = getProductCardDetailUrl(product);
   const title = product.fullName || product.model;
   return window.AnhMinhCard.render(cardPresentation(product, normalizeProductType(product)), {
@@ -2822,6 +2839,8 @@ const applyFiltersForSection = (sectionKey) => {
 };
 
 window.AnhMinhSearchRuntime = Object.freeze({
+  isPublishedRow,
+  getCampaignProducts: () => campaignProducts.slice(),
   getProducts: () => products.filter(isPublicProduct),
   isReady: () => productsReady,
   searchProducts: (query = '') => getRankedSearchProducts(query, products),
@@ -2980,6 +2999,8 @@ dom.newTvLoadMoreButton?.addEventListener('click', () => showMoreProducts('newTv
 const refreshPublicProductsFromSupabase = async () => {
   const storeSupabase = window.AnhMinhSupabase;
   if (!storeSupabase?.isConfigured || !storeSupabase.client) {
+    window.amCatalogError = true;
+    products = [];
     publishProductsForChatbot();
     productsReady = true;
     if (shouldRefreshFocusedSearchPreview()) updateSearchSuggestions(true);
@@ -2996,9 +3017,9 @@ const refreshPublicProductsFromSupabase = async () => {
       .order('created_at', { ascending: false });
 
     if (error) throw error;
-    if (!Array.isArray(data)) return;
-
-    products = normalizeSourceProducts(data);
+    if (!Array.isArray(data)) throw new Error('Invalid public catalog');
+    window.amCatalogError = false;
+    products = normalizeSourceProducts(data.filter(isPublishedRow));
     const saved = window.amNavigation?.saved.catalog;
     const sections = {oldTv: oldTvFilters, newTv: newTvFilters};
     const sort = key => document.querySelector('[data-am-sort="'+key+'"]');
@@ -3013,13 +3034,17 @@ const refreshPublicProductsFromSupabase = async () => {
       if (Number.isInteger(item.count) && item.count > 0) visibleCounts[key] = item.count;
     }
     publishProductsForChatbot();
+    renderBrandPanel();
     renderBrandFilterRow({ container: dom.usedTvBrandRow, sectionType: 'used' });
     renderBrandFilterRow({ container: dom.newTvBrandRow, sectionType: 'new' });
     syncBrandPanelActive();
     syncSectionBrandRows();
     applyProductFilters(saved ? {resetSections:[]} : {});
   } catch (error) {
-    console.warn('Không thể tải sản phẩm từ Supabase. Website công khai sẽ không dùng dữ liệu demo products.js.', error);
+    window.amCatalogError = true;
+    products = [];
+    publishProductsForChatbot();
+    console.warn('Không thể tải sản phẩm từ Supabase.', error);
   } finally {
     productsReady = true;
     if (shouldRefreshFocusedSearchPreview()) updateSearchSuggestions(true);
@@ -3028,8 +3053,8 @@ const refreshPublicProductsFromSupabase = async () => {
 };
 
 const publishTet2027CampaignProducts = (items = []) => {
-  window.Tet2027CampaignProducts = items.map((item, index) => ({ ...normalizeProduct(item, index), sortOrder: index }));
-  window.dispatchEvent(new CustomEvent('tet2027campaignchange', { detail: { products: window.Tet2027CampaignProducts } }));
+  campaignProducts = items.map((item, index) => ({ ...normalizeProduct(item, index), sortOrder: index }));
+  window.dispatchEvent(new CustomEvent('tet2027campaignchange', { detail: { products: campaignProducts.slice() } }));
 };
 
 const featuredBoxRegistry = window.AnhMinhBoxRegistry || {};
@@ -3051,7 +3076,7 @@ const setFeaturedBoxSlot = (key = null) => {
 const refreshFeaturedBoxSlot = async () => {
   const storeSupabase = window.AnhMinhSupabase;
   if (!storeSupabase?.isConfigured || !storeSupabase.client) {
-    return setFeaturedBoxSlot(window.FEATURED_BOX_PREVIEW_KEY || null);
+    return setFeaturedBoxSlot(null);
   }
   try {
     const { data, error } = await storeSupabase.client
@@ -3091,7 +3116,7 @@ const refreshTet2027CampaignFromSupabase = async () => {
     const seen = new Set();
     const campaignProducts = (Array.isArray(data) ? data : [])
       .map((item) => item.product)
-      .filter((product) => product?.id && product.is_active !== false && isPublicStockStatus(product.stock_status ?? product.stockStatus))
+      .filter(isPublishedRow)
       .filter((product) => !seen.has(product.id) && seen.add(product.id));
     publishTet2027CampaignProducts(campaignProducts);
   } catch (error) {

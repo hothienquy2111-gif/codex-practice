@@ -19,7 +19,7 @@
     <!-- Google Analytics placeholder: replace G-XXXXXXXXXX before public tracking -->
     <!-- Google Search Console placeholder: add verification meta tag here after verifying the site. -->
     <link rel="stylesheet" href="styles.css" />
-    <link rel="stylesheet" href="admin.css?v=mfa1" />
+    <link rel="stylesheet" href="admin.css?v=appliances2" />
     <link rel="stylesheet" href="ai/queue.css?v=combined2" />
   </head>
   <body class="admin-page">
@@ -161,6 +161,12 @@
                   <button class="admin-product-type-tab" type="button" data-admin-product-type-filter="tu-lanh" aria-pressed="false">Tủ lạnh</button>
                   <button class="admin-product-type-tab" type="button" data-admin-product-type-filter="dieu-hoa" aria-pressed="false">Điều hoà</button>
                   <button class="admin-product-type-tab" type="button" data-admin-product-type-filter="do-gia-dung" aria-pressed="false">Đồ gia dụng</button>
+                </div>
+                <div id="home-filters" hidden>
+                  <select aria-label="Hãng gia dụng" data-facet="brand"></select>
+                  <select aria-label="Loại gia dụng" data-facet="type"></select>
+                  <select aria-label="Thông số gia dụng" data-facet="metric"></select>
+                  <select aria-label="Hiển thị" data-facet="active"><option value="">Mọi trạng thái</option><option value="true">Công khai</option><option value="false">Đang ẩn</option></select>
                 </div>
                 <p class="admin-product-count" data-product-search-count aria-live="polite">Hiển thị 0 / 0</p>
               </div>
@@ -404,6 +410,7 @@
               <div class="admin-overview-preview" data-overview-preview hidden aria-live="polite"></div>
             </div>
             <div class="admin-field admin-field--full admin-spec-field">
+              <div id="home-spec-fields" hidden></div>
               <label for="product-specifications">Thông số chi tiết</label>
               <p class="admin-help-text">Bạn có thể dán thông số dạng văn bản thường. Mỗi nhóm như Tổng quan, Công nghệ hình ảnh, Tiện ích... sẽ được tự động tách khi bấm Tự động căn thông số.</p>
               <textarea id="product-specifications" name="specifications" rows="12" placeholder="Loại Tivi:&#10;Smart Tivi Neo QLED&#10;Kích cỡ màn hình:&#10;65 inch&#10;Độ phân giải:&#10;4K (Ultra HD)&#10;&#10;Công nghệ hình ảnh&#10;Công nghệ hình ảnh:&#10;Công nghệ Color Booster Pro&#10;AI Generative Wallpaper&#10;Supreme UHD Dimming&#10;Bộ xử lý:&#10;Bộ xử lý AI NQ4 thế hệ 2"></textarea>
@@ -513,6 +520,7 @@
     <script src="supabase-config.js"></script>
     <script src="admin-supabase-client.js"></script>
     <script src="/assets/v3/product-card.js?v=import14"></script>
-    <script src="admin.js?v=selection1" defer></script>
+    <script src="/assets/v3/appliances.js?v=2"></script>
+    <script src="admin.js?v=appliances2" defer></script>
   </body>
 </html>

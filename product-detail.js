@@ -460,12 +460,17 @@
   };
 
   function isPublicRecord(row) {
+    if (window.AnhMinhSearchRuntime?.isPublishedRow && !window.AnhMinhSearchRuntime.isPublishedRow(row)) return false;
     return (row.is_active ?? row.isActive) === true && !row.is_draft && !row.is_hidden &&
       ![row.status,row.product_status,row.stock_status,row.stockStatus,row.visibility].some(value =>
         /^(draft|hidden|inactive|private|archived|unpublished)$/.test(normalizeText(value)));
   }
 
   function getRecommendedProductsForDetail(current, rows) {
+    if (window.AMAppliances?.isHome(current)) {
+      const eligible=rows.filter(isPublicRecord).map(normalizeProductRecord).filter(isProductAvailableOnPublic);
+      return window.AMAppliances.related(current, [...new Map(eligible.map(p=>[p.id,p])).values()]);
+    }
     const seen = new Set([current.id]);
     const candidates = [];
     for (const row of rows) {
@@ -809,6 +814,35 @@
       });
     }
 
+    if(productDetailRoot.classList.contains('ap-detail')){
+      const zoom=document.createElement('button');
+      zoom.type='button';
+      zoom.className='ap-zoom';
+      zoom.setAttribute('aria-label','Phóng to ảnh sản phẩm');
+      zoom.innerHTML='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m17 17 5 5M8 11h6M11 8v6"/></svg>';
+      const enlarge=()=>{
+        const image=slides[activeIndex].querySelector('img');
+        if(!image?.naturalWidth) return;
+        stopGalleryAutoSlide();
+        const dialog=document.createElement('dialog');
+        dialog.className='ap-enlarged';
+        const close=document.createElement('button');
+        close.type='button';
+        close.setAttribute('aria-label','Đóng ảnh');
+        close.textContent='×';
+        const big=new Image();
+        big.src=image.src;
+        big.alt=image.alt;
+        dialog.append(close,big);
+        dialog.onclick=()=>dialog.close();
+        dialog.onclose=()=>{dialog.remove();startGalleryAutoSlide()};
+        document.body.append(dialog);
+        dialog.showModal();
+      };
+      zoom.onclick=enlarge;
+      slides.forEach(slide=>slide.addEventListener('click',enlarge));
+      slider?.append(zoom);
+    }
     updateSliderPosition(0, { restart: false });
     startGalleryAutoSlide();
   };
@@ -932,6 +966,22 @@
     clearGalleryAutoSlide();
 
     const product = normalizeProductRecord(rawProduct);
+    const home=window.AMAppliances;
+    const appliance=home?.isHome(product) && home.info(product);
+    if (appliance) {
+      product.type=appliance.type;
+      product.warranty='';
+      product.badge=appliance.type;
+      product.size=appliance.metric;
+      product.description=home.safe(product.description)?product.description:'';
+      product.features=product.features.filter(home.safe);
+      product.overview=product.overview.filter(o=>home.safe(JSON.stringify(o)));
+      product.specifications=product.specifications.map(g=>({
+        ...g, group:home.safe(g.group)?g.group:'Thông tin khác',
+        rows:g.rows.filter(r=>home.safe(r.label)&&home.safe(r.value)&&!/(tan so quet|cong suat loa|do phan giai|he dieu hanh|kich thuoc man hinh)/.test(home.fold(r.label)))
+      })).filter(g=>g.rows.length);
+      productDetailRoot.classList.add('ap-detail');
+    }
     if (isProductHidden(product) || !product.isActive) {
       renderMissingProduct();
       return;
@@ -946,6 +996,7 @@
     const recommendations = getRecommendedProductsForDetail(product, recommendationSource);
     const features = product.features.map((feature) => `<li>${escapeDetailHtml(feature)}</li>`).join('');
     const amount = window.AnhMinhCard.priceAmount(product.price);
+    if(appliance && amount) product.price=amount.toLocaleString('vi-VN')+'đ';
     const previous = window.AnhMinhCard.priceAmount(product.oldPrice);
     const validDeal = amount && previous > amount;
     const discount = validDeal ? Math.round(100*(previous-amount)/previous) : 0;
@@ -968,8 +1019,15 @@
     const warrantySpec = product.warranty ? `<div><dt>Bảo hành</dt><dd class="product-spec-value">${escapeDetailHtml(product.warranty)}</dd></div>` : '';
     const statusBadge = renderProductStatusBadge(product);
     const referenceSection = renderReferenceSection(product, recommendations);
-    const recentSection = renderRecentlyViewedSection(product);
-    const dealPanel = `
+    const recentSection = appliance ? '' : renderRecentlyViewedSection(product);
+    const advice = {
+      'tu-lanh':'Tư vấn dung tích sử dụng, nhu cầu bảo quản thực phẩm và ngân sách.',
+      'may-giat':'Tư vấn khối lượng giặt, kiểu máy và nhu cầu sử dụng.',
+      'dieu-hoa':'Tư vấn công suất làm lạnh theo diện tích và điều kiện phòng.'
+    };
+    const dealPanel = appliance ? `<div class="product-detail__deal-panel">
+      <p class="product-detail__deal-title">Hỗ trợ tại Anh Minh Store</p>
+      <p>${advice[product.subcategory] || 'Tư vấn tính năng phù hợp với nhu cầu gia đình.'}</p></div>` : `
       <div class="product-detail__deal-panel" aria-label="Ưu đãi và hỗ trợ khi mua sản phẩm">
         <p class="product-detail__deal-title">Ưu đãi và hỗ trợ tại Anh Minh Store</p>
         <ul>
@@ -1001,7 +1059,7 @@
         <dl class="product-specs">
           <div><dt>Thương hiệu</dt><dd class="product-spec-value">${escapeDetailHtml(product.brand)}</dd></div>
           <div><dt>Model</dt><dd class="product-spec-value">${escapeDetailHtml(product.model)}</dd></div>
-          <div><dt>Kích thước</dt><dd class="product-spec-value">${escapeDetailHtml(product.size)}</dd></div>
+          ${appliance ? (appliance.metric ? `<div><dt>${escapeDetailHtml(appliance.label)}</dt><dd>${escapeDetailHtml(appliance.metric)}</dd></div>` : '') : `<div><dt>Kích thước</dt><dd class="product-spec-value">${escapeDetailHtml(product.size)}</dd></div>`}
           <div><dt>Loại sản phẩm</dt><dd class="product-spec-value">${escapeDetailHtml(product.type)}</dd></div>
           ${product.condition ? `<div><dt>Tình trạng</dt><dd class="product-spec-value">${escapeDetailHtml(product.condition)}</dd></div>` : ''}
           ${product.inventoryNote ? `<div><dt>Tồn kho</dt><dd class="product-spec-value">${escapeDetailHtml(product.inventoryNote)}</dd></div>` : ''}
@@ -1018,7 +1076,7 @@
         ${dealPanel}
 
         <div class="product-detail__actions">
-          <button class="btn btn--secondary" type="button" data-detail-compare aria-label="Thêm ${escapeDetailHtml(label)} vào so sánh">Thêm vào so sánh</button>
+          ${appliance ? '' : `<button class="btn btn--secondary" type="button" data-detail-compare aria-label="Thêm ${escapeDetailHtml(label)} vào so sánh">Thêm vào so sánh</button>`}
           <a class="btn btn--hotline" href="tel:0905111223" aria-label="Gọi tư vấn sản phẩm ${escapeDetailHtml(label)}">Gọi tư vấn</a>
           <a class="btn btn--zalo" href="#" aria-label="Nhắn Zalo hỏi sản phẩm ${escapeDetailHtml(label)}" data-zalo-choice>Nhắn Zalo</a>
         </div>
@@ -1030,10 +1088,11 @@
     bindProductGallery();
     bindReferenceImageFallbacks();
     bindProductModalButtons(product);
+    if (appliance) productDetailRoot.querySelector('.am-spec-source').dataset.kind=product.type;
     window.amDetail?.(productDetailRoot);
     bindCompareButton(product);
     bindRecentImageFallbacks();
-    saveRecentlyViewedProduct(product);
+    if (!appliance) saveRecentlyViewedProduct(product);
   };
 
   const renderProductDetailWithRecommendations = async (rawProduct) => {
