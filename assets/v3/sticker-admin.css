@@ -22,6 +22,16 @@
 .gsm-grid .btn{font-size:12px;min-height:32px;padding:5px}
 .gsm .btn:disabled{opacity:.5;cursor:not-allowed}
 .gsm [hidden]{display:none}
-.gsm-angle{margin:16px 0}
+.gsm .gsm-angle{display:grid;gap:10px;margin:16px 0}
+.gsm-angle label{display:grid;grid-template-columns:82px minmax(56px,1fr) 60px 14px;align-items:center;gap:5px;font-size:14px}
+.gsm .gsm-angle input[type=range]{margin:0;padding:0;width:100%;border:0;accent-color:#062b56;cursor:pointer}
+.gsm .gsm-angle input[type=number]{text-align:right;padding:5px;width:100%}
+.gsm-angle output{text-align:right;font-variant-numeric:tabular-nums}
+.gsm-angle>div{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}
+.gsm .gsm-angle .btn{padding:6px 3px;min-height:34px;min-width:0;font-size:13px}
+.gsm .gsm-angle [aria-pressed=true]{color:white;background:#062b56}
+.gsm-angle:empty{display:none}
+.gsm-layout aside{min-width:0}
+@media(max-width:1050px){.gsm-layout aside{width:100%;max-width:370px;margin:auto}}
 .gsm-save{overflow-wrap:anywhere}
 @media(max-width:1050px){.gsm-layout{grid-template-columns:minmax(0,1fr)}.gsm-preview{max-width:310px}.gsm-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}

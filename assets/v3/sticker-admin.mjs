@@ -1,4 +1,4 @@
-import {paint} from './global-sticker.mjs?v=1'
+import {paint,position,defaults} from './global-sticker.mjs?v=position1'
 
 export async function compress(file,tools){
  const fail=()=>{throw Error('Chọn PNG hoặc WebP có vùng trong suốt, tối đa 16 MB.')}
@@ -55,7 +55,7 @@ export function mount(host,client,signal,products,isHome,isTV,tools){
  const form=find('.gsm'),msg=find('[role=status]'),grid=find('.gsm-grid'),head=find('.gsm-head'),pages=find('.gsm-pages')
  const file=find('[type=file]'),title=find('[type=text]'),sample=find('.gsm-upload img'),search=find('[type=search]')
  const preview=find('.gsm-preview').attachShadow({mode:'open'})
- let scope='tv',selected=null,angle=45,page=0,library,upload,busy=false
+ let scope='tv',selected=null,settings={...defaults},page=0,library,upload,busy=false
  function add(parent,tag,text){
   const node=document.createElement(tag)
   if(text!=null)node.textContent=text
@@ -88,26 +88,25 @@ export function mount(host,client,signal,products,isHome,isTV,tools){
   finally{busy=form.disabled=false}
  }
  const affected=k=>products().filter(p=>k==='home'?isHome(p):isTV(p)&&!isHome(p))
+ for(const css of ['review','appliances']){
+  const link=add(preview,'link');link.rel='stylesheet';link.href='/assets/v3/'+css+'.css?v=features1'
+ }
+ add(preview,'style','*{box-sizing:border-box}.am-card{width:100%;max-width:310px;margin:auto}.am-card-media{position:relative}.ap-card .am-card-media{aspect-ratio:1}')
+ const box=add(preview,'div')
  function show(){
-  preview.replaceChildren()
-  for(const css of ['review','appliances']){
-   const link=add(preview,'link');link.rel='stylesheet';link.href='/assets/v3/'+css+'.css?v=features1'
-  }
-  add(preview,'style','*{box-sizing:border-box}.am-card{width:100%;max-width:310px;margin:auto}.ap-card .am-card-media{aspect-ratio:1}')
+  box.replaceChildren()
   const p=affected(scope)[0]
   if(p){
-   const box=add(preview,'div')
    box.innerHTML=window.AnhMinhCard.render(p,{})
-   paint(box.querySelector('.am-card-media'),selected&&{data:selected.data,angle})
-  }else add(preview,'p','Chưa có sản phẩm công khai.')
-  const angles=find('.gsm-angle')
-  angles.replaceChildren()
-  for(const n of [45,0])radio(angles,'angle',n+'°',angle===n,()=>{angle=n;show()})
+   const media=box.querySelector('.am-card-media')
+   if(selected)editPosition(media)
+  }else add(box,'p','Chưa có sản phẩm công khai.')
+  if(!selected||!p)find('.gsm-angle').replaceChildren()
   const save=find('.gsm-save')
   save.replaceChildren()
   add(save,'p',(selected?.name||'Không hiển thị sticker')+' · '+names[scope]+' · '+affected(scope).length+' sản phẩm')
   button(save,'Áp dụng sticker',()=>run(async()=>{
-   await call('apply',{scope,revision:library.scopes[scope].revision,id:selected?.id??null,version:selected?.version,angle})
+   await call('apply',{scope,revision:library.scopes[scope].revision,id:selected?.id??null,version:selected?.version,...settings})
    if('BroadcastChannel' in window){
     const channel=new BroadcastChannel('am-global-sticker');channel.postMessage('refresh');channel.close()
    }
@@ -117,8 +116,92 @@ export function mount(host,client,signal,products,isHome,isTV,tools){
  }
  function selectScope(){
   const active=library.scopes[scope]
-  selected=active.id?active:null;angle=active.angle
+  selected=active.id?active:null
+  settings=Object.fromEntries(Object.entries(defaults).map(([k,v])=>[k,active[k]??v]))
   render()
+ }
+ function editPosition(media){
+  const controls=find('.gsm-angle')
+  controls.replaceChildren()
+  const asset={data:selected.data,...settings}
+  const fields={},presets=new Map()
+  const clamp=(n,min,max)=>Math.max(min,Math.min(max,Math.round(n)))
+  function update(patch){
+   Object.assign(settings,patch)
+   Object.assign(asset,patch)
+   for(const [key,{slider,value}] of Object.entries(fields)){
+    slider.value=settings[key]
+    if(document.activeElement!==value)value.value=settings[key]
+   }
+   for(const [n,b] of presets)b.setAttribute('aria-pressed',String(settings.angle===n))
+   position(media)
+  }
+  for(const [key,label,min,max] of [['x','Ngang X',0,100],['y','Dọc Y',0,100],['scale','Kích thước',10,65],['angle','Góc xoay',-180,180]]){
+   const row=add(controls,'label')
+   add(row,'span',label)
+   const slider=add(row,'input')
+   Object.assign(slider,{type:'range',min,max,step:1})
+   slider.setAttribute('aria-label',label)
+   const value=add(row,key==='angle'?'input':'output')
+   if(key==='angle'){
+    Object.assign(value,{type:'number',min,max,step:1})
+    value.setAttribute('aria-label','Nhập góc xoay')
+    value.oninput=()=>{if(Number.isFinite(value.valueAsNumber))update({angle:clamp(value.valueAsNumber,min,max)})}
+    value.onblur=()=>{value.value=settings.angle}
+    value.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();value.blur()}}
+   }
+   fields[key]={slider,value}
+   add(row,'span',key==='angle'?'°':'%')
+   slider.oninput=()=>update({[key]:Number(slider.value)})
+  }
+  const group=add(controls,'div')
+  for(const n of [-90,-45,-30,-15,0,15,30,45,90])presets.set(n,button(group,n+'°',()=>update({angle:n})))
+  button(controls,'Đặt lại vị trí',()=>update({x:defaults.x,y:defaults.y}))
+  update({})
+  const handle=document.createElement('span')
+  handle.textContent='↻'
+  handle.title='Kéo để xoay'
+  handle.dataset.rotate=''
+  add(box,'style','[data-am-promo]{outline:1px dashed #183f6b;cursor:grab;touch-action:none;user-select:none}[data-am-promo]:active{cursor:grabbing}[data-rotate]{position:absolute;display:grid;place-items:center;cursor:crosshair;color:white;background:#062b56;border:2px solid white;border-radius:50%;width:28px;height:28px;font:22px/1 system-ui;touch-action:none;transform:translate(-50%,-50%)}')
+  let frame,drag
+  paint(media,asset,{
+   error(){msg.textContent='Không đọc được ảnh xem trước.'},
+   layout(mark,box){
+    frame=box
+    const above=box.top>34
+    handle.style.top=(above?-15:box.height+15)+'px'
+    handle.style.left=Math.max(15-box.left,Math.min(box.width/2,media.clientWidth-box.left-15))+'px'
+    if(!above&&box.top+box.height+30>media.clientHeight){
+     handle.style.top=box.height/2+'px'
+     handle.style.left=(box.left>34?-15:box.width+15)+'px'
+    }
+   },
+   attach(mark){
+    mark.append(handle)
+    const polar=(e,d)=>Math.atan2(e.clientY-d.cy,e.clientX-d.cx)*180/Math.PI
+    mark.onpointerdown=e=>{
+     if(drag||busy||e.button!==0||!e.isPrimary)return
+     e.preventDefault()
+     const rect=mark.getBoundingClientRect()
+     drag={...frame,id:e.pointerId,rotate:e.target===handle,x:e.clientX,y:e.clientY,
+      cx:rect.left+rect.width/2,cy:rect.top+rect.height/2,angle:settings.angle}
+     drag.start=polar(e,drag)
+     mark.setPointerCapture(e.pointerId)
+    }
+    mark.onpointermove=e=>{
+     const d=drag
+     if(!d||busy||d.id!==e.pointerId)return
+     if(d.rotate){
+      const angle=Math.round(d.angle+polar(e,d)-d.start)
+      update({angle:angle>180?angle-360:angle< -180?angle+360:angle})
+     }else update({
+      x:d.dx?clamp((d.left-d.pad+e.clientX-d.x)*100/d.dx,0,100):settings.x,
+      y:d.dy?clamp((d.top-d.pad+e.clientY-d.y)*100/d.dy,0,100):settings.y
+     })
+    }
+    mark.onlostpointercapture=mark.onpointercancel=mark.onpointerup=e=>{if(drag?.id===e.pointerId)drag=null}
+   }
+  })
  }
  function render(){
   head.replaceChildren();grid.replaceChildren();pages.replaceChildren()

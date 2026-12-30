@@ -264,7 +264,7 @@
     window.AnhMinhCard = api;
     if (typeof document !== 'undefined' && !document.querySelector('[data-admin-tab]') &&
         !location.pathname.endsWith('/admin.html')) {
-      import('./global-sticker.mjs?v=1').then(m => m.start()).catch(() => {});
+      import('./global-sticker.mjs?v=position1').then(m => m.start()).catch(() => {});
     }
   }
 })();
