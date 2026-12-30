@@ -24,6 +24,14 @@ test('legacy prices compare without claiming verified market or store history',(
  }
  assert.equal(cards.reference({price:'3.375.000 đ',oldPrice:'5.499.000'}).percent,39)
 })
+test('legacy card and detail show the price pair without a caption or tooltip',()=>{
+ const item={...product,price_reference:null}
+ for(const html of [cards.render(item),cards.render(item,{compact:true}),cards.referenceHtml(item,true)]){
+  assert.doesNotMatch(html,/đối chiếu/i)
+  assert.ok(html.includes('data-kind="legacy"><span class="am-pair"><del>16.230.000đ</del><span class="am-discount">-13%</span>'))
+ }
+ assert.match(cards.referenceHtml(item,true),/Chênh lệch 2\.031\.000đ/)
+})
 test('invalid and expired verified prices never fall back to legacy',()=>{
  for(const old_price of [null,0,-5,'1.100.00',12000000,14199000,'9e9'])
   assert.equal(cards.referenceHtml({...product,old_price}),'')
