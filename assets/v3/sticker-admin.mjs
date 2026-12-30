@@ -10,8 +10,11 @@ export async function compress(file,tools){
  const img=await tools.loadBannerImage(file).catch(fail)
  try{
   if(!img.width||!img.height||img.width*img.height>32000000)fail()
-  for(const max of [768,512,320]){
+  let previous=0
+  for(const max of [1024,896,768,640,512,400,320]){
    const scale=Math.min(1,max/Math.max(img.width,img.height))
+   if(scale===previous)continue
+   previous=scale
    const canvas=tools.drawBannerCanvas(img.source,{width:Math.max(1,Math.round(img.width*scale)),height:Math.max(1,Math.round(img.height*scale))})
    const pixels=canvas.getContext('2d').getImageData(0,0,canvas.width,canvas.height).data
    let transparent=false,visible=false
@@ -20,13 +23,14 @@ export async function compress(file,tools){
     if(pixels[i])visible=true
    }
    if(!transparent||!visible)fail()
-   for(const q of [.93,.82,.68]){
-    const blob=await tools.canvasToBannerBlob(canvas,'image/webp',q)
-    if(blob.type!=='image/webp')fail()
+   for(const q of [.98,.94,.89,.84]){
+    const blob=await tools.canvasToBannerBlob(canvas,'image/webp',q).catch(()=>null)
+    if(!blob||blob.type!=='image/webp'||blob.size<30)throw Error('Không thể tạo WebP. Ảnh chưa được gửi.')
     if(blob.size>=200000)continue
     // Chrome may attach an sRGB ICC profile. Keep only the encoded pixels and alpha.
     const bytes=new Uint8Array(await blob.arrayBuffer())
     const view=new DataView(bytes.buffer)
+    if(view.getUint32(0)!==0x52494646||view.getUint32(8)!==0x57454250||view.getUint32(4,true)!==bytes.length-8)fail()
     let output=blob
     if(bytes.length>38&&view.getUint32(12)===0x56503858&&view.getUint32(30)===0x49434350){
      const size=view.getUint32(34,true)
@@ -36,12 +40,24 @@ export async function compress(file,tools){
      view.setUint32(4,bytes.length-8-(end-30),true)
      output=new Blob([bytes.slice(0,30),bytes.slice(end)],{type:'image/webp'})
     }
+    // Verify the final bytes, not just the canvas or the browser's MIME claim.
+    const check=await tools.loadBannerImage(output).catch(fail)
+    try{
+     if(check.width!==canvas.width||check.height!==canvas.height)fail()
+     const decoded=tools.drawBannerCanvas(check.source,canvas)
+     const rgba=decoded.getContext('2d').getImageData(0,0,canvas.width,canvas.height).data
+     for(let i=3;i<pixels.length;i+=4){
+      if(rgba[i]!==pixels[i])throw Error('WebP không giữ được độ trong suốt. Ảnh chưa được gửi.')
+     }
+    }finally{check.close?.()}
     const reader=new FileReader()
-    return await new Promise((resolve,reject)=>{
+    const data=await new Promise((resolve,reject)=>{
      reader.onload=()=>resolve(String(reader.result).split(',')[1])
      reader.onerror=()=>reject(Error('Lỗi đọc ảnh.'))
      reader.readAsDataURL(output)
     })
+    if(!data||atob(data).length!==output.size)fail()
+    return {data,before:file.size,after:output.size}
    }
   }
   throw Error('Không thể nén ảnh dưới 200.000 byte.')
@@ -49,12 +65,17 @@ export async function compress(file,tools){
 }
 const names={tv:'Tivi',home:'Sản phẩm gia đình'}
 const url=data=>'data:image/webp;base64,'+data
+const sizeReport=({before,after})=>'Gốc: '+before.toLocaleString('vi-VN')+' byte → WebP: '+after.toLocaleString('vi-VN')+' byte'
 export function mount(host,client,signal,products,isHome,isTV,tools){
  host.innerHTML='<h2>Sticker</h2><p role="status"></p><fieldset class="gsm"><div class="gsm-head"></div><div class="gsm-layout"><div><div class="gsm-upload"><input type="text" placeholder="Tên sticker" maxlength="80" aria-label="Tên sticker"><input type="file" accept="image/png,image/webp" aria-label="Ảnh sticker"><img alt="Xem trước" hidden><button type="button" class="btn btn--primary">Thêm ảnh</button></div><div class="gsm-search"><input type="search" placeholder="Tìm sticker" aria-label="Tìm sticker"></div><div class="gsm-grid"></div><div class="gsm-pages"></div></div><aside><h3>Xem trước</h3><div class="gsm-preview"></div><div class="gsm-angle"></div><div class="gsm-save"></div></aside></div></fieldset>'
  const find=s=>host.querySelector(s)
  const form=find('.gsm'),msg=find('[role=status]'),grid=find('.gsm-grid'),head=find('.gsm-head'),pages=find('.gsm-pages')
  const file=find('[type=file]'),title=find('[type=text]'),sample=find('.gsm-upload img'),search=find('[type=search]')
  const preview=find('.gsm-preview').attachShadow({mode:'open'})
+ const report=add(find('.gsm-upload'),'small')
+ report.setAttribute('aria-live','polite')
+ report.style.flexBasis='100%'
+ report.hidden=true
  let scope='tv',selected=null,settings={...defaults},page=0,library,upload,busy=false
  function add(parent,tag,text){
   const node=document.createElement(tag)
@@ -373,9 +394,12 @@ export function mount(host,client,signal,products,isHome,isTV,tools){
    })
    const replacement=add(tile,'input');replacement.type='file';replacement.accept=file.accept;replacement.hidden=true
    replacement.onchange=()=>run(async()=>{
-    const data=await compress(replacement.files[0],tools)
-    await call('replace',{id:row.id,version:row.version,data});await load(true)
-    return 'Đã thay ảnh.'
+    const source=replacement.files[0]
+    replacement.value=''
+    const result=await compress(source,tools)
+    await call('replace',{id:row.id,version:row.version,data:result.data})
+    await load(true)
+    return 'Đã thay ảnh '+row.name+'. '+sizeReport(result)
    },'Đang xử lý ảnh…')
    button(ops,'Thay ảnh',()=>replacement.click()).disabled=!!used.length
    button(ops,'Xóa',()=>{if(confirm('Xóa '+row.name+' khỏi thư viện?'))change('delete')}).disabled=!!used.length
@@ -396,17 +420,20 @@ export function mount(host,client,signal,products,isHome,isTV,tools){
   else render()
  }
  file.onchange=()=>run(async()=>{
-  upload=null;sample.hidden=true
+  upload=null;sample.hidden=true;report.hidden=true
+  sample.removeAttribute('src')
   upload=await compress(file.files[0],tools)
-  sample.src=url(upload);sample.hidden=false
+  sample.src=url(upload.data);sample.hidden=false
+  report.textContent=sizeReport(upload);report.hidden=false
   return 'Ảnh WebP đã sẵn sàng.'
  },'Đang kiểm tra và nén ảnh…')
  find('.gsm-upload button').onclick=()=>run(async()=>{
   if(!title.value.trim()||!upload)throw Error('Nhập tên và chọn ảnh hợp lệ.')
-  await call('add',{name:title.value.trim(),data:upload})
-  upload=null;sample.hidden=true;file.value=title.value=search.value='';page=0
+  const summary=sizeReport(upload)
+  await call('add',{name:title.value.trim(),data:upload.data})
+  upload=null;sample.hidden=true;report.hidden=true;file.value=title.value=search.value='';page=0
   await load(true)
-  return 'Đã thêm ảnh vào thư viện.'
+  return 'Đã thêm ảnh vào thư viện. '+summary
  })
  const reload=()=>run(async()=>{page=0;await load(false)},'Đang tải…')
  button(find('.gsm-search'),'Tìm',reload)
