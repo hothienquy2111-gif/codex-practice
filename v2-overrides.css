@@ -684,7 +684,6 @@ body { background: #f7f9fc; }
 .product-detail__image { max-height: 500px; padding: 24px; }
 .product-detail-gallery-thumbnails { gap: 8px; }
 .product-detail-gallery-thumbnail { border-radius: 8px; box-shadow: none; }
-.product-detail__gallery-stickers { display: none; }
 .product-detail__info { padding: 8px 0 0; }
 .product-detail__badge-row { margin-bottom: 9px; }
 .product-detail__badge, .product-detail__badge--status { border-radius: 7px; }

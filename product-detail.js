@@ -194,77 +194,6 @@
 
   const getProductStockStatusLabel = (value = '') => PRODUCT_STOCK_STATUS[normalizeStockStatus(value)] || PRODUCT_STOCK_STATUS.available;
 
-  const PROMO_STICKERS = {
-    wc: {
-      src: '/assets/wc.png',
-      alt: 'Ưu đãi World Cup',
-    },
-    click2: {
-      src: '/assets/click2.png',
-      alt: 'Giảm thêm 300K',
-    },
-  };
-
-  const CATEGORY_BADGES = {
-    newTv: {
-      src: '/assets/tivimoi.png',
-      alt: 'Tivi moi',
-    },
-    oldTv: {
-      src: '/assets/tivicu2.png',
-      alt: 'Tivi cu',
-    },
-  };
-
-  const getProductTypeStickerKey = (product = {}) => {
-    const normalizedType = normalizeText(product.type || product.productType || '');
-    if (['tivi moi', 'tv moi', 'moi', 'new'].includes(normalizedType) || normalizedType.includes('tivi moi') || normalizedType.includes('tv moi')) return 'newTv';
-    if (['tivi cu', 'tv cu', 'cu', 'used', 'da qua su dung'].includes(normalizedType) || normalizedType.includes('tivi cu') || normalizedType.includes('tv cu') || normalizedType.includes('da qua su dung')) return 'oldTv';
-    return '';
-  };
-
-  const normalizeCategoryStickerMode = (value = '') => {
-    const mode = String(value || '').trim().toLowerCase();
-    return ['auto', 'new', 'used', 'none'].includes(mode) ? mode : 'auto';
-  };
-
-  const normalizePromoStickerMode = (value = '') => {
-    const mode = String(value || '').trim().toLowerCase();
-    return ['none', 'wc', 'click2', 'custom'].includes(mode) ? mode : 'none';
-  };
-
-  const getPromoStickerForProduct = (product = {}) => {
-    const promoMode = normalizePromoStickerMode(product.promoStickerMode ?? product.promo_sticker_mode);
-    if (promoMode === 'wc') return PROMO_STICKERS.wc;
-    if (promoMode === 'click2') return PROMO_STICKERS.click2;
-    if (promoMode === 'custom') {
-      const customUrl = String(product.customStickerUrl ?? product.custom_sticker_url ?? '').trim();
-      return customUrl ? { src: customUrl, alt: 'Sticker ưu đãi' } : null;
-    }
-    return null;
-  };
-
-  const renderPromoSticker = (product = {}, className = 'product-promo-sticker') => {
-    const sticker = getPromoStickerForProduct(product);
-    if (!sticker) return '';
-    return `<img class="${className}" src="${escapeDetailHtml(sticker.src)}" alt="${escapeDetailHtml(sticker.alt)}" loading="lazy" decoding="async" aria-hidden="true" />`;
-  };
-
-  const getCategoryBadgeForProduct = (product = {}) => {
-    const categoryMode = normalizeCategoryStickerMode(product.categoryStickerMode ?? product.category_sticker_mode);
-    if (categoryMode === 'none') return null;
-    if (categoryMode === 'new') return CATEGORY_BADGES.newTv;
-    if (categoryMode === 'used') return CATEGORY_BADGES.oldTv;
-    const productTypeKey = getProductTypeStickerKey(product);
-    return productTypeKey ? CATEGORY_BADGES[productTypeKey] : null;
-  };
-
-  const renderCategoryBadge = (product = {}, className = 'product-category-badge') => {
-    const badge = getCategoryBadgeForProduct(product);
-    if (!badge) return '';
-    return `<img class="${className}" src="${escapeDetailHtml(badge.src)}" alt="${escapeDetailHtml(badge.alt)}" loading="lazy" decoding="async" aria-hidden="true" />`;
-  };
-
   const isProductAvailableOnPublic = (product = {}) => product.isActive !== false && normalizeStockStatus(product.stockStatus) !== 'hidden';
   const isProductHidden = (product = {}) => normalizeStockStatus(product.stockStatus) === 'hidden' || product.isActive === false;
 
@@ -380,7 +309,6 @@
     const oldPrice = String(product.oldPrice ?? product.old_price ?? product.original_price ?? product.originalPrice ?? '').trim();
     const price = String(product.price ?? 'Giá đang cập nhật').trim() || 'Giá đang cập nhật';
     const image = String(product.image ?? product.image_url ?? product.imageUrl ?? images[0] ?? '').trim();
-    const badge = String(product.badge ?? '').trim();
     const conflictingCopy = {
       'tcl-75c6k-75-inch': /75C6KS/i,
       'tcl-65c6k-65-inch': /65C6KS/i,
@@ -416,7 +344,6 @@
       price,
       image,
       images,
-      badge: badge || 'Tư vấn',
       description,
       overview: normalizeOverview(product.overview),
       specifications: normalizeSpecifications(product).map(group => ({
@@ -427,10 +354,6 @@
       stockStatus: normalizeStockStatus(product.stock_status ?? product.stockStatus),
       categoryStickerMode: product.categoryStickerMode ?? product.category_sticker_mode ?? 'auto',
       category_sticker_mode: product.category_sticker_mode ?? product.categoryStickerMode ?? 'auto',
-      promoStickerMode: product.promoStickerMode ?? product.promo_sticker_mode ?? 'none',
-      promo_sticker_mode: product.promo_sticker_mode ?? product.promoStickerMode ?? 'none',
-      customStickerUrl: product.customStickerUrl ?? product.custom_sticker_url ?? '',
-      custom_sticker_url: product.custom_sticker_url ?? product.customStickerUrl ?? '',
       operating_system: String(product.operating_system ?? product.operatingSystem ?? product.os ?? '').trim(),
       production_year: String(product.production_year ?? product.productionYear ?? product.year ?? '').trim(),
       origin: String(product.origin ?? product.made_in ?? product.madeIn ?? '').trim(),
@@ -973,7 +896,6 @@
     if (appliance) {
       product.type=appliance.type;
       product.warranty='';
-      product.badge=appliance.type;
       product.size=appliance.metric;
       product.description=home.safe(product.description)?product.description:'';
       product.features=product.features.filter(home.safe);
@@ -1002,11 +924,6 @@
     const reference = window.AnhMinhCard.referenceHtml(product,true);
     const oldPrice = reference ? `<p class="product-detail__old-price">${reference}</p>` : '';
     const hasDisplayPrice = product.price && normalizeText(product.price) !== normalizeText('Giá đang cập nhật');
-    const detailCategoryBadge = renderCategoryBadge(product, 'product-category-badge product-category-badge--detail');
-    const detailPromoSticker = renderPromoSticker(product, 'product-promo-sticker product-promo-sticker--detail');
-    const detailGalleryStickers = detailCategoryBadge || detailPromoSticker
-      ? `<div class="product-detail__gallery-stickers">${detailCategoryBadge}${detailPromoSticker}</div>`
-      : '';
     const priceBox = hasDisplayPrice
       ? `<div class="product-detail__price-box product-detail__price-box--near-title">
           <div class="product-detail__price-copy">
@@ -1038,12 +955,11 @@
     productDetailRoot.classList.remove('product-detail-card--message');
     productDetailRoot.innerHTML = `
       <div class="product-detail__media">
-        ${detailGalleryStickers}
         ${renderImageGallery(product)}
       </div>
       <article class="product-detail__info">
         <div class="product-detail__badge-row">
-          ${product.badge ? `<span class="product-detail__badge">${escapeDetailHtml(product.badge)}</span>` : ''}
+          ${appliance ? `<span class="product-detail__badge">${escapeDetailHtml(appliance.type)}</span>` : ''}
           ${product.condition ? `<span class="product-detail__badge">${escapeDetailHtml(product.condition)}</span>` : ''}${statusBadge}
         </div>
         <div class="product-detail__identity">

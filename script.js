@@ -531,10 +531,6 @@ const normalizeProduct = (product = {}, index = 0) => {
     stockStatus: normalizeStockStatus(product.stock_status ?? product.stockStatus),
     categoryStickerMode: product.categoryStickerMode ?? product.category_sticker_mode ?? 'auto',
     category_sticker_mode: product.category_sticker_mode ?? product.categoryStickerMode ?? 'auto',
-    promoStickerMode: product.promoStickerMode ?? product.promo_sticker_mode ?? 'none',
-    promo_sticker_mode: product.promo_sticker_mode ?? product.promoStickerMode ?? 'none',
-    customStickerUrl: product.customStickerUrl ?? product.custom_sticker_url ?? '',
-    custom_sticker_url: product.custom_sticker_url ?? product.customStickerUrl ?? '',
   };
 };
 
@@ -2307,10 +2303,6 @@ const cardPresentation = (product, type) => ({
   condition: product.condition,
 });
 
-const cardStickers = product =>
-  renderCategoryBadge(product, 'am-category-sticker') +
-  renderPromoSticker(product, 'am-promo-sticker');
-
 const renderFeaturedProductCard = (product) => {
   if (product.subcategory || product.category==='san-pham-gia-dinh') {
     return window.AnhMinhCard.render(product,{href:getProductCardDetailUrl(product)});
@@ -2322,7 +2314,6 @@ const renderFeaturedProductCard = (product) => {
     classes: 'product-card product-card--clickable',
     attrs: renderProductCardLinkAttributes(href),
     actions: renderProductCardActions(product, title),
-    sticker: cardStickers(product),
   });
 };
 
@@ -2332,7 +2323,6 @@ const renderTvCatalogProductCard = (product, dataset, isUsed) => {
     href,
     classes: 'tv-catalog-card',
     attrs: dataset,
-    sticker: cardStickers(product),
   });
 };
 
@@ -2664,85 +2654,12 @@ const renderProductStockBadge = (product = {}) => {
   return `<span class="product-card__stock-badge product-card__stock-badge--${escapeHtml(status)}">${escapeHtml(getProductStockStatusLabel(status))}</span>`;
 };
 
-const PROMO_STICKERS = {
-  wc: {
-    src: 'assets/wc.png',
-    alt: 'Ưu đãi World Cup',
-  },
-  click2: {
-    src: 'assets/click2.png',
-    alt: 'Giảm thêm 300K',
-  },
-};
-
-const CATEGORY_BADGES = {
-  newTv: {
-    src: 'assets/tivimoi.png',
-    alt: 'Tivi moi',
-  },
-  oldTv: {
-    src: 'assets/tivicu2.png',
-    alt: 'Tivi cu',
-  },
-};
-
-const getProductTypeStickerKey = (product = {}) => {
-  const normalizedType = normalizeVietnameseText(product.type || product.productType || '');
-  if (['tivi moi', 'tv moi', 'moi', 'new'].includes(normalizedType) || normalizedType.includes('tivi moi') || normalizedType.includes('tv moi')) return 'newTv';
-  if (['tivi cu', 'tv cu', 'cu', 'used', 'da qua su dung'].includes(normalizedType) || normalizedType.includes('tivi cu') || normalizedType.includes('tv cu') || normalizedType.includes('da qua su dung')) return 'oldTv';
-  return '';
-};
-
-const normalizeCategoryStickerMode = (value = '') => {
-  const mode = String(value || '').trim().toLowerCase();
-  return ['auto', 'new', 'used', 'none'].includes(mode) ? mode : 'auto';
-};
-
-const normalizePromoStickerMode = (value = '') => {
-  const mode = String(value || '').trim().toLowerCase();
-  return ['none', 'wc', 'click2', 'custom'].includes(mode) ? mode : 'none';
-};
-
-const getPromoStickerForProduct = (product = {}) => {
-  const promoMode = normalizePromoStickerMode(product.promoStickerMode ?? product.promo_sticker_mode);
-  if (promoMode === 'wc') return PROMO_STICKERS.wc;
-  if (promoMode === 'click2') return PROMO_STICKERS.click2;
-  if (promoMode === 'custom') {
-    const customUrl = String(product.customStickerUrl ?? product.custom_sticker_url ?? '').trim();
-    return customUrl ? { src: customUrl, alt: 'Sticker ưu đãi' } : null;
-  }
-  return null;
-};
-
-const renderPromoSticker = (product = {}, className = 'product-promo-sticker') => {
-  const sticker = getPromoStickerForProduct(product);
-  if (!sticker) return '';
-  return `<img class="${className}" src="${escapeHtml(sticker.src)}" alt="${escapeHtml(sticker.alt)}" loading="lazy" decoding="async" aria-hidden="true" />`;
-};
-
-const getCategoryBadgeForProduct = (product = {}) => {
-  const categoryMode = normalizeCategoryStickerMode(product.categoryStickerMode ?? product.category_sticker_mode);
-  if (categoryMode === 'none') return null;
-  if (categoryMode === 'new') return CATEGORY_BADGES.newTv;
-  if (categoryMode === 'used') return CATEGORY_BADGES.oldTv;
-  const productTypeKey = getProductTypeStickerKey(product);
-  return productTypeKey ? CATEGORY_BADGES[productTypeKey] : null;
-};
-
-const renderCategoryBadge = (product = {}, className = 'product-category-badge') => {
-  const badge = getCategoryBadgeForProduct(product);
-  if (!badge) return '';
-  return `<img class="${className}" src="${escapeHtml(badge.src)}" alt="${escapeHtml(badge.alt)}" loading="lazy" decoding="async" aria-hidden="true" />`;
-};
-
 const renderProductMedia = (product, label) => {
   const placeholder = renderTvPlaceholder(label);
-  const categoryBadge = renderCategoryBadge(product, 'product-category-badge product-category-badge--card');
   const stockBadge = renderProductStockBadge(product);
-  const badges = categoryBadge || stockBadge
+  const badges = stockBadge
     ? `
     <div class="product-card__badge-row">
-      ${categoryBadge}
       ${stockBadge}
     </div>`
     : '';
@@ -2750,14 +2667,12 @@ const renderProductMedia = (product, label) => {
     return `
       <div class="product-card__media product-card__media--placeholder">
         ${badges}
-        ${renderPromoSticker(product, 'product-promo-sticker product-promo-sticker--card')}
         ${placeholder}
       </div>`;
   }
   return `
     <div class="product-card__media">
       ${badges}
-      ${renderPromoSticker(product, 'product-promo-sticker product-promo-sticker--card')}
       <img class="product-card__image" src="${escapeHtml(product.image)}" alt="${escapeHtml(label)}" loading="lazy" decoding="async" />
       <div class="product-card__fallback" aria-hidden="true">${placeholder}</div>
     </div>`;

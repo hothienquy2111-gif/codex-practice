@@ -259,7 +259,7 @@ const staticShell = ({ title, description, canonical, body, schema, payload = nu
   ${navigationScript}
   <link rel="stylesheet" href="/assets/v3/appliances.css?v=features1" />
   <script src="/assets/v3/appliances.js?v=2"></script>
-  <script src="/assets/v3/product-card.js?v=features1"></script>
+  <script src="/assets/v3/product-card.js?v=typebadge1"></script>
   <script defer src="/assets/v3/interactions.js?v=features1"></script>
   <script type="application/ld+json">${safeJson(schema)}</script>
 </head>
@@ -273,7 +273,7 @@ const staticShell = ({ title, description, canonical, body, schema, payload = nu
       <a href="#" data-zalo-choice>Zalo</a>
     </div>
 
-    <button class="back-to-top" type="button" aria-label="Lên đầu trang">↑</button><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script><script src="/supabase-config.js" defer></script><script src="/supabase-client.js" defer></script><script src="/product-url-map.js" defer></script><script src="/script.js?v=features1" defer></script><script src="/product-detail.js?v=features1" defer></script><script src="/product-static.js" defer></script><script src="/chatbot.js?v=pricing1" defer></script>` : ''}
+    <button class="back-to-top" type="button" aria-label="Lên đầu trang">↑</button><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script><script src="/supabase-config.js" defer></script><script src="/supabase-client.js" defer></script><script src="/product-url-map.js" defer></script><script src="/script.js?v=typebadge1" defer></script><script src="/product-detail.js?v=typebadge1" defer></script><script src="/product-static.js" defer></script><script src="/chatbot.js?v=pricing1" defer></script>` : ''}
 </body>
 </html>
 `.replace(/^[ \t]+$/gm, '');
