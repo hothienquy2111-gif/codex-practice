@@ -1122,7 +1122,7 @@
   const clearAdminState = () => {
     isAdminVerified = false;
     dashboardUserId = null;
-    if (activeAdminTab === 'ai-import') setAdminTab('tv-products');
+    if (['ai-import','stickers'].includes(activeAdminTab)) setAdminTab('tv-products');
     isRoleRecheckPending = false;
     isPinRequestPending = false;
     pendingAdminUser = null;
@@ -2005,8 +2005,20 @@
     }
   };
 
+  let stickerSession;
   const setAdminTab = (tab = 'tv-products') => {
-    activeAdminTab = ['tv-products', 'home-products', 'orders', 'campaigns', 'banners', 'ai-import'].includes(tab) ? tab : 'tv-products';
+    activeAdminTab = ['tv-products', 'home-products', 'orders', 'campaigns', 'banners', 'stickers', 'ai-import'].includes(tab) ? tab : 'tv-products';
+    stickerSession?.abort();
+    if (isAdminVerified && activeAdminTab === 'stickers') {
+      const panel = document.querySelector('[data-admin-panel="stickers"]');
+      stickerSession = new AbortController();
+      const { signal } = stickerSession;
+      signal.onabort = () => panel.replaceChildren();
+      import('./assets/v3/sticker-admin.mjs?v=1').then(({ mount }) => {
+        if (!signal.aborted) mount(panel, client, signal, () => products.filter(p => p.is_active), isHomeProduct, isTvProduct,
+          {loadBannerImage, drawBannerCanvas, canvasToBannerBlob});
+      }).catch(() => { if (!signal.aborted) panel.textContent = 'Không tải được thư viện Sticker.'; });
+    }
     if (isAdminVerified && activeAdminTab === 'ai-import') setupAuthenticator();
     else closeAuthenticator?.();
     if (activeAdminTab === 'tv-products') currentProductArea = 'tv';

@@ -21,6 +21,7 @@
     <link rel="stylesheet" href="styles.css" />
     <link rel="stylesheet" href="admin.css?v=pricing1" />
     <link rel="stylesheet" href="ai/queue.css?v=combined2" />
+    <link rel="stylesheet" href="assets/v3/sticker-admin.css?v=1" />
   </head>
   <body class="admin-page">
     <main class="admin-shell" id="noi-dung-chinh">
@@ -88,6 +89,7 @@
               <button class="admin-main-tab" type="button" data-admin-tab="orders" role="tab" aria-selected="false">Đơn hàng</button>
               <button class="admin-main-tab" type="button" data-admin-tab="campaigns" role="tab" aria-selected="false">BOX</button>
               <button class="admin-main-tab" type="button" data-admin-tab="banners" role="tab" aria-selected="false">Banner</button>
+              <button class="admin-main-tab" type="button" data-admin-tab="stickers" role="tab" aria-selected="false"><svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true" style="vertical-align:middle"><path d="M21 10c0 1.2-.5 2.4-1.4 3.3l-6.3 6.3A4.7 4.7 0 0 1 10 21a9 9 0 1 1 11-11Z"/><path d="M12 20v-4a4 4 0 0 1 4-4h4M8 8h.01M12 6h.01M6 12l2 2"/></svg> Sticker</button>
             </div>
           </nav>
           <div class="admin-sidebar__footer">
@@ -213,6 +215,7 @@
             </section>
           </section>
 
+          <section class="admin-panel" data-admin-panel="stickers" aria-label="Sticker" hidden></section>
           <section class="admin-panel admin-banner-panel" data-admin-panel="banners" aria-labelledby="admin-banners-panel-title" hidden>
           <h2 class="admin-panel__sr-title" id="admin-banners-panel-title">Quản lý banner</h2>
           <section class="admin-management-section" aria-labelledby="admin-banners-title">
@@ -521,6 +524,6 @@
     <script src="admin-supabase-client.js"></script>
     <script src="/assets/v3/product-card.js?v=typebadge1"></script>
     <script src="/assets/v3/appliances.js?v=2"></script>
-    <script src="admin.js?v=publication2" defer></script>
+    <script src="admin.js?v=sticker1" defer></script>
   </body>
 </html>

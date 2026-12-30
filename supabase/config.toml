@@ -1,0 +1,6 @@
+project_id = "anh-minh-stickers"
+
+[functions.global-sticker]
+# Public GET exposes only assigned WebPs; POST validates Auth, profile and PIN.
+verify_jwt = false
+static_files = ["./functions/global-sticker/webp_dec.wasm"]
