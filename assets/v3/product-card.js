@@ -66,19 +66,19 @@
     const amounts={sale,compare,saving,percent:Math.round(100*saving/compare)};
     // A legacy amount is a comparison only, never evidence of a previous sale.
     if (meta == null) return {...amounts,kind:'legacy',label:'Giá đối chiếu'};
-    if (!['market','store'].includes(meta.kind)) return null;
+    if (!['market','store','list'].includes(meta.kind)) return null;
     const day=Date.parse(meta.checked);
     const today=Math.floor((now+7*3600000)/86400000)*86400000;
     if (!Number.isFinite(day) || new Date(day).toISOString().slice(0,10)!==meta.checked ||
         day>today || today-day>30*86400000) return null;
     return {...amounts,kind:meta.kind,
-      label:meta.kind==='store'?'Giá trước đây tại Anh Minh':'Giá tham chiếu thị trường'};
+      label:meta.kind==='list'?'Giá niêm yết tại Anh Minh':meta.kind==='store'?'Giá trước đây tại Anh Minh':'Giá tham chiếu thị trường'};
   }
   function referenceHtml(p,detail=false) {
     const r=reference(p);
     if (!r) return '';
     const badge=r.percent>0?'<span class="am-discount">-'+r.percent+'%</span>':'';
-    const difference={legacy:'Chênh lệch',store:'Tiết kiệm',market:'Thấp hơn giá tham chiếu'}[r.kind];
+    const difference={legacy:'Chênh lệch',list:'Chênh lệch',store:'Tiết kiệm',market:'Thấp hơn giá tham chiếu'}[r.kind];
     const amount=detail?'<span class="am-saving">'+difference+' '+format(r.saving)+'</span>':'';
     const heading=r.kind==='legacy'
       ? '<span class="am-reference" data-kind="legacy">'
