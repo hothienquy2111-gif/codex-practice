@@ -2069,7 +2069,7 @@
       if (current()) dispose = setup(root, client, authorized);
       const queue = document.querySelector('[data-import-queue]');
       if (current() && queue) {
-        import('./ai/queue.mjs?v=pricing1').then(({ mount }) => {
+        import('./ai/queue.mjs?v=features1').then(({ mount }) => {
           if (current()) disposeQueue = mount(queue, client, authorized, loadProducts);
         }).catch(() => {
           if (current()) queue.querySelector('p').textContent = 'Không thể tải hàng chờ. Đang khóa nhập liệu.';
@@ -2750,6 +2750,11 @@
     }
 
     dom.specificationsPreview.hidden = false;
+    const form=dom.form;
+    if(form && /^Tivi /i.test(form.type.value)){
+      const picks=window.AnhMinhCard.highlights({type:form.type.value,fullName:form.fullName.value,specifications});
+      if(picks.length) dom.specificationsCount.textContent+=' Nổi bật: '+picks.map(([,text])=>text).join(' · ');
+    }
     dom.specificationsPreview.innerHTML = specifications.map((group) => `
       <section class="admin-spec-preview__group">
         <h3>${escapeHtml(group.group)}</h3>

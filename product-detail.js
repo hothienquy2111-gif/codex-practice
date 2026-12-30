@@ -895,6 +895,7 @@
   });
 
   const buildRecentProduct = (product) => ({
+    cardHighlights: window.AnhMinhCard.highlights(product),
     id: product.id,
     full_name: product.fullName,
     brand: product.brand,

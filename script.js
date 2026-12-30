@@ -1651,7 +1651,7 @@ const getPrimarySeriesForProduct = (product = {}, brand = FILTER_ALL_VALUE) => {
   const title = getProductSeriesSearchText(product);
   const explicit = match(identity);
   if (explicit) return explicit;
-  const named = match(title);
+  const named = match(title) || match(window.AnhMinhCard?.tvFacts?.(product)?.panel || '');
   if (model && named && ['tcl', 'sony', 'xiaomi'].includes(normalizeBrand(productBrand))) {
     return families.find(option => [model, named].includes(option.label))?.label || model;
   }

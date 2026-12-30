@@ -191,7 +191,7 @@ const renderApprovedSections = (product) => {
   return `${considerations}${faqs}${internalLinks}`;
 };
 
-const cardAttributes = p => `data-am-category="${escapeHtml(p.category || '')}" data-am-subcategory="${escapeHtml(p.subcategory || '')}" data-am-condition="${escapeHtml(cards.publicConditionFor(p))}"${cards.reference(p)?.kind==='legacy'?` data-am-old="${escapeHtml(p.oldPrice)}"`:cards.reference(p)?` data-am-old="${escapeHtml(p.oldPrice)}" data-am-ref="${p.price_reference.kind}" data-am-checked="${p.price_reference.checked}"`:''}`;
+const cardAttributes = p => `data-am-highlights="${escapeHtml(JSON.stringify(cards.highlights(p,home)))}" data-am-category="${escapeHtml(p.category || '')}" data-am-subcategory="${escapeHtml(p.subcategory || '')}" data-am-condition="${escapeHtml(cards.publicConditionFor(p))}"${cards.reference(p)?.kind==='legacy'?` data-am-old="${escapeHtml(p.oldPrice)}"`:cards.reference(p)?` data-am-old="${escapeHtml(p.oldPrice)}" data-am-ref="${p.price_reference.kind}" data-am-checked="${p.price_reference.checked}"`:''}`;
 
 const renderRelated = (product, related, map) => {
   if (!related.length) return '';
@@ -255,12 +255,12 @@ const staticShell = ({ title, description, canonical, body, schema, payload = nu
   <link rel="stylesheet" href="/styles.css?v=r04premium" />
   <link rel="stylesheet" href="/product-static.css" />${payload ? '<link rel="stylesheet" href="/chatbot.css" />' : ''}
   <link rel="stylesheet" href="/assets/v3/storefront.css?v=r0410" />
-  <link rel="stylesheet" href="/assets/v3/review.css?v=pricing1" />
+  <link rel="stylesheet" href="/assets/v3/review.css?v=features1" />
   ${navigationScript}
-  <link rel="stylesheet" href="/assets/v3/appliances.css?v=2" />
+  <link rel="stylesheet" href="/assets/v3/appliances.css?v=features1" />
   <script src="/assets/v3/appliances.js?v=2"></script>
-  <script src="/assets/v3/product-card.js?v=pricing2"></script>
-  <script defer src="/assets/v3/interactions.js?v=pricing2"></script>
+  <script src="/assets/v3/product-card.js?v=features1"></script>
+  <script defer src="/assets/v3/interactions.js?v=features1"></script>
   <script type="application/ld+json">${safeJson(schema)}</script>
 </head>
 <body class="product-seo-page">
@@ -273,7 +273,7 @@ const staticShell = ({ title, description, canonical, body, schema, payload = nu
       <a href="#" data-zalo-choice>Zalo</a>
     </div>
 
-    <button class="back-to-top" type="button" aria-label="Lên đầu trang">↑</button><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script><script src="/supabase-config.js" defer></script><script src="/supabase-client.js" defer></script><script src="/product-url-map.js" defer></script><script src="/script.js?v=pricing1" defer></script><script src="/product-detail.js?v=pricing1" defer></script><script src="/product-static.js" defer></script><script src="/chatbot.js?v=pricing1" defer></script>` : ''}
+    <button class="back-to-top" type="button" aria-label="Lên đầu trang">↑</button><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script><script src="/supabase-config.js" defer></script><script src="/supabase-client.js" defer></script><script src="/product-url-map.js" defer></script><script src="/script.js?v=features1" defer></script><script src="/product-detail.js?v=features1" defer></script><script src="/product-static.js" defer></script><script src="/chatbot.js?v=pricing1" defer></script>` : ''}
 </body>
 </html>
 `.replace(/^[ \t]+$/gm, '');

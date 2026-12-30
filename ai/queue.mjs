@@ -360,6 +360,8 @@ export function mount(host,client,authorized,refresh){
   if(assets.length)show(0)
   el(dialog,'strong',p.brand+' · '+p.model+' · '+name(t)+' · '+(p.condition||'Cần xác nhận tình trạng')+' · '+(p.price?p.price+' đ':'Chưa có giá'))
   if(referenceText(p))el(dialog,'p',referenceText(p))
+  const picks=window.AnhMinhCard.highlights(p)
+  if(picks.length)el(dialog,'p','Thông số trên thẻ: '+picks.map(([,v])=>v).join(' · '))
   el(dialog,'h4','Đặc điểm nổi bật')
   const highlights=el(dialog,'ul')
   for(const value of p.features)el(highlights,'li',value)
