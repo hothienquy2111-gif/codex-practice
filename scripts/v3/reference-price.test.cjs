@@ -3,7 +3,7 @@ const assert=require('node:assert/strict')
 const cards=require('../../assets/v3/product-card.js')
 const product={price:'14.199.000',old_price:'16.230.000',price_reference:{kind:'market',checked:new Date().toISOString().slice(0,10)}}
 test('all card variants show only the crossed price and badge after the sale price',()=>{
- for(const kind of ['market','store','legacy']){
+ for(const kind of ['market','store','legacy','list']){
   const price_reference=kind==='legacy'?null:{...product.price_reference,kind}
   for(const type of ['Tivi mới','Tivi cũ','Máy giặt','Tủ lạnh','Điều hòa','Đồ gia dụng']){
    const item={...product,type,price_reference}
@@ -13,6 +13,14 @@ test('all card variants show only the crossed price and badge after the sale pri
    for(const compact of [false,true])assert.ok(cards.render(item,{compact}).includes('14.199.000đ</strong>'+pair))
   }
  }
+})
+test('internal suggestions stay private and confirmed list prices are not former sales',()=>{
+ const draft={price:5700000,suggestion:6490000}
+ assert.equal(cards.referenceHtml(draft),'')
+ const approved={...draft,old_price:'6.590.000',price_reference:{kind:'list',checked:new Date().toISOString().slice(0,10)}}
+ assert.equal(cards.reference(approved).percent,14)
+ assert.match(cards.referenceHtml(approved,true),/Giá niêm yết tại Anh Minh/)
+ assert.doesNotMatch(cards.referenceHtml(approved,true),/trước đây|thị trường|6\.490\.000/)
 })
 test('verified reference computes savings against the reference, across categories',()=>{
  for(const type of ['Tivi mới','Tivi cũ','Máy giặt','Tủ lạnh']){

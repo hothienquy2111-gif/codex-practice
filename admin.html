@@ -384,7 +384,7 @@
             <div class="admin-field"><label for="product-warranty">Bảo hành</label><input id="product-warranty" name="warranty" /></div>
             <div class="admin-field"><label for="product-old-price">Giá tham chiếu (đ)</label><input id="product-old-price" name="oldPrice" inputmode="numeric" /></div>
             <div class="admin-field"><label for="reference-kind">Căn cứ giá</label>
-              <select id="reference-kind" name="referenceKind"><option value="">Không công bố</option><option value="market">Giá niêm yết thị trường</option><option value="store">Giá bán trước đây tại Anh Minh</option></select>
+              <select id="reference-kind" name="referenceKind"><option value="">Không công bố</option><option value="market">Giá niêm yết thị trường</option><option value="store">Giá bán trước đây tại Anh Minh</option><option value="list" disabled>Giá niêm yết tại Anh Minh (đã xác lập)</option></select>
             </div>
             <div class="admin-field"><label for="reference-url">Nguồn giá niêm yết</label><input type="url" id="reference-url" name="referenceUrl" placeholder="https://" /></div>
             <div class="admin-field"><label for="reference-date">Ngày kiểm chứng</label><input type="date" id="reference-date" name="referenceDate" /></div>
@@ -526,6 +526,6 @@
     <script src="admin-supabase-client.js"></script>
     <script src="/assets/v3/product-card.js?v=features1"></script>
     <script src="/assets/v3/appliances.js?v=2"></script>
-    <script src="admin.js?v=reference1" defer></script>
+    <script src="admin.js?v=listing1" defer></script>
   </body>
 </html>
