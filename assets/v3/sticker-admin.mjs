@@ -139,7 +139,14 @@ export function mount(host,client,signal,products,isHome,isTV,tools){
  query.oninput=brand.onchange=type.onchange=status.onchange=change
  const summary=add(actions,'strong')
  const reviewButton=button(actions,'Xem đã chọn',()=>{review=!review;filter='';query.value=brand.value=type.value=status.value='';change()})
- button(actions,'Bỏ chọn tất cả',()=>{chosen.clear();review=false;focusId='';offset=0;render()})
+ function clearSelection(){
+  chosen.clear()
+  review=false
+  focusId=''
+  offset=0
+  render()
+ }
+ button(actions,'Bỏ chọn tất cả',clearSelection)
  const pageSize=15
  function drawList(){
   if(!library)return
@@ -248,21 +255,25 @@ export function mount(host,client,signal,products,isHome,isTV,tools){
   add(save,'p',(selected===undefined?'Chưa chọn sticker':selected?.name||'Gỡ sticker')+' · '+label)
   const apply=button(save,'Áp dụng sticker',()=>run(async()=>{
    const asset={id:selected?.id??null,version:selected?.version}
+   let result
    if(mixed){
     const groups={}
     for(const k of Object.keys(names)){
      const ids=options.filter(row=>stream(row)===k).map(row=>row.id)
      if(ids.length)groups[k]={ids,revision:library.scopes[k].revision,...layouts[k]}
     }
-    await call('batch',{...asset,groups})
+    result=await call('batch',{...asset,groups})
    }else{
     if(!confirm('Áp dụng cho toàn bộ '+names[scope]+', kể cả sản phẩm mới? Cấu hình riêng của ngành này sẽ được thay thế.'))return
-    await call('apply',{scope,revision:library.scopes[scope].revision,...asset,...settings})
+    result=await call('apply',{scope,revision:library.scopes[scope].revision,...asset,...settings})
    }
+   if(result.ok!==true)throw Error('Chưa xác nhận được kết quả lưu. Hãy tải lại để kiểm tra.')
+   clearSelection()
    if('BroadcastChannel' in window){
     const channel=new BroadcastChannel('am-global-sticker');channel.postMessage('refresh');channel.close()
    }
-   await load(false)
+   try{await load(false)}
+   catch{return 'Đã lưu cấu hình '+label+' nhưng chưa làm mới được danh sách. Hãy nhấn Tải lại.'}
    return 'Đã lưu cấu hình '+label+'.'
   }))
   apply.className='btn btn--primary'
