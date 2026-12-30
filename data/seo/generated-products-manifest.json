@@ -1,647 +1,720 @@
 {
-  "version": 1,
+  "version": 2,
   "products": [
     {
       "id": "coocaa-32s3u-32-inch",
       "slug": "coocaa-32s3u",
       "url": "/san-pham/coocaa-32s3u.html",
-      "sourceHash": "f3879768f68f5544f7e9304d3d2ee99c6d537cac5576502106ab134d7c1266f1"
+      "sourceHash": "35ca3e2a860534771c56987a5e8980abcf0603270f2fa5ab79fa58217a20dad1"
     },
     {
       "id": "coocaa-32z85-32-inch",
       "slug": "coocaa-32z85",
       "url": "/san-pham/coocaa-32z85.html",
-      "sourceHash": "725168de898bbc3fc73dc49abdad31f6a4cb2a7740a037e0b17fac263875b5a5"
+      "sourceHash": "4d0762a07ded5c656069662b713915242807dd51d474a95404a2bc417b68c97a"
     },
     {
       "id": "coocaa-43s3u-43-inch",
       "slug": "coocaa-43s3u",
       "url": "/san-pham/coocaa-43s3u.html",
-      "sourceHash": "577c712cfd89679dd6ada6b117e9d8fe2d3f22be169a67b7fbebc60e95eba27f"
+      "sourceHash": "03c5e832a93d54ed720eed9ae2b602a08db901d4752b05003d093dfa98ec64f4"
     },
     {
       "id": "coocaa-43z85-43-inch",
       "slug": "coocaa-43z85",
       "url": "/san-pham/coocaa-43z85.html",
-      "sourceHash": "58f6987f1e9cfa2b0317c5d10705d38ac4eabf7fc00b7321587a14eff075e9a5"
+      "sourceHash": "00939ee8b406c4bebd5dd630b31413d812bdaeb4921249ae90e0918033b91055"
     },
     {
       "id": "hisense-32a4q-32-inch",
       "slug": "hisense-32a4q",
       "url": "/san-pham/hisense-32a4q.html",
-      "sourceHash": "30f04997bdc7b3b5824c566b897aa0eaa91d33379a35c152b2021954910ade7c"
+      "sourceHash": "8813246725e120da711b75f74f08b57c8d0eb5c51ac90b59939e52a507157551"
     },
     {
       "id": "hisense-32q5s-32-inch",
       "slug": "hisense-32q5s",
       "url": "/san-pham/hisense-32q5s.html",
-      "sourceHash": "a353574561657b8725a849a529d404fab67b0480376033fa30b04519141ca9bf"
+      "sourceHash": "f96b489ecea6d65498a9f14c2acb3cf9826556335c0cb3c50ba4870f1b39c447"
     },
     {
       "id": "hisense-40a4q-40-inch",
       "slug": "hisense-40a4q",
       "url": "/san-pham/hisense-40a4q.html",
-      "sourceHash": "031fa23d5041ea954cf3855ed6c0e73af048750c15e4edc65ff3948a2fbfadcd"
+      "sourceHash": "42e3e0e540fb5880d25931b8a95df020bbbbf74e2a5e0b70aa319b5d88f88146"
     },
     {
       "id": "hisense-40q5s-40-inch",
       "slug": "hisense-40q5s",
       "url": "/san-pham/hisense-40q5s.html",
-      "sourceHash": "1dd8e1d36ae5817082bcff43e52543085be02b5dec78e3fc8daf40aad94ba6ed"
+      "sourceHash": "ba2b566e7e05684baad7e9e202b12c3f3c63b66b0781a051e1872fe478bd4b8d"
     },
     {
       "id": "hisense-43a4q-43-inch",
       "slug": "hisense-43a4q",
       "url": "/san-pham/hisense-43a4q.html",
-      "sourceHash": "ef874880023e784331700dde4188ef98d93057200f20a01c6f174b40b38cb819"
+      "sourceHash": "71327228b14b337d9da8ca5d446478961e52bbcd01e2bf8e2d31e89d2cc5b169"
     },
     {
       "id": "hisense-43a5s-43-inch",
       "slug": "hisense-43a5s",
       "url": "/san-pham/hisense-43a5s.html",
-      "sourceHash": "9aa4cd1345891bf0c92ff6e52bb92584b56558787756dc4a9157156b42ac3bf4"
+      "sourceHash": "2b4979ee753c1de741652d307d7f64ebe9cc39d137af0be408482f0d153cbb79"
+    },
+    {
+      "id": "hisense-50a4q-50-inch",
+      "slug": "hisense-50a4q",
+      "url": "/san-pham/hisense-50a4q.html",
+      "sourceHash": "348e0d4aaae68d6db75c6c15a00469460a8f9242ea664e1a49757b01b0b2430e"
+    },
+    {
+      "id": "hisense-50a6q-50-inch",
+      "slug": "hisense-50a6q",
+      "url": "/san-pham/hisense-50a6q.html",
+      "sourceHash": "47d061bb3209153aeddfde122b8ebeb896fdfff93028046a73347c8f5bb543fd"
+    },
+    {
+      "id": "hisense-58a6q-58-inch",
+      "slug": "hisense-58a6q",
+      "url": "/san-pham/hisense-58a6q.html",
+      "sourceHash": "692707c859715768034fef4a558a6103c1596a91f992fd10033df0ca2b04a92b"
+    },
+    {
+      "id": "hisense-65a6q-65-inch",
+      "slug": "hisense-65a6q",
+      "url": "/san-pham/hisense-65a6q.html",
+      "sourceHash": "ddb8ba3c60285fb3ad8c78f06c4dfbeb7057439b333447364efede5656661f69"
+    },
+    {
+      "id": "hisense-75a6q-75-inch",
+      "slug": "hisense-75a6q",
+      "url": "/san-pham/hisense-75a6q.html",
+      "sourceHash": "e7a206bc8b32356028f8a7c2fe59656624c09013b94e03dc403293538110eede"
+    },
+    {
+      "id": "lg-43lb6550psa-43-inch",
+      "slug": "lg-43lb6550psa",
+      "url": "/san-pham/lg-43lb6550psa.html",
+      "sourceHash": "41384ba3c248124bf46183cd25313a18745fc272330b04b69b6d19222898211d"
     },
     {
       "id": "lg-43lm5750ptc-43-inch",
       "slug": "lg-43lm5750ptc",
       "url": "/san-pham/lg-43lm5750ptc.html",
-      "sourceHash": "388c1267dda77b60db3dcd7546ea654ec0ba9b7a23f8288db9a13341db3cbdb4"
+      "sourceHash": "691712d8abfeccaf99661cf5963e0bf689660007fae2d7d559171e688fc98104"
     },
     {
       "id": "lg-43nu805bpsb-43-inch",
       "slug": "lg-43nu805bpsb",
       "url": "/san-pham/lg-43nu805bpsb.html",
-      "sourceHash": "e84682a9dca53c6fd07eb0105662bcd5b90a338cab6ec4e3eb4eb0e273a0ed98"
+      "sourceHash": "94b18f03bc76043f8c99654582c88cc85ff252cc8e0a181077561a112e8f3610"
     },
     {
       "id": "lg-43ua7350psb-43-inch",
       "slug": "lg-43ua7350psb",
       "url": "/san-pham/lg-43ua7350psb.html",
-      "sourceHash": "c6171eb2a7e92b90f71e5c4735b38ac6ab9d6256e3c3bf48dd2e2b99162178e2"
+      "sourceHash": "094fb771f7093504d69e77f0da2278725dcbc32ad925f6380361d8513020a6f0"
     },
     {
       "id": "lg-43ua8055psa-43-inch",
       "slug": "lg-43ua8055psa",
       "url": "/san-pham/lg-43ua8055psa.html",
-      "sourceHash": "00128ebc4d06e5afa6a87ec3e1fed10cdc1fc7ae8127143779c49da1faaec2cb"
+      "sourceHash": "9aae3534b39dfef5aeeda13b7846e50e782cbc56b555c88607d468d1f98aa562"
     },
     {
       "id": "lg-50nano86tpa-50-inch",
       "slug": "lg-50nano86tpa",
       "url": "/san-pham/lg-50nano86tpa.html",
-      "sourceHash": "605d73bd9d59d97ecd8902c18f652168c0dc08f2a41169093ece528c2aba4f00"
+      "sourceHash": "17b8dde47d7ee201d3ebccf85051abbf8ca4bdd73ad3a15e8bf302fca0aabd9a"
     },
     {
       "id": "lg-50nu805bpsb-50-inch",
       "slug": "lg-50nu805bpsb",
       "url": "/san-pham/lg-50nu805bpsb.html",
-      "sourceHash": "988960eb9c5cc86296957f90b4970390146717e35b5ea6a0d37e257ead9d2755"
+      "sourceHash": "3d935c8781f3714adfe37213a76536d63152f8931ce3b1f4fcb08e2f2de94c90"
+    },
+    {
+      "id": "lg-50nu805bpsc-50-inch",
+      "slug": "lg-50nu805bpsc",
+      "url": "/san-pham/lg-50nu805bpsc.html",
+      "sourceHash": "06ffca7904c1237fd42fa70d31a4ecbb34187c8d04d1117eba55883c92fd7608"
     },
     {
       "id": "lg-50ua7350psb-50-inch",
       "slug": "lg-50ua7350psb",
       "url": "/san-pham/lg-50ua7350psb.html",
-      "sourceHash": "2b328f5edf98a193ff06620478775c4e20357ce9245a7c78bec115d75243ffd3"
+      "sourceHash": "c554c03f2d9704570e3bee088073f13a539d278999b0b78302165be6f44131af"
     },
     {
       "id": "lg-50ua8055psa-50-inch",
       "slug": "lg-50ua8055psa",
       "url": "/san-pham/lg-50ua8055psa.html",
-      "sourceHash": "7c7409e8bcf9f6ff4c5b7e1d482a29e8eea696af5b1e926906540600bd1e4dc3"
+      "sourceHash": "4f45eb66acac1cef4b0d771162008ca5a844eb8086eb2d89381b8b4856606079"
     },
     {
       "id": "lg-50uq8000psc-50-inch",
       "slug": "lg-50uq8000psc",
       "url": "/san-pham/lg-50uq8000psc.html",
-      "sourceHash": "bafe8a05f0085d1153a70c799f375acc08ef1856287ad20b38492880017dbdfe"
+      "sourceHash": "c00d1adbdd2d4e43e72d25a1054fd11534234fb9e89b637d5c0eaa1ba72080d2"
     },
     {
       "id": "lg-55nu805bpsb-55-inch",
       "slug": "lg-55nu805bpsb",
       "url": "/san-pham/lg-55nu805bpsb.html",
-      "sourceHash": "ab483ebf1efecd86aa710fcffceec6dc23e4d189f7e161bf52b1417fd2ac9fc1"
+      "sourceHash": "00696f4e5099c85ab41f42c7ee238755cf59986c43ea5116b2307252f4503628"
     },
     {
       "id": "lg-55nu855bpsa-55-inch",
       "slug": "lg-55nu855bpsa",
       "url": "/san-pham/lg-55nu855bpsa.html",
-      "sourceHash": "d85145e279bd002cd491f3758aa76d496f53b7dc6d6f23176f9c46e850d74f1f"
+      "sourceHash": "f21907f91afeb14c953d26935cb0b2fc7e0c727e5f226e91185b65c8acf3b1a8"
     },
     {
       "id": "lg-55ua7350psb-55-inch",
       "slug": "lg-55ua7350psb",
       "url": "/san-pham/lg-55ua7350psb.html",
-      "sourceHash": "7eabd00074c771f10c91a9d870e9be08e5497bb310c30fb6aa02a7d1673abda9"
+      "sourceHash": "8ffb0360fdd5f518675c4505a584d38cd80b7e96147fe10adfbe1fdbf9a22a67"
     },
     {
       "id": "lg-55ua8055psa-55-inch",
       "slug": "lg-55ua8055psa",
       "url": "/san-pham/lg-55ua8055psa.html",
-      "sourceHash": "a1e2c296fabcfd6ed9d60dc8c3ace3ba8395294a0860d6621af87fdfff738c17"
+      "sourceHash": "7d4bb6a0d004b45beb35b68b43555e00703d9fcf377b9deac2ec77c449894dc8"
     },
     {
       "id": "lg-65nu805bpsb-65-inch",
       "slug": "lg-65nu805bpsb",
       "url": "/san-pham/lg-65nu805bpsb.html",
-      "sourceHash": "81e15d5cb717022fce570a62ebbd703954b584f907a0604400d5b31706724b67"
+      "sourceHash": "be85feb9ce4ca340b34144c79e8931b824d48af42b8652e2f8e91139e85eb7f3"
     },
     {
       "id": "lg-65nu855bpsa-65-inch",
       "slug": "lg-65nu855bpsa",
       "url": "/san-pham/lg-65nu855bpsa.html",
-      "sourceHash": "fd886e9ab3215541529038ed18ca6d4f0f28bc87ae03f4e5bc65c8de5144cdbd"
+      "sourceHash": "04f3b8b5ca55f605b021f97984ea28fdf2a5fcca903f60c3d92ee459d878ac99"
     },
     {
       "id": "lg-65ua7350psb-65-inch",
       "slug": "lg-65ua7350psb",
       "url": "/san-pham/lg-65ua7350psb.html",
-      "sourceHash": "c99747bbc3883c63a93b3eee6167460cdcb952c1baccc7e9f0e30694f8f1a625"
+      "sourceHash": "c0cdc927abdf8de9b12f13fc2732afe0839ed034e4028994187f562803f6b540"
     },
     {
       "id": "lg-75nu805bpsb-75-inch",
       "slug": "lg-75nu805bpsb",
       "url": "/san-pham/lg-75nu805bpsb.html",
-      "sourceHash": "121f9a2ff6ade2db4bdd07fa8200e4e062a95a579112bcaefb71e811a7e769fe"
+      "sourceHash": "b96ef194919eeb48a2758f179c4e34849f696cb3ae0f95a004aecc057dce98d3"
     },
     {
       "id": "lg-75um6970-75-inch",
       "slug": "lg-75um6970",
       "url": "/san-pham/lg-75um6970.html",
-      "sourceHash": "aebd55219dd9870907020669a6e76aaf5d4caa7db1250c5aae98db69734e2d3b"
+      "sourceHash": "24f45fbe93569ff18001e57f031439f4282ab058de5b42118f1c84c736ca3b37"
     },
     {
       "id": "lg-85nu805bpsb-85-inch",
       "slug": "lg-85nu805bpsb",
       "url": "/san-pham/lg-85nu805bpsb.html",
-      "sourceHash": "622879453c8f8e29e6ce850de9a6747b69c22a744cce7cdfbe46d47b4e60962e"
+      "sourceHash": "34c9572ea5808c398f33280ae9f2d8a18ac447ea605490a951e84cfc3c1e3a16"
     },
     {
       "id": "samsung-49q65rak-49-inch",
       "slug": "samsung-49q65rak",
       "url": "/san-pham/samsung-49q65rak.html",
-      "sourceHash": "4e1a480cebf4eef2937d553ed7784144c95f9c7f307ef520df2328a959405247"
+      "sourceHash": "1bd2a6ca6827802498c2ae069b8b720bf86df9a916bd5ee3eea4f5d555ada1cf"
     },
     {
       "id": "samsung-50au7002k-50-inch",
       "slug": "samsung-50au7002k",
       "url": "/san-pham/samsung-50au7002k.html",
-      "sourceHash": "aafb7d4f6346c007e909c213faf0a7a489a21a704413b4d41eb609988f3061d6"
+      "sourceHash": "31709905cf560f316b8c1f2fd397411d394d7b73f122acf67fe670dd0b740403"
     },
     {
       "id": "samsung-50nu7400k-50-inch-copy",
       "slug": "samsung-50nu7400k",
       "url": "/san-pham/samsung-50nu7400k.html",
-      "sourceHash": "2ff666437de13aa237687f81a677270cd1f82aa306b265095da1481bb5b0ad91"
+      "sourceHash": "7cc141e399758f9de54b80f6fed8560ba0c427cd54f3739a3ebeb9b64c73eac5"
     },
     {
       "id": "samsung-55q65rak-55-inch",
       "slug": "samsung-55q65rak",
       "url": "/san-pham/samsung-55q65rak.html",
-      "sourceHash": "bedf32b0303f252c110b535dabdafab2b838064fff4f380817d1c3869c803f31"
+      "sourceHash": "6d472a1200671dd0b1bced68eebc1c20897974df2bffe240c86ab68aec8882bd"
     },
     {
       "id": "samsung-65ru7100k-65-inch",
       "slug": "samsung-65ru7100k",
       "url": "/san-pham/samsung-65ru7100k.html",
-      "sourceHash": "8ce0334357a53f52798d5a78649c410811950ac28c56492dcd8ae5fa5f9d2ee3"
+      "sourceHash": "749a6638ee2e4d5d51f306bd2f53dd95b99e3401b63f8a647e02fe0dc291cce1"
     },
     {
       "id": "samsung-ls32h5000f-32-inch",
       "slug": "samsung-ls32h5000f",
       "url": "/san-pham/samsung-ls32h5000f.html",
-      "sourceHash": "dde73842230a4234c87216ea5d4afc1209eb0b21219e85ee23e4efb9c3939f5d"
+      "sourceHash": "5b958ea6f333548abc196636748fb4f508c41ccca11c7c9ed571c3216fc6eadb"
     },
     {
       "id": "samsung-qa43q7fa-43-inch",
       "slug": "samsung-qa43q7fa",
       "url": "/san-pham/samsung-qa43q7fa.html",
-      "sourceHash": "396996365ad86ea0c4d1338ff89ccb17d6ede20499666ffe9c91f00e2ac92b4d"
+      "sourceHash": "fad46b57f9ba6ceba37cb735f1bc12f52fbad9026b219833fe3ae8ec5a787593"
     },
     {
       "id": "samsung-qa50q7fa-50-inch",
       "slug": "samsung-qa50q7fa",
       "url": "/san-pham/samsung-qa50q7fa.html",
-      "sourceHash": "9ec5d2ba1156ddcbc80139b6d348082678eb873923aa1fdcc654b9dbf1579a35"
+      "sourceHash": "903510a97cb07311989669caf391babfea2e15f8bffbcd8cae60b0a18c92e371"
     },
     {
       "id": "samsung-qa55q6fa-55-inch",
       "slug": "samsung-qa55q6fa",
       "url": "/san-pham/samsung-qa55q6fa.html",
-      "sourceHash": "07d9d669f459f55c1f0b6c0b1b4cd2abd225645b5f34af099528216187ebf4d0"
+      "sourceHash": "6bf1865672b5ac74bd90d8dd60f4a3b6e1264980d74ba8c5586a7f1225d961c3"
     },
     {
       "id": "samsung-qa55q7fa-55-inch",
       "slug": "samsung-qa55q7fa",
       "url": "/san-pham/samsung-qa55q7fa.html",
-      "sourceHash": "5342c29a2018aad4153bc9844b07de5d2f00084d8d0f8cf6dbc73cbe280df532"
+      "sourceHash": "41352f670f0296f79d83735fdd2df91601a9d2c81dc27b6e243e4b1f41b9a7a5"
     },
     {
       "id": "samsung-qa65q6fa-65-inch",
       "slug": "samsung-qa65q6fa",
       "url": "/san-pham/samsung-qa65q6fa.html",
-      "sourceHash": "5481af9fa64756bc332f2c66ddd0607b60aba219c5b66e0505b152091e79a9ce"
+      "sourceHash": "bd93939652e02e1efc5d2ab6feedb032c3a2dd0585bf1cbd9f374dfbb6587575"
     },
     {
       "id": "samsung-qa65q7fa-65-inch",
       "slug": "samsung-qa65q7fa",
       "url": "/san-pham/samsung-qa65q7fa.html",
-      "sourceHash": "abf058fb129784582c034ee8f82209a41e44eb6d76f25373db9bbd57ed3a6b08"
+      "sourceHash": "3a7cf35cda43952fd5b8d5b147af17984810bfd2d8c000ac612685b71ad5895e"
     },
     {
       "id": "samsung-qa65q8fa-65-inch",
       "slug": "samsung-qa65q8fa",
       "url": "/san-pham/samsung-qa65q8fa.html",
-      "sourceHash": "335a3aeb733167620a34b77146a06dcc50e44d131a140e562cb8bfb433860e5b"
+      "sourceHash": "86ac4c6049c5574ee7e4efbe5b52fc7fb27f619e9fc440005ce8b0a50a883066"
     },
     {
       "id": "samsung-qa65qn70f-65-inch",
       "slug": "samsung-qa65qn70f",
       "url": "/san-pham/samsung-qa65qn70f.html",
-      "sourceHash": "ac71ea61df3a2c596e0838bfa017b0b3e1790f7a47b862b0ade8cddc7494d44c"
+      "sourceHash": "b4471c7d5a192cae98b85f0d9626fc66ee18998994d58049fe01ff165ccceb0b"
     },
     {
       "id": "samsung-qa75q7fa-75-inch",
       "slug": "samsung-qa75q7fa",
       "url": "/san-pham/samsung-qa75q7fa.html",
-      "sourceHash": "96690e1fd98e2c41286782502b2177db9ce61bb98a7ef6da1022c01216a1b9a6"
+      "sourceHash": "0650b516ed0780149aead24c42251ccbb6dbbdbf1424bc3612e4630a76461ea6"
+    },
+    {
+      "id": "samsung-qa75qn70f-75-inch",
+      "slug": "samsung-qa75qn70f",
+      "url": "/san-pham/samsung-qa75qn70f.html",
+      "sourceHash": "ce9a46bee7ecc57c6be11d8ad1e5c38624e38da3b89706ab430df41ee30aac59"
     },
     {
       "id": "samsung-qa85q7fa-85-inch",
       "slug": "samsung-qa85q7fa",
       "url": "/san-pham/samsung-qa85q7fa.html",
-      "sourceHash": "d0c9992a1630c7be093e08e4a4644b8633ae3be6957914a70062bd7bab6b66c5"
+      "sourceHash": "4b89f643854d62de2b8805869131c78c9cf859fb40554ff636bff69392243cd9"
     },
     {
       "id": "samsung-ua43m77ha-43-inch",
       "slug": "samsung-ua43m77ha",
       "url": "/san-pham/samsung-ua43m77ha.html",
-      "sourceHash": "0d56ca68740ed0e959709f79c241a5d488e0441251d68cf2dafe3358cebd94fb"
+      "sourceHash": "b4f5107e6d3757de4dd09eebb56e8ea5c9c798b46ead8183d48968635e2fa5c7"
     },
     {
       "id": "samsung-ua43u8500f-43-inch",
       "slug": "samsung-ua43u8500f",
       "url": "/san-pham/samsung-ua43u8500f.html",
-      "sourceHash": "aadea869eee388e644abcf4628c24b48f3efe792e8ed6f4ce3fafe83427512f2"
+      "sourceHash": "69c8d9e4083e4bd0f410aa3a7de69da4e4e2c04db0fdfc8ca06c5593a3fcd4fd"
+    },
+    {
+      "id": "samsung-ua43u8500h-43-inch",
+      "slug": "samsung-ua43u8500h",
+      "url": "/san-pham/samsung-ua43u8500h.html",
+      "sourceHash": "41214bffd7a496b6b7e8cfc8ff294f7cf6993ca63940e02988ae356a270bd3da"
     },
     {
       "id": "samsung-ua50u8500f-50-inch",
       "slug": "samsung-ua50u8500f",
       "url": "/san-pham/samsung-ua50u8500f.html",
-      "sourceHash": "11f493a350e3682f68a289f42bdb0a4bc7cd445f86674848d45362f0bb5c62bf"
+      "sourceHash": "6cca1c4eba2d5ccbfc47bd3946cde3e5a53bc8d17e69d37bf823dc3493624e59"
+    },
+    {
+      "id": "samsung-ua50u8500h-50-inch",
+      "slug": "samsung-ua50u8500h",
+      "url": "/san-pham/samsung-ua50u8500h.html",
+      "sourceHash": "8e7a6731811842e6bd75d21ce90b7177e7f9c9ffa84ac2dcab24f11ec331f08b"
     },
     {
       "id": "samsung-ua55m77ha-55-inch",
       "slug": "samsung-ua55m77ha",
       "url": "/san-pham/samsung-ua55m77ha.html",
-      "sourceHash": "f44d30dba7536f91f3dca3581198cf725b1d1a7b4e0e33390c8e5326eca5b844"
+      "sourceHash": "7c5d39389b8bdae3346097e3e6791e7ff84eb1df5d116e367a91f63c6e62bd88"
     },
     {
       "id": "samsung-ua55u8500f-55-inch",
       "slug": "samsung-ua55u8500f",
       "url": "/san-pham/samsung-ua55u8500f.html",
-      "sourceHash": "a988d5516a9683ee5770a216d4c8023b005e41a00db379f647d9694a9c354a16"
+      "sourceHash": "9d3d1f97a2cac8c7f6dd0436c4ab15743b87eed0c623926f1633e17bf3d39a7a"
+    },
+    {
+      "id": "samsung-ua55u8500h-55-inch",
+      "slug": "samsung-ua55u8500h",
+      "url": "/san-pham/samsung-ua55u8500h.html",
+      "sourceHash": "2b6bdbdfd6b031989982786cc47d91e85f1f09202d1c5fd03081458e5da3b0d4"
     },
     {
       "id": "samsung-ua65u8500f-65-inch",
       "slug": "samsung-ua65u8500f",
       "url": "/san-pham/samsung-ua65u8500f.html",
-      "sourceHash": "f8ab9309166e2f26ae0238fb59ae16ea4f2a27af9f1789e7340028a2bed8e04c"
+      "sourceHash": "4d7824d37c05180779ea1d63e86647a577ec1c84e9722c5ad79bfa3005402063"
+    },
+    {
+      "id": "samsung-ua65u8500h-65-inch",
+      "slug": "samsung-ua65u8500h",
+      "url": "/san-pham/samsung-ua65u8500h.html",
+      "sourceHash": "02d4602db9b1110d4ea6ed6f6d11dbe23d9425eaf5d833ee75187a067ce68dfd"
     },
     {
       "id": "samsung-ua85bu8000-85-inch",
       "slug": "samsung-ua85bu8000",
       "url": "/san-pham/samsung-ua85bu8000.html",
-      "sourceHash": "7deebbc1d20119d21916a6db3d6e9e5b448994e36d9fa931b0d5b5d56656620f"
+      "sourceHash": "4c173a8f2598a6ece27cfafe73ff267fd097ad658f4ee6e51333abd2672fb01d"
     },
     {
       "id": "sony-32w830k-32-inch",
       "slug": "sony-32w830k",
       "url": "/san-pham/sony-32w830k.html",
-      "sourceHash": "4dcf508d1365c2b34b85b40d7d7530a9b3c44cba1dcb454f7135d409cc9df014"
+      "sourceHash": "378f182552e90614e6430b80c6192ed53468a15669c858c40f51f1b91d31be48"
     },
     {
       "id": "sony-43s25-43-inch",
       "slug": "sony-43s25",
       "url": "/san-pham/sony-43s25.html",
-      "sourceHash": "cf303b6234a4a22778b248941d5c32254476335f9102feb0ddf2fcb7aa840416"
+      "sourceHash": "7b70c4ead9cbd7fc3aa622c2f2cbb547e104161b31c7bca2909ac2156b9182cb"
     },
     {
       "id": "sony-43s30-43-inch",
       "slug": "sony-43s30",
       "url": "/san-pham/sony-43s30.html",
-      "sourceHash": "34968364a8585d2987b721f3e1827ed18e95f0222f1c3fb7c4f4e8f5c6d90841"
+      "sourceHash": "2f7369fef74339edbc8b4bb3814fc185505fe6b0fc1d81ca5e67ad9671c526a6"
     },
     {
       "id": "sony-43w800f-43-inch",
       "slug": "sony-43w800f",
       "url": "/san-pham/sony-43w800f.html",
-      "sourceHash": "6e7d9484724c7d4da8798d4dfca2975adebbeaeaf48f203f571965b50d4edb64"
+      "sourceHash": "b59a57de5699b01c2a177552cf906437c79b20418d4b1e21637641e305ec91f6"
     },
     {
       "id": "sony-43w800g-43-inch",
       "slug": "sony-43w800g",
       "url": "/san-pham/sony-43w800g.html",
-      "sourceHash": "3a150dc26bb32a8228ec90a9a4f5c98303e57927b491e9e7b73aacd8f70f8d65"
+      "sourceHash": "eb460a8d1759cd0334172c7dbb3d2fc37664c3f824037e5cdcef664e8732a2c5"
     },
     {
       "id": "sony-49x8500f-49-inch",
       "slug": "sony-49x8500f",
       "url": "/san-pham/sony-49x8500f.html",
-      "sourceHash": "6634eccab74c85db5de55abe3ad4176401f9d311c7f243c85e4619709d6e5531"
+      "sourceHash": "968624d12e55eb3a5d8c0078d6db438f69b41d681be9e971cb352bf729b19b4a"
     },
     {
       "id": "sony-50s25-50-inch",
       "slug": "sony-50s25",
       "url": "/san-pham/sony-50s25.html",
-      "sourceHash": "aa6e82c80ac6e135fb5237fe5acb52b87e89f29abc504d129e6cb235138c2926"
+      "sourceHash": "f17197b1d4ed35aff76df4ee1412e0a68fbb23713d4b076997ca28f4a18fafaf"
     },
     {
       "id": "sony-55s25-55-inch",
       "slug": "sony-55s25",
       "url": "/san-pham/sony-55s25.html",
-      "sourceHash": "883a16b37066844adc729c8f2c5d18a054bf588b54b0fc18784a07775adcadc4"
+      "sourceHash": "a88fa9a97c1d27480f1207588ed08ed3c0aa72fcf097312ade56b9f85ac3068f"
     },
     {
       "id": "sony-55x7500h-55-inch",
       "slug": "sony-55x7500h",
       "url": "/san-pham/sony-55x7500h.html",
-      "sourceHash": "9f50eaff4bf8c8ad1843a7470716f1ff82383e5b702a7bf594c4209ceaffe324"
+      "sourceHash": "13014b2b94a1419c60f5f5c991dd381e2b3dba1422be67f41bb31e12644a8245"
     },
     {
       "id": "sony-65s25-65-inch",
       "slug": "sony-65s25",
       "url": "/san-pham/sony-65s25.html",
-      "sourceHash": "94cc6ef442e23189bebc9e40b10aeb98df25c1066da5cb273a775a4158aa9e54"
+      "sourceHash": "2f98138fc600d5220df85d08a095051a4e21ab6588db7de85725b197134541fd"
     },
     {
       "id": "sony-65x7500h-65-inch",
       "slug": "sony-65x7500h",
       "url": "/san-pham/sony-65x7500h.html",
-      "sourceHash": "4ce181e3a63e129958e3b765e4de4c6ad6d38f6e1af48f25c4c4da36c1d2fcb9"
+      "sourceHash": "4c1f6d758979e4877f026b3241146f12f2b69926cc588899d7986e757da17bbe"
     },
     {
       "id": "sony-k-55s30-55-inch",
       "slug": "sony-k-55s30",
       "url": "/san-pham/sony-k-55s30.html",
-      "sourceHash": "c4f9dd4d638b7437dafe4390efda48f13d6ae8e8de2ed9789f4d30eb080cac02"
+      "sourceHash": "e86f504515922be937be4cde0b82c76626b127fc26c07fd009db48089001b464"
     },
     {
       "id": "sony-kd-50x75k-50-inch",
       "slug": "sony-kd-50x75k",
       "url": "/san-pham/sony-kd-50x75k.html",
-      "sourceHash": "86e3f6dc6362b92c6ba9082288a853d68af5f7e9e49b92abcd95e86ed007c72a"
+      "sourceHash": "9b9c17a88e54f3fb56d43fb5ec3ed3c7fcaf669e52df7ca2eb61ff71d22d86ab"
     },
     {
       "id": "tcl-32s5k-32-inch",
       "slug": "tcl-32s5k",
       "url": "/san-pham/tcl-32s5k.html",
-      "sourceHash": "2cc9a8aaaa3ba96205a75720d54db3fe531a44e41ee834027b309e600602fad8"
+      "sourceHash": "e7efb34b8365359dd2f4c4f2d36f5fe66e0af463fffe4a53bbcaf5dc83eba2a9"
     },
     {
       "id": "tcl-40s5k-40-inch",
       "slug": "tcl-40s5k",
       "url": "/san-pham/tcl-40s5k.html",
-      "sourceHash": "02493aa7602455d4d48544b9113dd5f60456bbca5c4d8c36532b81fe2af4fe30"
+      "sourceHash": "e2700c46c03f848b8281c06ec7a95941c2f06273ed0658243c1022f74bcde186"
     },
     {
       "id": "tcl-43c69b-43-inch",
       "slug": "tcl-43c69b",
       "url": "/san-pham/tcl-43c69b.html",
-      "sourceHash": "727483b786cc8de8116e0bf2a665e27b0f78d61a236cddbe6969594b887fb311"
+      "sourceHash": "5bf4e4ea07600dad31dc7c1240f0e8a8a601530f3c8a5fb4e5f28add64dcece0"
     },
     {
       "id": "tcl-43p7k-43-inch",
       "slug": "tcl-43p7k",
       "url": "/san-pham/tcl-43p7k.html",
-      "sourceHash": "2d2ff11ec3fefe9431e3b1b5089bac8aba8064a02e68fdedf4b0e5e2efc88a8f"
+      "sourceHash": "b3c4e41d754898b2b3499d8facd3ca3fba349f1a58c97d0feccf77f841cf66b3"
     },
     {
       "id": "tcl-43s5k-43-inch",
       "slug": "tcl-43s5k",
       "url": "/san-pham/tcl-43s5k.html",
-      "sourceHash": "4d5a3cf0907e5b32afb52ecbfbe08c832e54310c33885e82a1963ee503c9ff3f"
+      "sourceHash": "25b5c11d1915c827cc76d065da75cd4e91d4345f14ad9478c2cd3ed47a8d0185"
     },
     {
       "id": "tcl-55a400m-55-inch",
       "slug": "tcl-55a400m",
       "url": "/san-pham/tcl-55a400m.html",
-      "sourceHash": "01c468f1ec35063d51199393190e7e596c6787536bab512ac708d1860665d60b"
+      "sourceHash": "03a38f362869e20c08b1e490880c7409764a5e69ded1cd1f09241e8e39e76502"
     },
     {
       "id": "tcl-55p638-55-inch",
       "slug": "tcl-55p638",
       "url": "/san-pham/tcl-55p638.html",
-      "sourceHash": "6a89e9e88099bc1816c844c5bf454ea7ad322789e14c1db1aa5c9f3b11748372"
+      "sourceHash": "ed5ac0677a33cbe56145bac8d27dafb1f8a7350fa8928c6b71de11222246939e"
     },
     {
       "id": "tcl-55p7k-55-inch",
       "slug": "tcl-55p7k",
       "url": "/san-pham/tcl-55p7k.html",
-      "sourceHash": "c873415effdfea1414f1a3e31fb53889370bf5f1d1b6b4837e2ed3bdb101565b"
+      "sourceHash": "d524cc90afd12eebf5e5bcd9c0fe8134924e07d389b57e233be4eea48e6a88b2"
     },
     {
       "id": "tcl-65a400-pro-65-inch",
       "slug": "tcl-65a400-pro",
       "url": "/san-pham/tcl-65a400-pro.html",
-      "sourceHash": "fae7d71b52b70855501aa115efa86a112a9b532a69cc2348b037290d6c010ef1"
+      "sourceHash": "b0e78bd5bebff29b87f8b55c33a39d7bf4702f03bcfd5581133285adb19da346"
     },
     {
       "id": "tcl-65a400m-65-inch",
       "slug": "tcl-65a400m",
       "url": "/san-pham/tcl-65a400m.html",
-      "sourceHash": "65060e5fce79eda50e90a55da8de383b68800ee504d5744ec0d37453476a08a5"
+      "sourceHash": "eaa184da56c22bbe79874ee499410de622655103de3fef58ab5d4f04a9443ab4"
     },
     {
       "id": "tcl-65c69b-65-inch",
       "slug": "tcl-65c69b",
       "url": "/san-pham/tcl-65c69b.html",
-      "sourceHash": "79e63fb108b45acf2e41b9dc1e12c6a7893408a4ea478225732088bd8990bcd6"
+      "sourceHash": "6f00e5954fde43d5264f068dc9ec152d4b36d8dcd067da66306d84145bd4f3cf"
     },
     {
       "id": "tcl-65c6k-65-inch",
       "slug": "tcl-65c6k",
       "url": "/san-pham/tcl-65c6k.html",
-      "sourceHash": "ccc57ed6934b36ff830f1a6626221d8354b6947d552a64b2a3b05e598f57ed7e"
+      "sourceHash": "a8f8086c26bab75e7a1ddf612b178a7dd9241dc6deab1dfe7708c39031b55ca9"
     },
     {
       "id": "tcl-65p6k-65-inch",
       "slug": "tcl-65p6k",
       "url": "/san-pham/tcl-65p6k.html",
-      "sourceHash": "4b6430dfae86cc43e27ee62e344ad8242819941944668963ddc3bc7ae53ec529"
+      "sourceHash": "9bb855339122b08c2ace4743f070a884f38a6f64caddb64d3d3fed5ab4183c0a"
     },
     {
       "id": "tcl-65p7l-65-inch",
       "slug": "tcl-65p7l",
       "url": "/san-pham/tcl-65p7l.html",
-      "sourceHash": "7bf33609d5885addfeaf05c4ac26c00c5cfde25424650972527a4cf890ec9da3"
+      "sourceHash": "d65046f3ef1123d5cc3d237c905782dc6c03693aec69b5f2d12fa77d29b0931f"
     },
     {
       "id": "tcl-75a400-pro-75-inch",
       "slug": "tcl-75a400-pro",
       "url": "/san-pham/tcl-75a400-pro.html",
-      "sourceHash": "f5dea7e223caa097d0356ceef25e636e8483b92e1cc77d76910227aaa7caf494"
+      "sourceHash": "b1a16597500b29d1bd8712efba319ac0c1461b11f42fcbe0567f45f35ec1ae91"
     },
     {
       "id": "tcl-75a400m-75-inch",
       "slug": "tcl-75a400m",
       "url": "/san-pham/tcl-75a400m.html",
-      "sourceHash": "51f131b09dced5fe68cac2a41f40e26468d4ad2129005421679de871654abffd"
+      "sourceHash": "a86887a5a2c62fab5a69a6bcbf5a03cf15cf233fa42060a650cabdac6a2f5008"
     },
     {
       "id": "tcl-75c6k-75-inch",
       "slug": "tcl-75c6k",
       "url": "/san-pham/tcl-75c6k.html",
-      "sourceHash": "5be3e733400b7f217d1ddd936c0bedbf62eec48a973905241a99dc4340a6eead"
+      "sourceHash": "06ac8aa5bbbe1015f285492943d4f70bd42b0d8c3e94a865dd32f31f0b87e429"
     },
     {
       "id": "tcl-75p6k-75-inch",
       "slug": "tcl-75p6k",
       "url": "/san-pham/tcl-75p6k.html",
-      "sourceHash": "2497e67e682b01efbe2029011880d14e02cf2b2a4d3c974d4dbe3394e7e5b3c8"
+      "sourceHash": "4892cb2e8b4daefb4c52cf1e9ca2e0ed589815d602e26c8c0ef7223cdf3056d8"
     },
     {
       "id": "tcl-75p7l-75-inch",
       "slug": "tcl-75p7l",
       "url": "/san-pham/tcl-75p7l.html",
-      "sourceHash": "685ec4db9d8b4c3c00b937b7bb10fb6d9db1fafda0b646da7f33d168c6239145"
+      "sourceHash": "0fcc44fe663e15881efb980e7fef519a41a2f96ca440dd9806c8d40fd19b5f8a"
     },
     {
       "id": "tcl-98p8k-98-inch",
       "slug": "tcl-98p8k",
       "url": "/san-pham/tcl-98p8k.html",
-      "sourceHash": "917c9482b72894310698ffcb6bb812d41a6b8f9ad38746ef334ca05fe37873a3"
+      "sourceHash": "0c5df3685ff6982aafad66e1954a002c7366d2584a6193c6bfffe657cebc0722"
     },
     {
       "id": "tcl-98p8ls-98-inch",
       "slug": "tcl-98p8ls",
       "url": "/san-pham/tcl-98p8ls.html",
-      "sourceHash": "3298900fa7bd8b0a749421d3946034a3433001a4c9d2849269a022f8025f9875"
+      "sourceHash": "81ee56ba7b9290d9adf94dde1e0668b43eae0d1cd510edd61beae8c623fecda0"
     },
     {
       "id": "toshiba-32v35rp-32-inch",
       "slug": "toshiba-32v35rp",
       "url": "/san-pham/toshiba-32v35rp.html",
-      "sourceHash": "a7bee3dbc878eea71afbb16f0fc73275c41c775aea2b60788b796875c18f5476"
+      "sourceHash": "206f2faae527f237cb93d1ad576d14083d738f86875cc7307ec657fee9ee36d9"
     },
     {
       "id": "toshiba-32v35rp-43-inch",
       "slug": "toshiba-43v35rp",
       "url": "/san-pham/toshiba-43v35rp.html",
-      "sourceHash": "42da0e0b48e3bdb45aa80acdc8c227224758b03992937edd8452324dc88136bf"
+      "sourceHash": "c6a969175465beb4a1d05694dd7e3a5724712108246cadb350344c4aface7d6c"
     },
     {
       "id": "toshiba-50c350lp-50",
       "slug": "toshiba-50c350lp",
       "url": "/san-pham/toshiba-50c350lp.html",
-      "sourceHash": "ec9654a7b3f429632d85e3b69a4cea2c2883c1937d3a3603ed0cbc3b7b5d4535"
+      "sourceHash": "4d69c50168c0f63f7d55636e37dfd7fa4961bf36c563f57c43a7e43e8ea5d716"
     },
     {
       "id": "toshiba-50c350lp-55-inch",
       "slug": "toshiba-55c350lp",
       "url": "/san-pham/toshiba-55c350lp.html",
-      "sourceHash": "f416bcc9911fc51c96dfce24c544a7974564ebeacd449fe4167cb728c83096db"
+      "sourceHash": "f9bbc67bcf2f6942eab2499b274ee5781cc35488d64818dc796a1daad0765220"
     },
     {
       "id": "toshiba-65c350lp-65-inch",
       "slug": "toshiba-65c350lp",
       "url": "/san-pham/toshiba-65c350lp.html",
-      "sourceHash": "f86e221df4399f43f2969101fc1b4785b74f84228719b4d77d03c37e41b6dbda"
+      "sourceHash": "1153bd7cae67e496dbc4346413661ac3046d5e267ed063942b639b9ecb20c93f"
     },
     {
       "id": "toshiba-75c350lp-75-inch",
       "slug": "toshiba-75c350lp",
       "url": "/san-pham/toshiba-75c350lp.html",
-      "sourceHash": "58c746b27c709f3cd121e182456d7fd5ef92d382cf1bfb233d6728c4fb2626c8"
+      "sourceHash": "c51ae505951cfccf834147991bc2b6fa43c07b438e9321a4b03514bfc4ade6a0"
     },
     {
       "id": "xioami-l32mb-apsea-32-inch",
       "slug": "xiaomi-l32mb-apsea",
       "url": "/san-pham/xiaomi-l32mb-apsea.html",
-      "sourceHash": "b252c8006b23b67073036e500e6492265f885802f9ac228dd20880ae36cefdb6"
+      "sourceHash": "708446134091f8fcafeab6ca3fad7611da436c70688a15125ec0c8b4b6f88c3b"
     },
     {
       "id": "xioami-l43mb-afsea-43-inch",
       "slug": "xiaomi-l43mb-afsea",
       "url": "/san-pham/xiaomi-l43mb-afsea.html",
-      "sourceHash": "8ffdd89a122c2a912d1ac22309267b41e5a6ac0e618c7c66c46c9409a48c9f22"
+      "sourceHash": "4502fade3fcdd4ba170c34de17c9bc2871f0e542e7e4bfa0b56ad335b76826b6"
     },
     {
       "id": "xioami-l43mb-apsea-43-inch",
       "slug": "xiaomi-l43mb-apsea",
       "url": "/san-pham/xiaomi-l43mb-apsea.html",
-      "sourceHash": "60428356912d2502e73862681dc71ecd590420f03f165b8e0443140645105c4c"
+      "sourceHash": "3bea00b7270aa8d5940dc3c9863f437616961a2b8e5a9159ea7d3fdde52ff6a2"
     },
     {
       "id": "xioami-l43mb-ausea-43-inch",
       "slug": "xiaomi-l43mb-ausea",
       "url": "/san-pham/xiaomi-l43mb-ausea.html",
-      "sourceHash": "3e4d5be44468b5af956a589a2f6769628c0a1e9911d8c09af7172f236843d5fb"
+      "sourceHash": "02b0d902e60db6e2e377eb241deefc8d92fd4e193f8fa998a2928ad3d8123cf0"
     },
     {
       "id": "xioami-l55mb-apsea-55-inch",
       "slug": "xiaomi-l55mb-apsea",
       "url": "/san-pham/xiaomi-l55mb-apsea.html",
-      "sourceHash": "affc2b9f290eb50ef51c404efc410830141c5ced16e24e391b8aaac4eabbcbd0"
+      "sourceHash": "1b5f98642e86c6dbdb5989ac0b4576dacedb7d124125152b4cf41873c13953dd"
     },
     {
       "id": "xioami-l55mb-asea-55-inch",
       "slug": "xiaomi-l55mb-asea",
       "url": "/san-pham/xiaomi-l55mb-asea.html",
-      "sourceHash": "838f34fda4c33fa48cf576f8b3e46b820df23a2579776cc0e954f07c0d77ab72"
+      "sourceHash": "343f3225c0fe34dc9ea790273872bda7d8e42bec774af8ed8692e2b874370c82"
     },
     {
       "id": "xioami-l55mb-ssea-55-inch",
       "slug": "xiaomi-l55mb-ssea",
       "url": "/san-pham/xiaomi-l55mb-ssea.html",
-      "sourceHash": "c071970cdea4f7abb39244e42f49e482a25ec66d0f9b1904d334faa9e8e20e81"
+      "sourceHash": "c60b6505d288e16692f5030e96db7d52f615fe7c1680b77b801babf4dc018731"
     },
     {
       "id": "xioami-l55mc-ssea-55-inch",
       "slug": "xiaomi-l55mc-ssea",
       "url": "/san-pham/xiaomi-l55mc-ssea.html",
-      "sourceHash": "eaec411fb6708b8ac185e38fd8ba9e818061533c8bf999fd39df4458060f4a8c"
+      "sourceHash": "823ec6fa2a876033d47a9bf5b7725a83497358d0332109134c9629d4989f7075"
     },
     {
       "id": "xioami-l65mb-apsea-65-inch",
       "slug": "xiaomi-l65mb-apsea",
       "url": "/san-pham/xiaomi-l65mb-apsea.html",
-      "sourceHash": "5660ddd5afc74b2fa23753206f2581611df3d45f849436fb7f4e61134bf06207"
+      "sourceHash": "4c841039e23fdded1461e7dd8384e5e8830890af13e724e616bd4e2e03722a71"
     },
     {
       "id": "xioami-l65mb-asea-65-inch",
       "slug": "xiaomi-l65mb-asea",
       "url": "/san-pham/xiaomi-l65mb-asea.html",
-      "sourceHash": "9fb36217f8f6419df526c6406d08e98f55a49d2cdd3d11b1772c475031fa73e9"
+      "sourceHash": "3f23422c58e584bfd8af41896fb0a522df88b648ee7872ab9855a6bdd72586a3"
     },
     {
       "id": "xioami-l65mb-ssea-65-inch",
       "slug": "xiaomi-l65mb-ssea",
       "url": "/san-pham/xiaomi-l65mb-ssea.html",
-      "sourceHash": "de98da4d541b7373df95f566f035b9cdee8ea9b3c24c304f845e4af8260bd536"
+      "sourceHash": "1b4fd3f52db94b443b36c681241531ecfea26686cd7e3b22333952b4639e562e"
     },
     {
       "id": "xioami-l65mc-ssea-65-inch",
       "slug": "xiaomi-l65mc-ssea",
       "url": "/san-pham/xiaomi-l65mc-ssea.html",
-      "sourceHash": "10c16511160f500fef110245b908fb1979d7dbd85aec538ccfecd8f85665dd33"
+      "sourceHash": "57e0f7e0d37d0d8436248efe0583c6fc32ae6bbe939686378b775ee20fba4c87"
     },
     {
       "id": "xioami-l75mb-ssea-75-inch",
       "slug": "xiaomi-l75mb-ssea",
       "url": "/san-pham/xiaomi-l75mb-ssea.html",
-      "sourceHash": "69c944b387d29153a38e9e782f3718070167543b6fbc2f21f05928363698856c"
+      "sourceHash": "f6c6cbdec3d4fe1b8b8f5af4146f15b719b5f955bd05a3428d2b7f4b7c728f8b"
     },
     {
       "id": "xioami-l75mc-ssea-75-inch",
       "slug": "xiaomi-l75mc-ssea",
       "url": "/san-pham/xiaomi-l75mc-ssea.html",
-      "sourceHash": "d4824f5141b8bb5acae31699c1723d66715d851a720215fabfed3101f722c8e2"
+      "sourceHash": "3dbf43fe2afc631e007772d887608122f760aa52df799c2685336674186244ce"
     },
     {
       "id": "xoami-l98mc-stwn-98-inch",
       "slug": "xiaomi-l98mc-stwn",
       "url": "/san-pham/xiaomi-l98mc-stwn.html",
-      "sourceHash": "902a2f77126d4bc47879cf3efd3d279a2042ecc2b05602fa0bfdd45752f06896"
+      "sourceHash": "d430e2a620de779d6db4b04c308e1dc2bd95944e5e206e49693415a634354259"
     }
-  ]
+  ],
+  "retired": []
 }
