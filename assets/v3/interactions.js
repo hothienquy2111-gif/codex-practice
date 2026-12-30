@@ -369,6 +369,7 @@
       model: item.querySelector('small, :scope > span')?.textContent.trim(),
       size, image: a.querySelector('img')?.getAttribute('src'), price: item.querySelector('strong')?.textContent.trim(),
       oldPrice:item.dataset.amOld, type:item.dataset.amType, condition:item.dataset.amCondition,
+      category:item.dataset.amCategory, subcategory:item.dataset.amSubcategory,
       warranty:item.dataset.amWarranty,
     };
     item.dataset.brand = product.brand || '';

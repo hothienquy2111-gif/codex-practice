@@ -1,3 +1,4 @@
+import { readSyncState } from './product-sync-state.mjs';
 import { access, readFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -18,17 +19,16 @@ export const validateProductSeo = async ({ root = repositoryRoot, mode = 'audit'
   const manifestPath = join(dataDirectory, 'generated-products-manifest.json');
   const reportPath = join(dataDirectory, 'product-data-quality-report.json');
   const catalog = await readJson(snapshotPath, null);
-  const map = await readJson(mapPath, null);
+  let map = await readJson(mapPath, null);
   const manifest = await readJson(manifestPath, null);
   const report = await readJson(reportPath, null);
   if (!catalog?.products || !map || !manifest?.products) return ['Thiếu catalog/map/manifest SEO đã generate.'];
 
-  const revision = await readJson(join(dataDirectory, 'products.release-v3.json'), null);
-  const products = revision ? revision.products : catalog.products;
-  if (revision && (revision.version !== 3 || !Array.isArray(products)
-    || products.length !== catalog.products.length
-    || catalog.products.some(p => !products.some(x => x.id === p.id)))) {
-    return ['Invalid V3 snapshot or changed stable ID set'];
+  let products = catalog.products;
+  if (root === repositoryRoot || manifest.version === 2) {
+    const state = await readSyncState(dataDirectory);
+    products = state.catalog;
+    map = state.activeMap;
   }
   const quality = auditProductQuality(products, map);
   const contentQuality = auditProductContent(products);
@@ -91,6 +91,7 @@ export const validateProductSeo = async ({ root = repositoryRoot, mode = 'audit'
     const normalizedDescription = normalizeMetaDescription(description);
     if (descriptions.has(normalizedDescription)) errors.push(`${entry.url}: meta description trùng.`);
     descriptions.add(normalizedDescription);
+    if (/<meta\s+name="robots"\s+content="[^"]*noindex/i.test(source)) errors.push(entry.url + ': noindex trong sitemap.');
     if (canonical !== toAbsoluteProductUrl(entry.slug)) errors.push(`${entry.url}: canonical không khớp map.`);
     if (canonical.includes('github.io')) errors.push(`${entry.url}: canonical dùng GitHub Pages host.`);
     const expectedHeading = product.model && !product.fullName.includes(product.model)
@@ -147,7 +148,7 @@ export const validateProductSeo = async ({ root = repositoryRoot, mode = 'audit'
   const productSitemap = await readFile(join(root, 'sitemap-products.xml'), 'utf8');
   const productLocs = [...productSitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => match[1]);
   const expectedLocs = new Set(products.map((product) => toAbsoluteProductUrl(map[product.id].slug)));
-  if (productLocs.length !== expectedLocs.size || productLocs.some((loc) => !expectedLocs.has(loc))) errors.push('sitemap-products.xml không khớp chính xác canonical products.');
+  if (new Set(productLocs).size !== productLocs.length || productLocs.length !== expectedLocs.size || productLocs.some((loc) => !expectedLocs.has(loc))) errors.push('sitemap-products.xml không khớp chính xác canonical products.');
   if (productLocs.some((loc) => loc.includes('product-detail.html') || loc.includes('github.io'))) errors.push('sitemap-products.xml còn legacy/GitHub Pages URL.');
   for (const retired of report?.retired || []) {
     if (!retired?.slug || !retired?.url) { errors.push('Báo cáo retirement thiếu slug hoặc URL.'); continue; }
@@ -174,6 +175,10 @@ export const validateProductSeo = async ({ root = repositoryRoot, mode = 'audit'
   if (!sitemapIndex.includes(`${SITE_ORIGIN}/sitemap-product-hubs.xml`)) errors.push('sitemap.xml chưa chứa sitemap-product-hubs.xml.');
   const runtimeMap = await readFile(join(root, 'product-url-map.js'), 'utf8');
   if (!runtimeMap.includes('AnhMinhProductUrlMap') || runtimeMap.includes('sb_secret_')) errors.push('Runtime product URL map thiếu hoặc lộ secret.');
+  if (manifest.version === 2) {
+    const payload = runtimeMap.match(/Object\.freeze\(([\s\S]+)\);/)?.[1];
+    if (!payload || JSON.stringify(JSON.parse(payload)) !== JSON.stringify(map)) errors.push('Runtime map mismatch.');
+  }
   if (ids.size !== products.length) errors.push('Catalog SEO có product ID trùng.');
   if (warnings.length) console.warn(`SEO V5 product warnings: ${warnings.join(' | ')}`);
   return errors;

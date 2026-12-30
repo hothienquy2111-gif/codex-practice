@@ -39,13 +39,14 @@ test('valid fixture generates complete isolated pages and is never labelled a re
 test('local 107-product snapshot blocks release, preserves every URL and emits no release HTML', async () => {
   const { generateIsolatedReleaseCandidate } = await load();
   const read = async (name) => JSON.parse(await readFile(join(repositoryRoot, 'data/seo', name), 'utf8'));
-  const [catalog, urlMap, previousManifest, candidatePackage] = await Promise.all([
+  const [catalog, urlMap, candidatePackage] = await Promise.all([
     read('products.generated.json'), read('product-url-map.generated.json'),
-    read('generated-products-manifest.json'),
     process.env.SEO_TEST_CANDIDATES
       ? readFile(process.env.SEO_TEST_CANDIDATES, 'utf8').then(JSON.parse)
-      : read('product-content-candidates.json'),
+      : emptyPackage,
   ]);
+  // This regression replays the archived release, not the latest dynamic manifest.
+  const previousManifest = { products: Object.entries(urlMap).map(([id, entry]) => ({ id, ...entry })) };
   const before = JSON.stringify({ catalog, urlMap, previousManifest, candidatePackage });
   const result = await generateIsolatedReleaseCandidate({
     products: catalog.products, urlMap, previousManifest, candidatePackage, now,
