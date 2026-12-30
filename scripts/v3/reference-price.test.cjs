@@ -2,6 +2,18 @@ const {test}=require('node:test')
 const assert=require('node:assert/strict')
 const cards=require('../../assets/v3/product-card.js')
 const product={price:'14.199.000',old_price:'16.230.000',price_reference:{kind:'market',checked:new Date().toISOString().slice(0,10)}}
+test('all card variants show only the crossed price and badge after the sale price',()=>{
+ for(const kind of ['market','store','legacy']){
+  const price_reference=kind==='legacy'?null:{...product.price_reference,kind}
+  for(const type of ['Tivi mới','Tivi cũ','Máy giặt','Tủ lạnh','Điều hòa','Đồ gia dụng']){
+   const item={...product,type,price_reference}
+   const pair=cards.referenceHtml(item)
+   assert.equal(pair.replace(/<[^>]+>/g,''),'16.230.000đ-13%')
+   assert.doesNotMatch(pair,/title=|tham chiếu|đối chiếu|giá cũ/i)
+   for(const compact of [false,true])assert.ok(cards.render(item,{compact}).includes('14.199.000đ</strong>'+pair))
+  }
+ }
+})
 test('verified reference computes savings against the reference, across categories',()=>{
  for(const type of ['Tivi mới','Tivi cũ','Máy giặt','Tủ lạnh']){
   const item={...product,type}
