@@ -67,11 +67,13 @@
     const r=reference(p);
     if (!r) return '';
     const badge=r.percent>0?'<span class="am-discount">-'+r.percent+'%</span>':'';
-    const label=detail?r.label:{legacy:'Đối chiếu',store:'Giá cũ',market:'Tham chiếu'}[r.kind];
+    const label=detail?r.label:(r.kind==='store'?'Giá cũ':'Tham chiếu');
     const difference={legacy:'Chênh lệch',store:'Tiết kiệm',market:'Thấp hơn giá tham chiếu'}[r.kind];
     const amount=detail?'<span class="am-saving">'+difference+' '+format(r.saving)+'</span>':'';
-    const provenance=r.kind==='legacy'?'data-kind="legacy"':'data-checked="'+p.price_reference.checked+'"';
-    return '<span class="am-reference" '+provenance+' title="'+r.label+'"><span>'+label+'</span> <span class="am-pair"><del>'+format(r.compare)+'</del>'+badge+'</span>'+amount+'</span>';
+    const heading=r.kind==='legacy'
+      ? '<span class="am-reference" data-kind="legacy">'
+      : '<span class="am-reference" data-checked="'+p.price_reference.checked+'" title="'+r.label+'"><span>'+label+'</span> ';
+    return heading+'<span class="am-pair"><del>'+format(r.compare)+'</del>'+badge+'</span>'+amount+'</span>';
   }
   const safeUrl = src => /^(?:https?:\/\/|\/(?!\/)|[a-z0-9][a-z0-9._-]*(?:[/?]|\.html)|#)/i.test(src || '') ? escape(src) : '';
   function render(p, {href='', attrs='', classes='', compact=false, campaign=false, actions='', sticker=''} = {}) {
