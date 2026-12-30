@@ -257,7 +257,22 @@ export function mount(host,client,authorized,refresh){
   }
  }
  const money=price=>price?price+' đ':'Chưa có giá'
- const priceChange=(t,undo=false)=>[money(undo?t.proposed:t.price),money(undo?t.price:t.proposed)].join(' → ')
+ const isReference=t=>t.mode==='REFERENCE_PRICE_ONLY'
+ const priceChange=(t,undo=false)=>isReference(t)
+  ? 'Giữ giá bán '+money(t.price)+' · '+(undo?'Gỡ tham chiếu ':'Thêm tham chiếu ')+money(t.proposed)
+  : [money(undo?t.proposed:t.price),money(undo?t.price:t.proposed)].join(' → ')
+ function showEvidence(t){
+  const proof=t.evidence
+  if(!proof)return
+  el(dialog,'p','Giá niêm yết thị trường · '+proof.checked+' · '+proof.model)
+  if(/^https:\/\/[a-z0-9.-]+\.[a-z]+\//i.test(proof.source)){
+   const link=el(dialog,'a',proof.source)
+   link.href=proof.source
+   link.target='_blank'
+   link.rel='noopener noreferrer'
+   link.style.overflowWrap='anywhere'
+  }
+ }
  const referenceText=t=>{
   const r=window.AnhMinhCard.reference(t)
   return r?r.label+': '+money(t.old_price)+(r.percent?' (-'+r.percent+'%)':''):''
@@ -267,7 +282,8 @@ export function mount(host,client,authorized,refresh){
   if(detail.stamp!==t.stamp)throw Error('STALE')
   modal(t.title)
   el(dialog,'p',priceChange(t))
-  el(dialog,'p','Chỉ đổi giá bán. Giá tham chiếu giữ nguyên: '+(referenceText({...t,price:t.proposed})||'không hiển thị'))
+  if(isReference(t))showEvidence({...t,evidence:detail.patch.price_reference})
+  else el(dialog,'p','Chỉ đổi giá bán. Giá tham chiếu giữ nguyên: '+(referenceText({...t,price:t.proposed})||'không hiển thị'))
   for(const entry of detail.history)el(dialog,'p',(entry.action==='APPLIED'?'Đã cập nhật':'Đã hoàn tác')+' · '+new Date(entry.at_time).toLocaleString('vi-VN')+' · Biên nhận '+entry.approval)
  }
  async function approval(chosen,undo=false){
@@ -277,7 +293,14 @@ export function mount(host,client,authorized,refresh){
   const mixed=!price&&chosen.some(t=>t.kind==='price')
   const title=mixed?'Duyệt nhập mới và cập nhật giá':undo?'Hoàn tác giá':price?'Duyệt và cập nhật':submitText
   modal(title+' · '+chosen.length+' sản phẩm')
-  for(const t of chosen)el(dialog,'p',t.model+' · '+(t.kind==='price'?priceChange(t,undo):name(t)+' · '+t.price+' đ · '+t.total+' ảnh · bản '+t.rev)+(referenceText({...t,price:t.proposed||t.price})?' · '+referenceText({...t,price:t.proposed||t.price}):''))
+  for(const t of chosen){
+   if(isReference(t)){
+    el(dialog,'p',t.model+' · '+priceChange(t,undo))
+    showEvidence(t)
+    continue
+   }
+   el(dialog,'p',t.model+' · '+(t.kind==='price'?priceChange(t,undo):name(t)+' · '+t.price+' đ · '+t.total+' ảnh · bản '+t.rev)+(referenceText({...t,price:t.proposed||t.price})?' · '+referenceText({...t,price:t.proposed||t.price}):''))
+  }
   const label=el(dialog,'label')
   const rights=input(label,price?'Xác nhận giá':'Quyền sử dụng ảnh','checkbox')
   label.append(mixed?' Tôi xác nhận nội dung, quyền sử dụng ảnh và các thay đổi giá trên.':price?' Tôi xác nhận các thay đổi giá trên.':' Tôi xác nhận nội dung và quyền sử dụng ảnh cho lô này.')
@@ -463,13 +486,13 @@ export function mount(host,client,authorized,refresh){
    img.alt=t.model;img.loading='lazy'
    if(t.image?.startsWith('https://urmpvtwmjsdptvhuains.supabase.co/storage/v1/object/public/product-images/'))img.src=t.image
    const meta=el(row,'div')
-   el(meta,'span','Đã có · Cập nhật giá','ai-kind price')
+   el(meta,'span',isReference(t)?'Chỉ giá tham chiếu':'Đã có · Cập nhật giá','ai-kind price')
    el(meta,'strong',t.title)
    el(meta,'p',t.brand+' · '+t.model+' · '+name(t))
    const prices=el(row,'div',null,'ai-price')
-   el(prices,'span',money(t.price)+' → ','ai-before')
+   el(prices,'span',isReference(t)?'Giữ giá bán '+money(t.price):money(t.price)+' → ','ai-before')
    el(prices,'strong',money(t.proposed))
-   el(prices,'small',referenceText({...t,price:t.proposed})||'Chỉ đổi giá bán')
+   el(prices,'small',isReference(t)?referenceText({...t,old_price:t.proposed,price_reference:t.evidence})||'Kiểm tra nguồn và ngày giá':referenceText({...t,price:t.proposed})||'Chỉ đổi giá bán')
    const tools=el(row,'div',null,'ai-tools')
    action(tools,'Xem chi tiết',()=>priceDetail(t))
    if(t.state==='PENDING'){
