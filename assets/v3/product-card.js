@@ -260,5 +260,11 @@
   }
   const api = Object.freeze({ render, icon, priceAmount, reference, referenceHtml, brands, brandMarkup, warrantyFor, conditionFor, publicConditionFor, inventoryNote, highlights, tvFacts });
   if (typeof module !== 'undefined') module.exports = api;
-  else window.AnhMinhCard = api;
+  else {
+    window.AnhMinhCard = api;
+    if (typeof document !== 'undefined' && !document.querySelector('[data-admin-tab]') &&
+        !location.pathname.endsWith('/admin.html')) {
+      import('./global-sticker.mjs?v=1').then(m => m.start()).catch(() => {});
+    }
+  }
 })();
