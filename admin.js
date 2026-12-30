@@ -2014,7 +2014,7 @@
       stickerSession = new AbortController();
       const { signal } = stickerSession;
       signal.onabort = () => panel.replaceChildren();
-      import('./assets/v3/sticker-admin.mjs?v=position1').then(({ mount }) => {
+      import('./assets/v3/sticker-admin.mjs?v=targets1').then(({ mount }) => {
         if (!signal.aborted) mount(panel, client, signal, () => products.filter(p => p.is_active), isHomeProduct, isTvProduct,
           {loadBannerImage, drawBannerCanvas, canvasToBannerBlob});
       }).catch(() => { if (!signal.aborted) panel.textContent = 'Không tải được thư viện Sticker.'; });

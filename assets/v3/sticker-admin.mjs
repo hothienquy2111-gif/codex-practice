@@ -1,4 +1,4 @@
-import {paint,position,defaults} from './global-sticker.mjs?v=position1'
+import {paint,position,defaults} from './global-sticker.mjs?v=targets1'
 
 export async function compress(file,tools){
  const fail=()=>{throw Error('Chọn PNG hoặc WebP có vùng trong suốt, tối đa 16 MB.')}
@@ -87,7 +87,113 @@ export function mount(host,client,signal,products,isHome,isTV,tools){
   catch(e){msg.textContent=e.message}
   finally{busy=form.disabled=false}
  }
- const affected=k=>products().filter(p=>k==='home'?isHome(p):isTV(p)&&!isHome(p))
+ const chosen=new Set(),layouts={}
+ let catalog=new Map(),filter='',offset=0,review=false,focusId='',mode='picked',refreshing=false
+ const section=add(form,'section')
+ section.className='gsm-picker'
+ form.prepend(section)
+ const tabs=add(section,'div'),filters=add(section,'div'),actions=add(section,'div'),cards=add(section,'div'),nav=add(section,'div')
+ tabs.className='gsm-head';filters.className='gsm-filters';actions.className=nav.className='gsm-pages';cards.className='gsm-cards'
+ const normalize=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/đ/g,'d').trim()
+ const kind=p=>p.type||p.subcategory||names[stream(p)]
+ const stream=p=>isHome(p)||p.subcategory?'home':'tv'
+ const current=p=>{
+  const item=library.items?.[p.id]
+  return item?.scope===stream(p)?item:library.scopes[stream(p)]
+ }
+ const active=p=>current(p)?.name||''
+ const affected=k=>Array.from(catalog.values()).filter(p=>stream(p)===k)
+ const picked=()=>Array.from(chosen,id=>catalog.get(id)).filter(Boolean)
+ function dropdown(parent,label){
+  const node=add(parent,'select')
+  node.setAttribute('aria-label',label)
+  node.add(new Option(label,''))
+  return node
+ }
+ const query=add(filters,'input')
+ query.type='search';query.placeholder='Tìm model hoặc tên sản phẩm';query.setAttribute('aria-label',query.placeholder)
+ const brand=dropdown(filters,'Mọi thương hiệu'),type=dropdown(filters,'Mọi loại sản phẩm'),status=dropdown(filters,'Mọi trạng thái')
+ status.add(new Option('Có sticker','on'));status.add(new Option('Chưa có sticker','off'))
+ const change=()=>{offset=0;drawList()}
+ query.oninput=brand.onchange=type.onchange=status.onchange=change
+ const summary=add(actions,'strong')
+ const reviewButton=button(actions,'Xem đã chọn',()=>{review=!review;filter='';query.value=brand.value=type.value=status.value='';change()})
+ button(actions,'Bỏ chọn tất cả',()=>{chosen.clear();review=false;focusId='';offset=0;render()})
+ const pageSize=15
+ function drawList(){
+  if(!library)return
+  tabs.replaceChildren();nav.replaceChildren();cards.replaceChildren()
+  const all=Array.from(catalog.values())
+  for(const [key,label] of Object.entries({'':'Tất cả sản phẩm',...names})){
+   const tab=button(tabs,label+' ('+(key?affected(key):all).length+')',()=>{
+    filter=key;type.value=brand.value=status.value=query.value='';review=false;change()
+   })
+   tab.setAttribute('aria-pressed',!review&&key===filter)
+  }
+  const tv=picked().filter(p=>stream(p)==='tv').length
+  summary.textContent='Đã chọn '+chosen.size+' · '+tv+' Tivi · '+(chosen.size-tv)+' Gia dụng'
+  reviewButton.textContent=review?'Trở về danh sách':'Xem đã chọn'
+  const rows=(review?picked():all).filter(p=>!filter||filter===stream(p))
+  for(const [el,values] of [[brand,rows.map(p=>p.brand)],[type,rows.map(kind)]]){
+   const last=el.value
+   el.length=1
+   for(const v of [...new Set(values.filter(Boolean))].sort())el.add(new Option(v,v))
+   el.value=last
+  }
+  const matches=rows.filter(p=>(!brand.value||brand.value===p.brand)&&(!type.value||type.value===kind(p))
+   &&(!status.value||!!active(p)===(status.value==='on'))&&normalize([p.model,p.full_name,p.brand].join(' ')).includes(normalize(query.value)))
+  offset=Math.max(0,Math.min(offset,Math.floor((matches.length-1)/pageSize)*pageSize))
+  for(const p of matches.slice(offset,offset+pageSize)){
+   const tile=add(cards,'label'),tick=add(tile,'input')
+   tick.type='checkbox';tick.checked=chosen.has(p.id);tick.setAttribute('aria-label','Chọn '+p.model)
+   tick.onchange=()=>{
+    if(tick.checked){
+     const k=stream(p)
+     if(!picked().some(row=>stream(row)===k))layouts[k]=placement(current(p))
+     chosen.add(p.id);focusId=p.id
+    }
+    else chosen.delete(p.id)
+    if(mode!=='picked'){mode='picked';selected=undefined}
+    render()
+   }
+   const image=add(tile,'img')
+   image.loading='lazy';image.alt=p.model||''
+   if(p.image&&/^(https?:\/\/|\/|assets\/)/i.test(p.image))image.src=p.image
+   add(tile,'span').innerHTML=window.AnhMinhCard.brandMarkup(p.brand)
+   add(tile,'b',p.model)
+   add(tile,'span',p.full_name||p.model)
+   add(tile,'small',kind(p))
+   const price=window.AnhMinhCard.priceAmount(p.price)
+   add(tile,'strong',price===null?'Liên hệ':price.toLocaleString('vi-VN')+'đ')
+   add(tile,'small',active(p)?'Sticker: '+active(p):'Chưa có sticker')
+  }
+  if(!matches.length)add(cards,'p','Không có sản phẩm phù hợp.')
+  button(nav,'Trang trước',()=>{offset-=pageSize;drawList()}).disabled=!offset
+  add(nav,'span','Trang '+(1+offset/pageSize)+' / '+Math.max(1,Math.ceil(matches.length/pageSize))+' · '+matches.length+' sản phẩm')
+  button(nav,'Trang sau',()=>{offset+=pageSize;drawList()}).disabled=offset+pageSize>=matches.length
+ }
+ async function sync(){
+  if(refreshing||signal.aborted)return
+  refreshing=true
+  try{
+   const next=new Map()
+   for(let start=0;;){
+    const {data,error}=await client.from('products').select('id,brand,model,full_name,price,old_price,image,type,category,subcategory,capacity_or_size,size,condition,warranty,category_sticker_mode').eq('is_active',true).order('id').range(start,start+199).abortSignal(signal)
+    if(error||!data)throw Error('Không tải được danh sách sản phẩm.')
+    for(const p of data)next.set(p.id,p)
+    if(data.length<200)break
+    start+=data.length
+   }
+   if(signal.aborted)return
+   if(JSON.stringify([...catalog])===JSON.stringify([...next]))return
+   catalog=next
+   if(library&&!busy)render()
+  }finally{refreshing=false}
+ }
+ const refresh=()=>{if(!document.hidden&&!busy)sync().catch(e=>{msg.textContent=e.message})}
+ const timer=setInterval(refresh,60000)
+ signal.addEventListener('abort',()=>clearInterval(timer),{once:true})
+ document.addEventListener('visibilitychange',refresh,{signal})
  for(const css of ['review','appliances']){
   const link=add(preview,'link');link.rel='stylesheet';link.href='/assets/v3/'+css+'.css?v=features1'
  }
@@ -95,29 +201,67 @@ export function mount(host,client,signal,products,isHome,isTV,tools){
  const box=add(preview,'div')
  function show(){
   box.replaceChildren()
-  const p=affected(scope)[0]
+  const options=mode==='picked'?picked():affected(scope)
+  const p=options.find(row=>row.id===focusId)||options[0]
+  const panel=find('.gsm-layout aside')
+  panel.querySelector('select')?.remove()
   if(p){
-   box.innerHTML=window.AnhMinhCard.render(p,{})
+   focusId=p.id;scope=stream(p);settings=layouts[scope]
+   const chooser=dropdown(panel,'Sản phẩm xem trước')
+   chooser.length=0
+   for(const row of options)chooser.add(new Option(names[stream(row)]+' · '+row.brand+' '+row.model,row.id))
+   chooser.value=p.id
+   chooser.onchange=()=>{focusId=chooser.value;show()}
+   panel.insertBefore(chooser,find('.gsm-preview'))
+  }
+  if(p){
+   box.innerHTML=window.AnhMinhCard.render({...products().find(row=>row.id===p.id),...p},{})
    const media=box.querySelector('.am-card-media')
    if(selected)editPosition(media)
-  }else add(box,'p','Chưa có sản phẩm công khai.')
+  }else add(box,'p','Chưa chọn sản phẩm.')
   if(!selected||!p)find('.gsm-angle').replaceChildren()
   const save=find('.gsm-save')
   save.replaceChildren()
-  add(save,'p',(selected?.name||'Không hiển thị sticker')+' · '+names[scope]+' · '+affected(scope).length+' sản phẩm')
-  button(save,'Áp dụng sticker',()=>run(async()=>{
-   await call('apply',{scope,revision:library.scopes[scope].revision,id:selected?.id??null,version:selected?.version,...settings})
+  const mixed=mode==='picked'
+  const label=mixed?chosen.size+' sản phẩm':'Toàn bộ '+names[scope]
+  add(save,'p',(selected===undefined?'Chưa chọn sticker':selected?.name||'Gỡ sticker')+' · '+label)
+  const apply=button(save,'Áp dụng sticker',()=>run(async()=>{
+   const asset={id:selected?.id??null,version:selected?.version}
+   if(mixed){
+    const groups={}
+    for(const k of Object.keys(names)){
+     const ids=options.filter(row=>stream(row)===k).map(row=>row.id)
+     if(ids.length)groups[k]={ids,revision:library.scopes[k].revision,...layouts[k]}
+    }
+    await call('batch',{...asset,groups})
+   }else{
+    if(!confirm('Áp dụng cho toàn bộ '+names[scope]+', kể cả sản phẩm mới? Cấu hình riêng của ngành này sẽ được thay thế.'))return
+    await call('apply',{scope,revision:library.scopes[scope].revision,...asset,...settings})
+   }
    if('BroadcastChannel' in window){
     const channel=new BroadcastChannel('am-global-sticker');channel.postMessage('refresh');channel.close()
    }
-   await load(true)
-   return 'Đã lưu cấu hình '+names[scope]+'.'
-  })).className='btn btn--primary'
+   await load(false)
+   return 'Đã lưu cấu hình '+label+'.'
+  }))
+  apply.className='btn btn--primary'
+  apply.disabled=selected===undefined||(mixed&&(!chosen.size||options.length!==chosen.size))
+  if(mixed&&options.length!==chosen.size)add(save,'p','Có sản phẩm không còn công khai. Hãy bỏ chọn tất cả và chọn lại.')
+ }
+ function placement(active){
+  return Object.fromEntries(Object.entries(defaults).map(([field,v])=>[field,active[field]??v]))
  }
  function selectScope(){
-  const active=library.scopes[scope]
-  selected=active.id?active:null
-  settings=Object.fromEntries(Object.entries(defaults).map(([k,v])=>[k,active[k]??v]))
+  for(const k of Object.keys(names)){
+   const first=mode==='picked'&&picked().find(row=>stream(row)===k)
+   layouts[k]=placement(first?current(first):library.scopes[k])
+  }
+  if(mode==='picked')selected=undefined
+  else{
+   scope=mode
+   selected=library.scopes[scope].id?library.scopes[scope]:null
+   settings=layouts[scope]
+  }
   render()
  }
  function editPosition(media){
@@ -204,19 +348,18 @@ export function mount(host,client,signal,products,isHome,isTV,tools){
   })
  }
  function render(){
+  drawList()
   head.replaceChildren();grid.replaceChildren();pages.replaceChildren()
-  for(const [key,label] of Object.entries(names)){
-   const a=library.scopes[key]
-   const tab=button(head,label,()=>{scope=key;selectScope()})
-   tab.setAttribute('aria-pressed',scope===key)
-   add(tab,'small',(a.name||'Đang tắt')+' · '+(a.id?affected(key).length:0)+' sản phẩm')
+  for(const [key,label] of Object.entries({picked:'Sản phẩm đã chọn',tv:'Toàn bộ Tivi',home:'Toàn bộ Gia dụng'})){
+   const tab=button(head,label,()=>{mode=key;focusId='';selectScope()})
+   tab.setAttribute('aria-pressed',mode===key)
   }
-  radio(head,'asset','Không hiển thị sticker',!selected,()=>{selected=null;show()})
+  radio(head,'asset','Không hiển thị sticker',selected===null,()=>{selected=null;show()})
   for(const row of library.rows){
    const tile=add(grid,'div')
    const choice=radio(tile,'asset',row.name,selected?.id===row.id,()=>{selected=row;show()})
    const img=add(choice,'img');img.src=url(row.data);img.alt='';choice.prepend(img)
-   const used=Object.keys(names).filter(k=>library.scopes[k].id===row.id)
+   const used=Object.keys(names).filter(k=>library.scopes[k].id===row.id||Object.values(library.items||{}).some(o=>o.scope===k&&o.asset===row.id))
    add(tile,'small',used.map(k=>names[k]).join(' · ')||'Chưa dùng')
    const ops=add(tile,'div')
    const change=(op,more)=>run(async()=>{
@@ -247,7 +390,7 @@ export function mount(host,client,signal,products,isHome,isTV,tools){
   const result=await call('list',{page,search:search.value.trim()})
   if(signal.aborted)return
   if(!result.rows.length&&page){page=0;return load(reset)}
-  const changed=library&&library.scopes[scope].revision!==result.scopes[scope].revision
+  const changed=library&&Object.keys(names).some(k=>library.scopes[k].revision!==result.scopes[k].revision)
   library=result
   if(reset||changed)selectScope()
   else render()
@@ -267,7 +410,7 @@ export function mount(host,client,signal,products,isHome,isTV,tools){
  })
  const reload=()=>run(async()=>{page=0;await load(false)},'Đang tải…')
  button(find('.gsm-search'),'Tìm',reload)
- button(find('.gsm-search'),'Tải lại',()=>run(()=>load(true),'Đang tải…'))
+ button(find('.gsm-search'),'Tải lại',()=>run(async()=>{await sync();await load(true)},'Đang tải…'))
  search.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();reload()}}
- run(()=>load(true),'Đang tải thư viện…')
+ run(async()=>{await sync();await load(true)},'Đang tải thư viện…')
 }

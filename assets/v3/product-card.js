@@ -212,7 +212,7 @@
     const tag = link ? 'a' : 'article';
     const warranty = warrantyFor(p);
     const imageMarkup = image ? '<img class="am-card-image product-card__image" src="'+image+'" alt="" width="480" height="310" loading="lazy" decoding="async"><span class="am-image-empty">Ảnh đang cập nhật</span>' : '<span class="am-image-empty">Ảnh đang cập nhật</span>';
-    return '<'+tag+' class="am-card '+classes+(fresh?' am-card-new':'')+(compact?' am-card-compact':'')+(campaign?' am-card-campaign':'')+'" '+attrs+(link?' href="'+url+'"':'')+'>'
+    return '<'+tag+' class="am-card '+classes+(fresh?' am-card-new':'')+(compact?' am-card-compact':'')+(campaign?' am-card-campaign':'')+'" data-sticker-id="'+escape(p.id??'')+'" '+attrs+(link?' href="'+url+'"':'')+'>'
       +'<div class="am-card-media product-card__media">'+imageMarkup+(badge && !compact?'<span class="am-card-badge">'+escape(badge)+'</span>':'')+'</div>'
       +'<div class="am-card-body"><div class="am-card-identity"><span>'+brandMarkup(p.brand)+'</span><span>'+escape(p.model)+'</span></div>'
       +'<h3 class="am-card-title" title="'+escape(name)+'">'+escape(name)+'</h3>'
@@ -264,7 +264,7 @@
     window.AnhMinhCard = api;
     if (typeof document !== 'undefined' && !document.querySelector('[data-admin-tab]') &&
         !location.pathname.endsWith('/admin.html')) {
-      import('./global-sticker.mjs?v=position1').then(m => m.start()).catch(() => {});
+      import('./global-sticker.mjs?v=targets1').then(m => m.start()).catch(() => {});
     }
   }
 })();

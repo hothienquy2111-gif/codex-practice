@@ -64,15 +64,30 @@ export async function handle(req:Request){
    if(!req.headers.get('content-type')?.startsWith('application/json')||Number(req.headers.get('content-length')??Infinity)>270000)return reply({},413)
    args=await req.json()
    op=String(args.op)
-   if(!['list','add','rename','replace','delete','apply'].includes(op))return reply({},400)
+   if(!['list','add','rename','replace','delete','apply','batch'].includes(op))return reply({},400)
    if(['add','rename'].includes(op)&&(typeof args.name!=='string'||!args.name.trim()||args.name.length>80))return reply({},400)
    if(['add','replace'].includes(op)&&!await validWebp(args.data as string).catch(()=>false))return reply({},422)
-   if(op==='apply'){
+   if(op==='apply'||op==='batch'){
     const bounds={angle:[-180,180],x:[0,100],y:[0,100],scale:[10,65]}
     if(!Object.hasOwn(args,'id'))return reply({},400)
-    for(const [key,[min,max]] of Object.entries(bounds)){
-     const n=args[key]
-     if(key!=='angle'&&n===undefined)continue // Older clients retain saved positioning.
+    let layouts=[args]
+    if(op==='batch'){
+     if(!args.groups||typeof args.groups!=='object'||Array.isArray(args.groups))return reply({},400)
+     const entries=Object.entries(args.groups)
+     const ids=new Set<string>()
+     if(!entries.length)return reply({},400)
+     for(const [scope,g] of entries){
+      if(!['tv','home'].includes(scope)||!Array.isArray(g?.ids)||!g.ids.length||typeof g.revision!=='string')return reply({},400)
+      for(const id of g.ids){
+       if(typeof id!=='string'||!id.trim()||ids.has(id))return reply({},400)
+       ids.add(id)
+      }
+     }
+     layouts=entries.map(([,group])=>group)
+    }
+    for(const layout of layouts)for(const [key,[min,max]] of Object.entries(bounds)){
+     const n=layout[key]
+     if(op==='apply'&&key!=='angle'&&n===undefined)continue // Older clients retain saved positioning.
      if(typeof n!=='number'||!Number.isInteger(n)||n<min||n>max)return reply({},400)
     }
    }
