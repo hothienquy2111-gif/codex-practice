@@ -413,6 +413,8 @@ body:has(.am-dialog[open]) {overflow:hidden}
 .am-card .am-highlights svg {width:15px;height:15px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linejoin:round;stroke-linecap:round}
 .am-card .am-highlights span:last-child:nth-child(odd) {grid-column:1/-1}
 .am-card .am-mini-benefits span {background:none;border:0;padding:2px 0;color:#55555b}
+.am-card .am-mini-benefits > span:first-child svg {stroke:#16A34A}
+.am-card .am-mini-benefits > span:nth-child(2) svg {stroke:#2563EB}
 @media(max-width:760px){
   .am-card .am-highlights span {font-size:10px;padding:4px 3px;gap:3px}
   .am-card .am-highlights svg {width:14px;height:14px}
