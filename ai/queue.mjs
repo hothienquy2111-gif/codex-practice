@@ -115,7 +115,12 @@ export function mount(host,client,authorized,refresh){
   }
   await load()
  }
- const name=t=>categories[t.category]||'Tivi'
+ const name=t=>{
+  if(!Object.hasOwn(categories,t.category))return 'Tivi'
+  const type=t.category==='may-giat'&&t.drying?'Máy giặt sấy':
+   t.category==='do-gia-dung'&&t.appliance?t.appliance:categories[t.category]
+  return [type,t.capacity,t.category==='may-giat'&&t.drying?'Sấy '+t.drying:''].filter(Boolean).join(' · ')
+ }
  const eligible=t=>t.kind==='price'?t.state==='PENDING':t.state==='PREPARED'&&!issue(t)
  const submitText='Duyệt và phát hành'
  let limit=0,pilot=null,allowedBatch=null,rows=[],observer
