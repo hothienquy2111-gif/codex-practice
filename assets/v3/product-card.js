@@ -47,6 +47,26 @@
     return Number.isSafeInteger(amount) && amount > 0 ? amount : null;
   };
   const format = amount => new Intl.NumberFormat('vi-VN').format(amount)+'đ';
+  function reference(p, now=Date.now()) {
+    const meta=p.price_reference;
+    const sale=priceAmount(p.price), compare=priceAmount(p.old_price ?? p.oldPrice);
+    if (!sale || !compare || compare<=sale || !['market','store'].includes(meta?.kind)) return null;
+    const day=Date.parse(meta.checked);
+    const today=Math.floor((now+7*3600000)/86400000)*86400000;
+    if (!Number.isFinite(day) || new Date(day).toISOString().slice(0,10)!==meta.checked ||
+        day>today || today-day>30*86400000) return null;
+    const saving=compare-sale;
+    return {sale,compare,saving,percent:Math.round(saving/compare*100),
+      label:meta.kind==='store'?'Giá trước đây tại Anh Minh':'Giá tham chiếu thị trường'};
+  }
+  function referenceHtml(p,detail=false) {
+    const r=reference(p);
+    if (!r) return '';
+    const badge=r.percent>0?'<span class="am-discount">-'+r.percent+'%</span>':'';
+    const label=detail?r.label:(p.price_reference.kind==='store'?'Giá cũ':'Tham chiếu');
+    const amount=detail?'<span class="am-saving">'+(p.price_reference.kind==='store'?'Tiết kiệm':'Thấp hơn giá tham chiếu')+' '+format(r.saving)+'</span>':'';
+    return '<span class="am-reference" data-checked="'+p.price_reference.checked+'" title="'+r.label+'"><span>'+label+'</span> <span class="am-pair"><del>'+format(r.compare)+'</del>'+badge+'</span>'+amount+'</span>';
+  }
   const safeUrl = src => /^(?:https?:\/\/|\/(?!\/)|[a-z0-9][a-z0-9._-]*(?:[/?]|\.html)|#)/i.test(src || '') ? escape(src) : '';
   function render(p, {href='', attrs='', classes='', compact=false, campaign=false, actions='', sticker=''} = {}) {
     const name = p.fullName || p.full_name || p.name || p.model || 'Sản phẩm';
@@ -60,9 +80,6 @@
     const used = type === 'Tivi cũ';
     const fresh = type === 'Tivi mới';
     const price = priceAmount(p.price);
-    const old = priceAmount(p.oldPrice ?? p.old_price);
-    const hasOld = price !== null && old !== null && old > price;
-    const percent = hasOld && used ? Math.round((old-price)/old*100) : 0;
     const status = publicConditionFor(p);
     const url = safeUrl(href);
     const image = safeUrl(p.image);
@@ -76,7 +93,7 @@
       +'<h3 class="am-card-title" title="'+escape(name)+'">'+escape(name)+'</h3>'
       +(!compact?'<div class="am-card-meta">'+(p.size ? '<span>'+(home?'':icon('tv'))+escape(p.size)+'</span>':'')+(status ? '<span>'+escape(status)+'</span>':'')+'</div>':'')
       +(fresh && !compact?'<div class="am-mini-benefits"><span>'+icon('shield')+'Bảo hành '+escape(warranty)+'</span><span>'+icon('truck')+'Giao hàng tận nơi</span></div>':'')
-      +'<div class="am-card-price"><strong>'+escape(price===null ? p.price || 'Liên hệ' : format(price))+'</strong>'+(hasOld?'<del>'+format(old)+'</del>':'')+(percent>0?'<span class="am-discount">−'+percent+'%</span>':'')+'</div>'
+      +'<div class="am-card-price"><strong>'+escape(price===null ? p.price || 'Liên hệ' : format(price))+'</strong>'+referenceHtml(p)+'</div>'
       +'</div>'+actions+'</'+tag+'>';
   }
   function warrantyFor(p) {
@@ -114,7 +131,7 @@
     const raw=String(p.condition || '').trim();
     return /^(còn hàng|hết hàng|tạm hết hàng|sắp về)(?:$|\s*\([^<>]*\)$)/iu.test(raw) ? raw : '';
   }
-  const api = Object.freeze({ render, icon, priceAmount, brands, brandMarkup, warrantyFor, conditionFor, publicConditionFor, inventoryNote });
+  const api = Object.freeze({ render, icon, priceAmount, reference, referenceHtml, brands, brandMarkup, warrantyFor, conditionFor, publicConditionFor, inventoryNote });
   if (typeof module !== 'undefined') module.exports = api;
   else window.AnhMinhCard = api;
 })();

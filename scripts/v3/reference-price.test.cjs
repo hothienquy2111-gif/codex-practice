@@ -1,0 +1,22 @@
+const {test}=require('node:test')
+const assert=require('node:assert/strict')
+const cards=require('../../assets/v3/product-card.js')
+const product={price:'14.199.000',old_price:'16.230.000',price_reference:{kind:'market',checked:new Date().toISOString().slice(0,10)}}
+test('verified reference computes savings against the reference, across categories',()=>{
+ for(const type of ['Tivi mới','Tivi cũ','Máy giặt','Tủ lạnh']){
+  const item={...product,type}
+  assert.equal(cards.reference(item).saving,2031000)
+  assert.equal(cards.reference(item).percent,13)
+  assert.match(cards.render(item),/<del>16\.230\.000đ<\/del>.*-13%/)
+ }
+ assert.match(cards.referenceHtml(product,true),/thị trường.*2\.031\.000đ/i)
+ assert.match(cards.referenceHtml({...product,price_reference:{...product.price_reference,kind:'store'}},true),/trước đây/)
+ assert.equal(cards.reference({...product,price:15000000}).percent,8)
+})
+test('invalid, expired and unproven prices never advertise savings',()=>{
+ for(const old_price of [null,0,-5,'1.100.00',12000000,14199000,'9e9'])
+  assert.equal(cards.referenceHtml({...product,old_price}),'')
+ for(const price_reference of [null,{}, {kind:'market',checked:'2020-02-01'}, {kind:'store',checked:'2099-12-31'}])
+  assert.doesNotMatch(cards.render({...product,price_reference}),/<del>|am-discount/)
+ assert.doesNotMatch(cards.render({...product,price:16229999}),/am-discount/)
+})

@@ -18,7 +18,7 @@ test('prices accept Vietnamese groups without repairing malformed source values'
 });
 
 test('used discount requires a valid higher reference price', () => {
-  assert.match(render({ type:'Tivi cũ', price:'8.000.000', oldPrice:'10.000.000' }), /−20%/);
+  assert.match(render({ type:'Tivi cũ', price:'8.000.000', oldPrice:'10.000.000', price_reference:{kind:'store',checked:new Date().toISOString().slice(0,10)} }), /-20%/);
   assert.doesNotMatch(render({ type:'Tivi cũ', price:'8.000.000', oldPrice:'7.000.000' }), /<del>/);
 });
 

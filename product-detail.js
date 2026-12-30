@@ -412,6 +412,7 @@
         : ['Thông tin đang được cập nhật'],
       oldPrice,
       old_price: oldPrice,
+      price_reference: product.price_reference,
       price,
       image,
       images,
@@ -997,12 +998,8 @@
     const features = product.features.map((feature) => `<li>${escapeDetailHtml(feature)}</li>`).join('');
     const amount = window.AnhMinhCard.priceAmount(product.price);
     if(appliance && amount) product.price=amount.toLocaleString('vi-VN')+'đ';
-    const previous = window.AnhMinhCard.priceAmount(product.oldPrice);
-    const validDeal = amount && previous > amount;
-    const discount = validDeal ? Math.round(100*(previous-amount)/previous) : 0;
-    const oldPrice = validDeal
-      ? `<p class="product-detail__old-price"><span>Giá cũ:</span> <del>${escapeDetailHtml(product.oldPrice)}</del>${discount ? ' −'+discount+'%' : ''}</p>`
-      : '';
+    const reference = window.AnhMinhCard.referenceHtml(product,true);
+    const oldPrice = reference ? `<p class="product-detail__old-price">${reference}</p>` : '';
     const hasDisplayPrice = product.price && normalizeText(product.price) !== normalizeText('Giá đang cập nhật');
     const detailCategoryBadge = renderCategoryBadge(product, 'product-category-badge product-category-badge--detail');
     const detailPromoSticker = renderPromoSticker(product, 'product-promo-sticker product-promo-sticker--detail');

@@ -38,11 +38,12 @@ export const auditProductQuality = (products = [], urlMap) => {
   const images = [];
 
   for (const product of products) {
+    const appliance=product.category==='san-pham-gia-dinh'||Boolean(product.subcategory);
     const sizeClaims = [
       ...extractSizes(product.id).map((size) => ({ source: 'id', size })),
       ...extractSizes(product.size).map((size) => ({ source: 'size', size })),
       ...extractSizes(product.fullName).map((size) => ({ source: 'fullName', size })),
-      ...(modelParts(product.model) ? [{ source: 'model', size: modelParts(product.model).size }] : []),
+      ...(!appliance && modelParts(product.model) ? [{ source: 'model', size: modelParts(product.model).size }] : []),
       ...(product.specifications || []).flatMap((group) => (group.rows || [])
         .filter((row) => /màn hình|screen size/i.test(row.label || ''))
         .flatMap((row) => extractSizes(row.value).map((size) => ({ source: `spec:${row.label}`, size })))),
@@ -60,7 +61,7 @@ export const auditProductQuality = (products = [], urlMap) => {
 
     const identityModels = [{ source: 'model', model: normalizeModel(product.model) }];
     for (const match of String(product.fullName || '').toUpperCase().matchAll(/\b(?:[A-Z]{1,4})?\d{2,3}[A-Z][A-Z0-9]*(?:-[A-Z0-9]+)?\b/gu)) {
-      if (modelParts(match[0])) identityModels.push({ source: 'fullName', model: normalizeModel(match[0]) });
+      if (!appliance && modelParts(match[0])) identityModels.push({ source: 'fullName', model: normalizeModel(match[0]) });
     }
     const idModel = String(product.id || '').match(/^[a-z]+-(.+)-\d{2,3}-inch(?:-copy(?:-\d+)?)?$/i)?.[1];
     const legacy = legacyModels.get(product.id);
@@ -92,7 +93,7 @@ export const auditProductQuality = (products = [], urlMap) => {
       try { pathname = new URL(imageUrl).pathname; } catch {}
       let decodedPath = pathname;
       try { decodedPath = decodeURIComponent(pathname); } catch {}
-      const modelVariants = modelSizeVariants(decodedPath, product.model);
+      const modelVariants = appliance?[]:modelSizeVariants(decodedPath, product.model);
       const observedModels = [...new Set(modelVariants.map(({ model }) => model))];
       const observedSizes = [...new Set(imageSizes(decodedPath))];
       const wrongModel = expectedModel && observedModels.length > 0 && !observedModels.includes(expectedModel);

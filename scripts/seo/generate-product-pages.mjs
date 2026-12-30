@@ -1,6 +1,7 @@
 import { assertIdentity, isHome, readSyncState } from './product-sync-state.mjs';
 import { assertReconciledCopy, reconcileProduct } from './release-v3.mjs';
 import cards from '../../assets/v3/product-card.js';
+import home from '../../assets/v3/appliances.js';
 import { top, bottom, navigationScript, backLink } from '../v3/shell.mjs';
 import { mkdir, readFile, rename, writeFile } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
@@ -14,7 +15,7 @@ import {
   normalizeMetaDescription, parseApprovedProductIds,
 } from './product-content.mjs';
 import {
-  SITE_ORIGIN, buildDescription, buildSlugBase, buildTitle, dataDirectory, escapeHtml,
+  SITE_ORIGIN, slugify, buildDescription, buildSlugBase, buildTitle, dataDirectory, escapeHtml,
   filesystemPathToUrlPath, getBrandSlug, getSizeSlug, isFilesystemPathWithin,
   productDirectory, readJson, repositoryRoot, safeJson,
   stableHash, toAbsoluteProductUrl, toRelativeProductUrl,
@@ -34,7 +35,16 @@ const xmlEscape = (value = '') => String(value).replace(/[&<>'"]/g, (char) => ({
 const byName = (left, right) => left.fullName.localeCompare(right.fullName, 'vi');
 
 const productTitle = (product) => product.seoTitle || buildTitle(product);
-const productDescription = (product) => product.seoDescription || buildDescription(product);
+const productDescription = product => {
+  if (product.seoDescription || !isHome(product)) return product.seoDescription || buildDescription(product);
+  const info=home.info(product);
+  const details=home.fields[info.type].slice(1).map(k=>home.value(product,k)).filter(v=>v&&v.length<=52);
+  const facts=[productHeading(product)];
+  for(const value of [info.metric,...details]) {
+    if(value&&!facts.join(' ').includes(value)&&facts.join(' · ').length+value.length<151)facts.push(value);
+  }
+  return facts.length>1?facts.join(' · '):buildDescription(product);
+};
 export const assertUniqueSeoDescriptions = (products) => {
   const descriptions = new Map();
   for (const product of products) {
@@ -106,7 +116,7 @@ export const buildMap = (products, existingMap, overrides) => {
 };
 
 const getRelatedProducts = (product, products) => products
-  .filter((candidate) => candidate.id !== product.id)
+  .filter((candidate) => candidate.id !== product.id && isHome(candidate)===isHome(product) && (!isHome(product)||home.info(candidate).type===home.info(product).type))
   .map((candidate) => {
     let score = 0;
     if (candidate.brand && candidate.brand === product.brand) score += 50;
@@ -126,7 +136,7 @@ const specificationProperties = (product) => {
     .filter((row) => !/(?:bảo hành|warranty|tình trạng|tồn kho|availability|stock)/iu.test(row.label))
     .slice(0, 12);
   const direct = [
-    product.size ? { name: 'Kích thước', value: product.size } : null,
+    product.size ? { name: isHome(product)?home.info(product).label:'Kích thước', value: product.size } : null,
     product.type ? { name: 'Loại sản phẩm', value: product.type } : null,
     (!isHome(product) && product.seoContent?.warranty) ? { name: 'Bảo hành', value: product.seoContent.warranty } : null,
   ].filter(Boolean);
@@ -136,17 +146,14 @@ const specificationProperties = (product) => {
 const renderPrice = (product) => {
   const price = normalizePrice(product.price);
   if (price.status !== 'valid') return '<p class="product-seo-contact-note">Liên hệ Anh Minh Store để được tư vấn giá và tình trạng sản phẩm.</p>';
-  const oldPrice = normalizePrice(product.oldPrice);
-  const oldPriceMarkup = oldPrice.status === 'valid' && oldPrice.value > price.value
-    ? `<del>${formatPrice(oldPrice.value)}</del>`
-    : '';
+  const oldPriceMarkup=cards.referenceHtml(product,true);
   return `<div class="product-seo-price"><span>Giá bán</span><strong>${formatPrice(price.value)}</strong>${oldPriceMarkup}</div>`;
 };
 
 const renderSpecs = (product) => {
   const condition = cards.publicConditionFor(product);
   const identity = [
-    ['Thương hiệu', product.brand], ['Model', product.model], ['Kích thước', product.size], ['Loại sản phẩm', product.type], ['Tình trạng', condition], ['Bảo hành', (!isHome(product) && product.seoContent?.warranty)],
+    ['Thương hiệu', product.brand], ['Model', product.model], [isHome(product)?home.info(product).label:'Kích thước', product.size], ['Loại sản phẩm', product.type], ['Tình trạng', condition], ['Bảo hành', (!isHome(product) && product.seoContent?.warranty)],
   ].filter(([, value]) => value);
   const identityMarkup = identity.map(([label, value]) => `<div><dt>${escapeHtml(label)}</dt><dd>${escapeHtml(value)}</dd></div>`).join('');
   const detailed = product.specifications.map((group) => {
@@ -184,7 +191,7 @@ const renderApprovedSections = (product) => {
   return `${considerations}${faqs}${internalLinks}`;
 };
 
-const cardAttributes = p => `data-am-category="${escapeHtml(p.category || '')}" data-am-subcategory="${escapeHtml(p.subcategory || '')}" data-am-condition="${escapeHtml(cards.publicConditionFor(p))}"`;
+const cardAttributes = p => `data-am-category="${escapeHtml(p.category || '')}" data-am-subcategory="${escapeHtml(p.subcategory || '')}" data-am-condition="${escapeHtml(cards.publicConditionFor(p))}"${cards.reference(p)?` data-am-old="${escapeHtml(p.oldPrice)}" data-am-ref="${p.price_reference.kind}" data-am-checked="${p.price_reference.checked}"`:''}`;
 
 const renderRelated = (product, related, map) => {
   if (!related.length) return '';
@@ -200,7 +207,7 @@ const buildSchema = (product, map) => {
     ...(product.images.length ? { image: product.images } : {}),
     ...(product.brand ? { brand: { '@type': 'Brand', name: product.brand } } : {}),
     ...(product.model ? { model: product.model } : {}),
-    ...(product.category ? { category: product.category } : {}),
+    ...(product.category ? { category: isHome(product)?home.info(product).type:product.category } : {}),
     ...(specificationProperties(product).length ? { additionalProperty: specificationProperties(product).map((property) => ({ '@type': 'PropertyValue', ...property })) } : {}),
   };
   const price = parsePrice(product.price);
@@ -248,12 +255,12 @@ const staticShell = ({ title, description, canonical, body, schema, payload = nu
   <link rel="stylesheet" href="/styles.css?v=r04premium" />
   <link rel="stylesheet" href="/product-static.css" />${payload ? '<link rel="stylesheet" href="/chatbot.css" />' : ''}
   <link rel="stylesheet" href="/assets/v3/storefront.css?v=r0410" />
-  <link rel="stylesheet" href="/assets/v3/review.css?v=r04101" />
+  <link rel="stylesheet" href="/assets/v3/review.css?v=pricing1" />
   ${navigationScript}
   <link rel="stylesheet" href="/assets/v3/appliances.css?v=2" />
   <script src="/assets/v3/appliances.js?v=2"></script>
-  <script src="/assets/v3/product-card.js?v=home2"></script>
-  <script defer src="/assets/v3/interactions.js?v=seoSync1"></script>
+  <script src="/assets/v3/product-card.js?v=pricing1"></script>
+  <script defer src="/assets/v3/interactions.js?v=pricing1"></script>
   <script type="application/ld+json">${safeJson(schema)}</script>
 </head>
 <body class="product-seo-page">
@@ -266,7 +273,7 @@ const staticShell = ({ title, description, canonical, body, schema, payload = nu
       <a href="#" data-zalo-choice>Zalo</a>
     </div>
 
-    <button class="back-to-top" type="button" aria-label="Lên đầu trang">↑</button><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script><script src="/supabase-config.js" defer></script><script src="/supabase-client.js" defer></script><script src="/product-url-map.js" defer></script><script src="/script.js?v=publicCatalog1" defer></script><script src="/product-detail.js?v=publicCatalog1" defer></script><script src="/product-static.js" defer></script><script src="/chatbot.js?v=showroom1" defer></script>` : ''}
+    <button class="back-to-top" type="button" aria-label="Lên đầu trang">↑</button><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script><script src="/supabase-config.js" defer></script><script src="/supabase-client.js" defer></script><script src="/product-url-map.js" defer></script><script src="/script.js?v=pricing1" defer></script><script src="/product-detail.js?v=pricing1" defer></script><script src="/product-static.js" defer></script><script src="/chatbot.js?v=pricing1" defer></script>` : ''}
 </body>
 </html>
 `.replace(/^[ \t]+$/gm, '');
@@ -286,11 +293,11 @@ export const buildProductPage = (product, products, map) => {
   const highlights = product.seoContent?.benefits?.length ? product.seoContent.benefits : product.features;
   const highlightsMarkup = highlights.length ? `<section class="product-seo-highlights"><h2>Điểm nổi bật</h2><ul>${highlights.map((feature) => `<li>${escapeHtml(feature)}</li>`).join('')}</ul></section>` : '';
   const introduction = product.seoContent?.introduction || product.description || description;
-  const body = `<main class="product-seo-main"><article class="product-seo-product">${breadcrumb}<div class="product-seo-layout"><div class="product-seo-gallery-column">${renderGallery(product)}</div><header class="product-seo-identity"><p class="product-seo-brand-label">${escapeHtml(product.brand || 'Sản phẩm')}</p>${product.model ? `<p class="product-seo-model">Model: ${escapeHtml(product.model)}</p>` : ''}<h1>${escapeHtml(productHeading(product))}</h1>${renderPrice(product)}<p class="product-seo-description">${escapeHtml(introduction)}</p><div class="product-seo-actions"><a href="/lien-he.html">Liên hệ tư vấn</a><a href="/lien-he.html">Nhắn Anh Minh Store</a></div></header></div>${renderSpecs(product)}${highlightsMarkup}${renderApprovedSections(product)}${renderRelated(product, related, map)}</article></main>`;
+  const body = `<main class="product-seo-main"><article class="product-seo-product">${breadcrumb}<div class="product-seo-layout"><div class="product-seo-gallery-column">${renderGallery(product)}</div><header class="product-seo-identity"><p class="product-seo-brand-label">${escapeHtml(product.brand || 'Sản phẩm')}</p>${product.model ? `<p class="product-seo-model">Model: ${escapeHtml(product.model)}</p>` : ''}<h1>${escapeHtml(productHeading(product))}</h1>${renderPrice(product)}<p class="product-seo-description">${escapeHtml(introduction)}</p><div class="product-seo-actions"><a href="/lien-he.html">Liên hệ tư vấn</a><a href="/lien-he.html">Nhắn Anh Minh Store</a></div></header></div>${renderSpecs(product)}${highlightsMarkup}${renderApprovedSections(product)}${applianceLinks(map,product)}${renderRelated(product, related, map)}</article></main>`;
   const staticPayload = { id: product.id, fullName: product.fullName, model: product.model, images: product.images,
     category: product.category, subcategory: product.subcategory, condition: cards.publicConditionFor(product),
     size: product.size, type: product.type, brand: product.brand, description: introduction,
-    price: formatPrice(price.value), priceValue: price.value, priceStatus: price.status };
+    ...(cards.reference(product)?{price_reference:product.price_reference,oldPrice:product.oldPrice}:{}), price: formatPrice(price.value), priceValue: price.value, priceStatus: price.status };
   return staticShell({ title, description, canonical, body, schema: buildSchema(product, map), payload: staticPayload });
 };
 
@@ -308,9 +315,9 @@ const buildRetiredProductPage = (entry) => {
 
 const buildHubPage = ({ title, description, canonicalPath, products, map, page = 1, pageCount = 1 }) => {
   const canonical = `${SITE_ORIGIN}${canonicalPath}`;
-  const list = products.map((product) => `<li ${cardAttributes(product)} data-am-type="${escapeHtml(product.type || '')}" data-am-size="${escapeHtml(product.size || '')}" data-am-warranty="${escapeHtml((!isHome(product) && product.seoContent?.warranty) || '')}" data-am-old="${escapeHtml(product.oldPrice || '')}"><a href="${escapeHtml(map[product.id].url)}">${product.images?.[0] ? `<img src="${escapeHtml(product.images[0])}" alt="" loading="lazy" width="320" height="215">` : ''}<span>${escapeHtml(product.brand)}</span>${escapeHtml(product.fullName)}</a>${product.model ? `<small>${escapeHtml(product.model)}</small>` : ''}${parsePrice(product.price) ? `<strong>${formatPrice(parsePrice(product.price))}</strong>` : ''}</li>`).join('');
+  const list = products.map((product) => `<li ${cardAttributes(product)} data-am-type="${escapeHtml(product.type || '')}" data-am-size="${escapeHtml(product.size || '')}" data-am-warranty="${escapeHtml((!isHome(product) && product.seoContent?.warranty) || '')}"><a href="${escapeHtml(map[product.id].url)}">${product.images?.[0] ? `<img src="${escapeHtml(product.images[0])}" alt="" loading="lazy" width="320" height="215">` : ''}<span>${escapeHtml(product.brand)}</span>${escapeHtml(product.fullName)}</a>${product.model ? `<small>${escapeHtml(product.model)}</small>` : ''}${parsePrice(product.price) ? `<strong>${formatPrice(parsePrice(product.price))}</strong>` : ''}</li>`).join('');
   const pages = pageCount > 1 ? `<nav class="product-seo-pagination" aria-label="Phân trang">${Array.from({ length: pageCount }, (_, index) => { const number = index + 1; const href = number === 1 ? '/san-pham/' : `/san-pham/trang-${number}.html`; return `<a href="${href}"${number === page ? ' aria-current="page"' : ''}>${number}</a>`; }).join('')}</nav>` : '';
-  const body = `<main class="product-seo-main"><article class="product-seo-hub"><nav class="product-seo-breadcrumb" aria-label="Breadcrumb"><a href="/">Trang chủ</a><span>/</span><span aria-current="page">${escapeHtml(title)}</span></nav><h1>${escapeHtml(title)}</h1><p>${escapeHtml(description)}</p><ul class="product-seo-list">${list}</ul>${pages}</article></main>`;
+  const body = `<main class="product-seo-main"><article class="product-seo-hub"><nav class="product-seo-breadcrumb" aria-label="Breadcrumb"><a href="/">Trang chủ</a><span>/</span><span aria-current="page">${escapeHtml(title)}</span></nav><h1>${escapeHtml(title)}</h1><p>${escapeHtml(description)}</p><ul class="product-seo-list">${list}</ul>${canonicalPath==='/san-pham/'?applianceLinks(map):''}${pages}</article></main>`;
   const schema = { '@context': 'https://schema.org', '@graph': [
     { '@type': 'CollectionPage', '@id': `${canonical}#webpage`, url: canonical, name: title, description, isPartOf: { '@id': `${SITE_ORIGIN}/#website` }, inLanguage: 'vi-VN' },
     { '@type': 'BreadcrumbList', '@id': `${canonical}#breadcrumb`, itemListElement: [{ '@type': 'ListItem', position: 1, name: 'Trang chủ', item: `${SITE_ORIGIN}/` }, { '@type': 'ListItem', position: 2, name: title, item: canonical }] },
@@ -318,6 +325,36 @@ const buildHubPage = ({ title, description, canonicalPath, products, map, page =
   ] };
   return staticShell({ title: `${title} - Anh Minh Store`, description, canonical, body, schema });
 };
+
+function applianceLinks(map,product) {
+  const hubs=(map.homeHubs||[]).filter(h=>!product||h.items.includes(product));
+  return hubs.length?'<nav aria-label="Danh mục gia dụng">'+hubs.map(h=>`<a href="${h.path}">${escapeHtml(h.title)}</a>`).join(' · ')+'</nav>':'';
+}
+export function applianceHubs(products) {
+  const groups=new Map(),seen=new Set(),result=[];
+  for(const p of products.filter(isHome)){
+    const {type,metric}=home.info(p);
+    if(!Object.hasOwn(home.schemas,p.subcategory)||!metric||type==='Gia dụng khác')continue;
+    const door=home.value(p,'Kiểu cửa');
+    for(const label of ['',p.brand,metric,door].filter(x=>x!==undefined&&x!==null)){
+      const title=[type,label].filter(Boolean).join(' ');
+      const path='/gia-dung/'+slugify(title)+'.html';
+      if(!groups.has(path))groups.set(path,{title,path,items:[]});
+      const group=groups.get(path);
+      if(!group.items.includes(p))group.items.push(p);
+    }
+  }
+  for(const h of groups.values()){
+    const key=JSON.stringify(h.items.map(p=>p.id).sort());
+    if(h.items.length<HUB_THRESHOLD||seen.has(key))continue;
+    const facts=new Set(h.items.flatMap(p=>[home.info(p).metric,home.value(p,'Kiểu cửa'),home.value(p,'Kiểu tủ'),home.value(p,'Inverter')]).filter(Boolean));
+    if(facts.size<2)continue;
+    seen.add(key);
+    h.description=h.title+' tại Anh Minh Store. Đối chiếu '+h.items.length+' mẫu theo thông số đã công bố: '+[...facts].slice(0,5).join(', ')+'.';
+    result.push(h);
+  }
+  return result;
+}
 
 export const createWritePlan = (products, map) => {
   const files = new Map();
@@ -330,6 +367,10 @@ export const createWritePlan = (products, map) => {
     brandHubs[brand] = `/thuong-hieu/${getBrandSlug(brand)}.html`;
   }
   map.brandHubs = brandHubs;
+  map.homeHubs=applianceHubs(products);
+  for(const h of map.homeHubs)files.set(join(repositoryRoot,h.path.slice(1)),buildHubPage({
+    title:h.title,description:h.description,canonicalPath:h.path,products:h.items.slice().sort(byName),map
+  }));
   products.forEach((product) => files.set(join(productDirectory, `${map[product.id].slug}.html`), buildProductPage(product, products, map)));
   for (let index = 0; index < pages; index += 1) {
     const page = index + 1;
@@ -443,7 +484,7 @@ async function retireMissingHubs(files) {
   const old = await readExisting(join(repositoryRoot, 'sitemap-product-hubs.xml')) || '';
   for (const [, url] of old.matchAll(/<loc>([^<]+)<\/loc>/g)) {
     const { origin, pathname } = new URL(url);
-    if (origin !== SITE_ORIGIN || !/^\/(?:(?:thuong-hieu|tivi)\/[a-z0-9-]+|san-pham\/trang-\d+)\.html$/.test(pathname)) continue;
+    if (origin !== SITE_ORIGIN || !/^\/(?:(?:thuong-hieu|gia-dung|tivi)\/[a-z0-9-]+|san-pham\/trang-\d+)\.html$/.test(pathname)) continue;
     const path = join(repositoryRoot, pathname.slice(1));
     if (files.has(path)) continue;
     const html = await readExisting(path);
@@ -467,9 +508,17 @@ const writeAtomically = async (path, content) => {
 export const runGeneration = async () => {
   const state = await readSyncState(dataDirectory);
   const allProducts = await fetchPublicProducts({ configPath });
+  // A retired model still owns its URL. Resolve an ID change before generating another.
+  const identityKey = p => JSON.stringify([p.brand, p.model].map(v => v.trim().toUpperCase()));
+  const identities = new Map([...state.previous].map(([id, p]) => [identityKey(p), id]));
   for (const product of allProducts) {
     if (!product.isActive || product.stockStatus === 'hidden') continue;
     assertIdentity(product, state.previous.get(product.id));
+    const key = identityKey(product);
+    if (identities.has(key) && identities.get(key) !== product.id) {
+      throw new Error('Duplicate brand/model: ' + identities.get(key) + ' and ' + product.id);
+    }
+    identities.set(key, product.id);
     if (!isIndexableProduct(product)) throw new Error('Invalid public product: ' + product.id);
     reconcileProduct(product);
   }

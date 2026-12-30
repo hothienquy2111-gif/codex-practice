@@ -19,7 +19,7 @@
     <!-- Google Analytics placeholder: replace G-XXXXXXXXXX before public tracking -->
     <!-- Google Search Console placeholder: add verification meta tag here after verifying the site. -->
     <link rel="stylesheet" href="styles.css" />
-    <link rel="stylesheet" href="admin.css?v=appliances2" />
+    <link rel="stylesheet" href="admin.css?v=pricing1" />
     <link rel="stylesheet" href="ai/queue.css?v=combined2" />
   </head>
   <body class="admin-page">
@@ -382,7 +382,12 @@
             <div class="admin-field"><label for="product-id">Mã sản phẩm</label><input id="product-id" name="id" placeholder="Tự tạo từ hãng, model, kích thước" /></div>
             <div class="admin-field"><label for="product-condition">Tình trạng</label><input id="product-condition" name="condition" /></div>
             <div class="admin-field"><label for="product-warranty">Bảo hành</label><input id="product-warranty" name="warranty" /></div>
-            <div class="admin-field"><label for="product-old-price">Giá gạch</label><input id="product-old-price" name="oldPrice" /></div>
+            <div class="admin-field"><label for="product-old-price">Giá tham chiếu (đ)</label><input id="product-old-price" name="oldPrice" inputmode="numeric" /></div>
+            <div class="admin-field"><label for="reference-kind">Căn cứ giá</label>
+              <select id="reference-kind" name="referenceKind"><option value="">Không công bố</option><option value="market">Giá niêm yết thị trường</option><option value="store">Giá bán trước đây tại Anh Minh</option></select>
+            </div>
+            <div class="admin-field"><label for="reference-url">Nguồn giá niêm yết</label><input type="url" id="reference-url" name="referenceUrl" placeholder="https://" /></div>
+            <div class="admin-field"><label for="reference-date">Ngày kiểm chứng</label><input type="date" id="reference-date" name="referenceDate" /></div>
             <div class="admin-field"><label for="product-price">Giá bán</label><input id="product-price" name="price" required /></div>
             <div class="admin-field"><label for="product-badge">Badge</label><input id="product-badge" name="badge" /></div>
             <div class="admin-field" data-product-form-field="category-sticker"><label for="product-category-sticker-mode">Tem loại sản phẩm</label><select id="product-category-sticker-mode" name="categoryStickerMode"><option value="auto">Tự động theo loại tivi</option><option value="new">Tivi mới</option><option value="used">Tivi cũ</option><option value="none">Không hiển thị tem loại</option></select></div>
@@ -519,8 +524,8 @@
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="supabase-config.js"></script>
     <script src="admin-supabase-client.js"></script>
-    <script src="/assets/v3/product-card.js?v=import14"></script>
+    <script src="/assets/v3/product-card.js?v=pricing1"></script>
     <script src="/assets/v3/appliances.js?v=2"></script>
-    <script src="admin.js?v=appliances3" defer></script>
+    <script src="admin.js?v=pricing1" defer></script>
   </body>
 </html>

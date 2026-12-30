@@ -2002,7 +2002,7 @@
                   <td>${escapeHtml(product.brand || 'Chưa có hãng')}</td>
                   <td>${escapeHtml(productSpec)}</td>
                   <td>${escapeHtml(categoryLabel)}</td>
-                  <td class="admin-product-table__price">${escapeHtml(product.price || 'Chưa có giá')}</td>
+                  <td class="admin-product-table__price">${escapeHtml(product.price || 'Chưa có giá')}${window.AnhMinhCard.referenceHtml(product)}</td>
                   <td>
                     <span class="admin-table-status ${product.is_active ? 'is-active' : 'is-hidden'}">${product.is_active ? 'Hiển thị' : 'Ẩn'}</span>
                     ${product.stock_status || product.stockStatus ? `<span class="admin-table-status admin-table-status--stock admin-status--${escapeHtml(getProductStockStatus(product.stock_status || product.stockStatus))}">${escapeHtml(getProductStockStatusLabel(product.stock_status || product.stockStatus))}</span>` : ''}
@@ -2069,7 +2069,7 @@
       if (current()) dispose = setup(root, client, authorized);
       const queue = document.querySelector('[data-import-queue]');
       if (current() && queue) {
-        import('./ai/queue.mjs?v=appliances3').then(({ mount }) => {
+        import('./ai/queue.mjs?v=pricing1').then(({ mount }) => {
           if (current()) disposeQueue = mount(queue, client, authorized, loadProducts);
         }).catch(() => {
           if (current()) queue.querySelector('p').textContent = 'Không thể tải hàng chờ. Đang khóa nhập liệu.';
@@ -2950,6 +2950,7 @@
     currentProductImages = sourceImages.filter((image) => image !== currentMainImage);
     galleryItems = currentProductImages.map((url) => makeGalleryItem({ url }));
     dom.form?.reset();
+    if(dom.form)dom.form.dataset.referenceBaseline='';
     showMessage(dom.formMessage, '');
     clearOverviewPreview();
     clearSpecificationPreview();
@@ -2991,6 +2992,10 @@
       form.condition.value = product.condition || '';
       form.warranty.value = product.warranty || '';
       form.oldPrice.value = product.old_price || product.oldPrice || '';
+      form.referenceKind.value = product.price_reference?.kind || '';
+      form.referenceDate.value = product.price_reference?.checked || '';
+      form.referenceUrl.value = '';
+      form.dataset.referenceBaseline = referenceSignature(form);
       form.price.value = product.price || '';
       form.badge.value = product.badge || '';
       form.sortOrder.value = product.sort_order ?? getNextProductSortOrder(product.type);
@@ -3469,6 +3474,8 @@
     duplicate.id = generateUniqueProductId(duplicate.brand, duplicate.model, normalizedNewSize);
     duplicate.price = newPrice;
     duplicate.old_price = newOldPrice || '';
+    delete duplicate.price_reference;
+    delete duplicate.price_updated_at;
     duplicate.image = source.image || '';
     duplicate.images = Array.isArray(source.images) ? [...source.images] : [];
     duplicate.stock_status = 'available';
@@ -3538,6 +3545,7 @@
     }
   };
 
+  const referenceSignature = form => JSON.stringify([form.oldPrice.value,form.referenceKind.value,form.referenceDate.value,form.referenceUrl.value]);
   const buildProduct = (form, imageData) => {
     const selectedStickerAsset = getStickerAssetByPromoValue(form.promoStickerMode?.value);
     const promoStickerMode = getPromoStickerMode(form.promoStickerMode?.value);
@@ -3583,6 +3591,23 @@
       mergeHomeSpecs(form,product);
     } else {
       product.category_sticker_mode = getCategoryStickerMode(form.categoryStickerMode?.value);
+    }
+    if (form.dataset.referenceBaseline===referenceSignature(form)) {
+      // A normal edit must not resurrect a stale reference or require its private evidence.
+      delete product.old_price;
+    } else if (form.referenceKind.value && product.old_price) {
+      const kind=form.referenceKind.value;
+      const amount=window.AnhMinhCard.priceAmount(product.old_price);
+      const sale=window.AnhMinhCard.priceAmount(product.price);
+      const source=form.referenceUrl.value.trim();
+      const checked=kind==='store'?new Date(Date.now()+7*3600000).toISOString().slice(0,10):form.referenceDate.value;
+      if (!amount || !sale || amount<=sale || !window.AnhMinhCard.reference({...product,price_reference:{kind,checked}}))
+        throw new Error('Giá tham chiếu phải cao hơn giá bán và có ngày kiểm chứng trong 30 ngày qua.');
+      if (kind==='market'&&!/^https:\/\/[a-z0-9.-]+\.[a-z]{2,}\/[^\s?#@<>]+$/i.test(source))
+        throw new Error('Cần đường dẫn HTTPS đến sản phẩm niêm yết, không kèm tham số.');
+      product.price_reference={kind,checked,model:product.model,amount,...(kind==='market'?{source}:{})};
+    } else {
+      product.price_reference=null;
     }
     return product;
   };

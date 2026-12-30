@@ -22,7 +22,7 @@ test('scheduled sync evolves independently of the pinned V3 release', async t =>
     }
     return stableHash(hashes);
   };
-  for (const path of ['scripts/seo', 'scripts/v3/shell.mjs', 'assets/v3/product-card.js', 'index.html', 'sitemap.xml',
+  for (const path of ['scripts/seo', 'scripts/v3/shell.mjs', 'assets/v3/product-card.js', 'assets/v3/appliances.js', 'index.html', 'sitemap.xml',
     'data/seo/products.generated.json', 'data/seo/products.release-v3.json', 'data/seo/product-url-map.generated.json']) {
     await cp(join(repositoryRoot, path), join(root, path), { recursive: true });
   }
@@ -56,8 +56,16 @@ test('scheduled sync evolves independently of the pinned V3 release', async t =>
   });
   await t.test('02: Hisense price changes without refreshing history', async () => {
     target.price = '3.123.000';
+    target.old_price = '3.500.000';
+    target.price_reference = {kind:'market',checked:new Date().toISOString().slice(0,10),source:'https://example.org/not-public'};
     await runGeneration();
     assert.match(await page(target.id), /3\.123\.000/);
+    const html = await page(target.id);
+    assert.match(html, /am-discount">-11%/);
+    assert.match(html, /"price":\s*3123000\b/);
+    assert.doesNotMatch(html, /not-public|"price":\s*3500000\b/);
+    delete target.price_reference;
+    delete target.old_price;
     assert.deepEqual((await json('products.release-v3')).products.map(p => p.price), original.map(p => p.price));
   });
   await t.test('03: simultaneous changes propagate to linked cards', async () => {
@@ -73,15 +81,25 @@ test('scheduled sync evolves independently of the pinned V3 release', async t =>
     rows.push(fixture(0));
     await runGeneration();
     assert.match(await page('fixture-0'), /FIX-0/);
+    rows.push({ ...target, id: 'new-id-same-model' });
+    await assert.rejects(runGeneration, /Duplicate brand\/model/);
+    rows.pop();
     assert.deepEqual(await validateProductSeo({ root }), []);
   });
   await t.test('05: washer and refrigerator have no TV size hubs or TV warranty', async () => {
     for (const [type, size] of [['Máy giặt', '10 kg'], ['Tủ lạnh', '400 lít']]) {
       for (let i = 0; i < 3; i++) {
         const p = fixture(rows.length);
-        rows.push({ ...p, category: 'san-pham-gia-dinh', type, subcategory: type, size,
+        rows.push({ ...p, category: 'san-pham-gia-dinh', type, subcategory: type==='Máy giặt'?'may-giat':'tu-lanh', size,
           full_name: type + ' ' + p.model, description: type + ' ' + size + ' ' + p.model });
       }
+    const last = rows.at(-1);
+    last.full_name += 'X';
+    await assert.rejects(runGeneration, /Appliance model missing/);
+    last.full_name = last.full_name.slice(0,-1);
+    last.test_only = true;
+    await assert.rejects(runGeneration, /Test product/);
+    delete last.test_only;
     }
     await runGeneration();
     assert.doesNotMatch(await read('sitemap-product-hubs.xml'), /10-kg|400-lit/);
@@ -160,7 +178,7 @@ test('scheduled sync evolves independently of the pinned V3 release', async t =>
   });
   await t.test('15: only SEO artifacts, no transactional actions or Admin files', async () => {
     assert.doesNotMatch(await page(target.id), /add-to-cart|data-checkout|data-quick-order|BuyAction/);
-    const allowed = /^(?:san-pham|thuong-hieu|tivi|assets|data|scripts|index\.html|sitemap(?:-products|-product-hubs)?\.xml|product-url-map\.js|supabase-config\.js)$/;
+    const allowed = /^(?:san-pham|thuong-hieu|gia-dung|tivi|assets|data|scripts|index\.html|sitemap(?:-products|-product-hubs)?\.xml|product-url-map\.js|supabase-config\.js)$/;
     assert.deepEqual((await readdir(root)).filter(name => !allowed.test(name)), []);
   });
 });

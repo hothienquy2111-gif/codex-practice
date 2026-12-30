@@ -866,7 +866,8 @@
     const warranty = String(getProductValue(product, ['warranty', 'badge']) || '').trim();
     const stockStatus = String(getProductValue(product, ['stock_status', 'stockStatus', 'availability', 'inventory_status']) || '').trim();
     const price = getProductValue(product, ['price', 'salePrice', 'sale_price', 'sellingPrice', 'selling_price', 'finalPrice', 'final_price']);
-    const oldPrice = getProductValue(product, ['old_price', 'oldPrice', 'compareAtPrice', 'compare_at_price', 'originalPrice', 'original_price']);
+    const reference = window.AnhMinhCard?.reference?.(product);
+    const oldPrice = reference?.compare || '';
     const images = getProductValue(product, ['images']);
     const image = String(getProductValue(product, ['image', 'image_url', 'imageUrl', 'thumbnail', 'thumbnail_url']) || (Array.isArray(images) ? images[0] : '') || '').trim();
     const featuresText = stringifyProductInfo([
@@ -900,6 +901,7 @@
       priceText: formatPriceNumberForChatbot(price),
       invalidPrice: Boolean(price !== '' && price !== null && price !== undefined && !parseVietnamesePriceToNumber(price)),
       oldPriceNumber: parseVietnamesePriceToNumber(oldPrice),
+      price_reference: reference ? product.price_reference : null,
       oldPriceText: oldPrice ? formatPriceNumberForChatbot(oldPrice) : '',
       image,
       detailUrl: '',
@@ -973,6 +975,7 @@
       priceText: primary.priceText,
       invalidPrice: primary.invalidPrice,
       oldPriceNumber: primary.oldPriceNumber,
+      price_reference: primary.price_reference,
       oldPriceText: primary.oldPriceText,
       image: primary.image || secondary.image,
       href: primary.href || secondary.href,
@@ -3274,8 +3277,9 @@
         ? `<img src="${escapeHtml(image)}" alt="${escapeHtml(name)}" loading="lazy" decoding="async">`
         : '<span class="am-chatbot-product-placeholder" aria-hidden="true">TV</span>';
       const detailButton = href ? `<a class="am-chatbot-product-detail" href="${escapeHtml(href)}">Xem chi tiết</a>` : '';
-      const oldPrice = product.oldPriceNumber ? formatPriceNumberForChatbot(product.oldPriceNumber) : '';
-      const oldPriceHtml = oldPrice ? `<span class="am-chatbot-product-old-price">Giá cũ: ${escapeHtml(oldPrice)}</span>` : '';
+      const oldPriceHtml = window.AnhMinhCard?.referenceHtml?.({
+        price:product.priceNumber, old_price:product.oldPriceNumber, price_reference:product.price_reference
+      }) || '';
       return `<article class="am-chatbot-product-card"><div class="am-chatbot-product-thumb">${imageHtml}</div><div class="am-chatbot-product-info"><strong>${escapeHtml(name)}</strong><span class="am-chatbot-product-meta">${escapeHtml(meta || 'Sản phẩm tivi')}</span><span class="am-chatbot-product-price">${escapeHtml(product.priceText || product.price || 'Giá đang cập nhật')}</span>${oldPriceHtml}<p>${escapeHtml(reason)}</p>${detailButton}</div></article>`;
     }).join('')}</div>`;
   };

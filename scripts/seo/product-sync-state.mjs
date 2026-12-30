@@ -10,6 +10,12 @@ export function assertIdentity(current, previous, retired = false) {
     || (!isHome(current) && !current.conditionType) || current.priceStatus === 'missing')) {
     throw new Error('Incomplete catalog record: ' + current.id);
   }
+  if (!retired && isHome(current)) {
+    const model = current.model.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    if (!new RegExp('(?:^|[^a-z0-9])' + model + '(?![a-z0-9])', 'i').test(current.fullName)) {
+      throw new Error('Appliance model missing from title: ' + current.id);
+    }
+  }
   if (previous && ['brand', 'model'].some(key =>
     previous[key].trim().toUpperCase() !== current[key].trim().toUpperCase())) {
     throw new Error('Identity changed: ' + current.id);
