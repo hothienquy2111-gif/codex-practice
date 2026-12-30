@@ -12,11 +12,15 @@ function input(p,label,type='search'){
 }
 
 const states = {
- PREPARED:'Chờ duyệt', AUTHORIZED:'Đã duyệt', CREATED_INACTIVE:'Đã nhập ẩn',
+ PREPARED:'Chờ duyệt', AUTHORIZED:'Đã duyệt — Chờ phát hành', CREATED_INACTIVE:'Đã nhập ẩn',
  PUBLISHED:'Đã phát hành', WITHDRAWN:'Đã thu hồi', REJECTED:'Đã từ chối'
 }
 const categories = {'tu-lanh':'Tủ lạnh','may-giat':'Máy giặt','dieu-hoa':'Điều hòa','do-gia-dung':'Đồ gia dụng'}
 const errors = {
+ FRESH_MFA:'Cần xác thực lại. Chọn Tiếp tục phát hành cả lô.',
+ RECEIPT:'Chưa xác minh được biên nhận và sản phẩm công khai.',
+ TEMPORARY:'Tạm thời không truy cập được ảnh. Tiếp tục từ điểm đã lưu.',
+ HASH:'Ảnh không khớp mã kiểm tra.',OVERWRITE:'Ảnh đích đã tồn tại và không khớp.',
  STALE:'Hồ sơ đã thay đổi hoặc chưa đủ điều kiện. Hãy tải lại.',
  FORBIDDEN:'Cần tài khoản chủ cửa hàng, PIN hợp lệ và Authenticator đã đăng ký.',
  PRODUCTION_IMPORT_DISABLED:'Máy chủ đang khóa nhập liệu.',
@@ -206,14 +210,16 @@ export function mount(host,client,authorized,refresh){
   return ''
  }
  async function finish(list,summary='',pricesChanged=false){
-  let done=0,images=0,retries=0
+  let done=0,images=0,retries=0,current=''
   const failures=[],start=performance.now()
-  const progress=()=>notify(summary+'Phát hành '+done+'/'+list.length+' · '+images+' ảnh · '+Math.floor((performance.now()-start)/1000)+' giây · '+retries+' lần thử lại'+(failures.length?' · '+failures.join('; '):''))
+  const progress=()=>notify(summary+'Phát hành '+done+'/'+list.length+' · '+current+' · '+images+' ảnh · '+Math.floor((performance.now()-start)/1000)+' giây · '+retries+' lần thử lại'+(failures.length?' · '+failures.join('; '):''))
   const timer=setInterval(progress,1000)
   try{
    for(const t of list){
     if(closed)return
     let uploaded=0
+    current=t.model
+    progress()
     try{
      for(let step=0;step<=t.total;step++){
       let r
@@ -229,13 +235,16 @@ export function mount(host,client,authorized,refresh){
       }
       const count=r.state==='PUBLISHED'?t.total:r.uploaded
       images+=Math.max(0,count-uploaded);uploaded=count
-      if(r.state==='PUBLISHED'){done++;break}
+      if(r.state==='PUBLISHED'){
+       if(r.receipt?.item!==t.id||r.receipt.rev!==t.rev||!r.receipt.product_id||!r.receipt.approval)throw Error('RECEIPT')
+       done++;break
+      }
       if(r.state!=='AUTHORIZED'||step===t.total)throw Error('UNAVAILABLE')
      }
      progress()
     }catch(e){
-     failures.push(t.model+': '+(errors[e.message]||'Cần kiểm tra ảnh'))
-     if(!['DUPLICATE','STALE','HASH','OVERWRITE'].includes(e.message))throw e
+     failures.push(t.model+': '+(errors[e.message]||(/^[A-Z_]{2,40}$/.test(e.message)?e.message:errors.UNAVAILABLE)))
+     if(['TOKEN','FORBIDDEN','PRODUCTION_IMPORT_DISABLED','RATE','FRESH_MFA','APPROVAL'].includes(e.message)||!navigator.onLine)break
     }
    }
   }finally{
@@ -247,6 +256,13 @@ export function mount(host,client,authorized,refresh){
    }
   }
   notify(summary+'Đã phát hành '+done+'/'+list.length+'. '+images+' ảnh · '+Math.round(performance.now()-start)+' ms. '+failures.join('; '))
+ }
+ async function continueJob(t,single=false){
+  const plan=await call('recovery',{approval:t.approval})
+  const pending=plan.rows.filter(v=>!single||v.id===t.id&&v.rev===t.rev)
+  if(!pending.length)return load()
+  if(plan.renew)return approval(pending.map(v=>({...v,kind:'new'})),false,t.approval)
+  await finish(pending)
  }
  async function recover(){
   await load()
@@ -303,15 +319,19 @@ export function mount(host,client,authorized,refresh){
   else el(dialog,'p','Chỉ đổi giá bán. Giá tham chiếu giữ nguyên: '+(referenceText({...t,price:t.proposed})||'không hiển thị'))
   for(const entry of detail.history)el(dialog,'p',(entry.action==='APPLIED'?'Đã cập nhật':'Đã hoàn tác')+' · '+new Date(entry.at_time).toLocaleString('vi-VN')+' · Biên nhận '+entry.approval)
  }
- async function approval(chosen,undo=false){
-  if(!undo&&blocked(chosen))return notify(blocked(chosen))
+ async function approval(chosen,undo=false,renew=null){
+  if(!renew&&!undo&&blocked(chosen))return notify(blocked(chosen))
   const editors=new Map()
-  const multiple=chosen.length>1||(!undo&&chosen.some(t=>t.suggestion))
+  const multiple=!!renew||chosen.length>1||(!undo&&chosen.some(t=>t.suggestion))
   const price=chosen.every(t=>t.kind==='price')
   const mixed=!price&&chosen.some(t=>t.kind==='price')
   const title=mixed?'Duyệt nhập mới và cập nhật giá':undo?'Hoàn tác giá':price?'Duyệt và cập nhật':submitText
   modal(title+' · '+chosen.length+' sản phẩm')
   for(const t of chosen){
+   if(renew){
+    el(dialog,'p',t.model+' · '+money(t.price)+(t.listAmount?' · Niêm yết '+money(t.listAmount.toLocaleString('vi-VN')):'')+' · bản '+t.rev)
+    continue
+   }
    if(!undo&&t.suggestion){
     el(dialog,'p',t.model+' · '+money(t.price)+' · '+suggestionText(t))
     editors.set(t.id,listEditor(t))
@@ -330,17 +350,18 @@ export function mount(host,client,authorized,refresh){
   if(editors.size)label.append(' Tôi xác lập các giá niêm yết đã kiểm tra ở trên là giá thực tế của Anh Minh Store, không phải giá bán trước đây.')
   const request=action(dialog,'Tạo yêu cầu xác thực',async()=>{
    if(!rights.checked||!chosen.length)return
-   const selection=chosen.map(t=>{
+   const entries=chosen.map(t=>{
     const item=t.kind==='price'?{kind:'price',id:t.id,stamp:t.stamp}:{kind:'new',...ref(t)}
     const editor=editors.get(t.id)
     return editor?{...item,established:true,listAmount:editor.read()}:item
    })
-   if(selection.some(s=>s.established&&!s.listAmount))return notify('Kiểm tra lại giá niêm yết.')
+   if(entries.some(s=>s.established&&!s.listAmount))return notify('Kiểm tra lại giá niêm yết.')
    for(const e of editors.values())e.field.disabled=true
    rights.disabled=true
    let q
    try{
-    q=multiple?await call('selection-challenge',{confirmed:true,selection}):price?await call('update-challenge',{selection:chosen.map(({id,stamp})=>({id,stamp})),confirmed:true,action:undo?'REVERTED':'APPLIED'}):await call('challenge',{selection:chosen.map(ref),rights:true,intent:'publish-v1'})
+    if(renew)q=await call('renew-challenge',{approval:renew,confirmed:true,selection:chosen.map(ref)})
+    else q=multiple?await call('selection-challenge',{confirmed:true,selection:entries}):price?await call('update-challenge',{selection:chosen.map(({id,stamp})=>({id,stamp})),confirmed:true,action:undo?'REVERTED':'APPLIED'}):await call('challenge',{selection:chosen.map(ref),rights:true,intent:'publish-v1'})
    }catch(error){
     for(const e of editors.values())e.field.disabled=false
     rights.disabled=false
@@ -358,18 +379,18 @@ export function mount(host,client,authorized,refresh){
     const value=code.value;code.value=''
     const result=await call(!multiple&&price?'update-confirm':'approve-batch',{id:q.id,manifest:q.manifest,code:value})
     confirm.disabled=true
-    selection.clear()
-    clean()
     if(result.session?.refresh_token){
      const {error}=await client.auth.setSession(result.session)
-     if(error)throw Error('TOKEN')
+     if(error){clean();await load();throw Error('TOKEN')}
     }
+    selection.clear()
+    clean()
     if(multiple){
      const outcomes=new Map(result.outcomes.map(r=>[r.id,r.state]))
      const publish=chosen.filter(t=>t.kind==='new'&&outcomes.get(t.id)==='AUTHORIZED')
      const applied=chosen.filter(t=>t.kind==='price'&&outcomes.get(t.id)==='APPLIED')
      const failed=chosen.filter(t=>outcomes.get(t.id)==='STALE')
-     const summary='Biên nhận '+result.receipt+' · Đã cập nhật '+applied.length+' giá. '+(failed.length?'Cần đối soát: '+failed.map(t=>t.model).join(', ')+'. ':'')
+     const summary='Mã duyệt '+result.receipt+' · Đã cập nhật '+applied.length+' giá. '+(failed.length?'Cần đối soát: '+failed.map(t=>t.model).join(', ')+'. ':'')
      if(publish.length)await finish(publish,summary,applied.length>0)
      else {await load();if(applied.length)await refresh();notify(summary)}
     }else if(price){
@@ -489,6 +510,8 @@ export function mount(host,client,authorized,refresh){
   actions.replaceChildren()
   const chosen=[...selection.values()]
   if(tab==='done')return
+  const jobs=new Map(rows.filter(t=>t.state==='AUTHORIZED'&&t.approval).map(t=>[t.approval,t]))
+  if(limit)for(const t of jobs.values())action(actions,'Tiếp tục phát hành cả lô'+(jobs.size>1?' · '+t.model:''),()=>continueJob(t),true)
   if(chosen.length)el(actions,'strong','Đã chọn '+chosen.length)
   action(actions,'Chọn tất cả hợp lệ',async()=>{
    const data=await call('eligible-selection',{search:search.value.trim(),filter:filter.value})
@@ -599,7 +622,8 @@ export function mount(host,client,authorized,refresh){
   action(tools,'Xem chi tiết',()=>detail(t))
   if(tab==='done')return
   const why=blocked([t])
-  action(tools,submitText,()=>approval([t]),true).disabled=!!why
+  if(t.state==='AUTHORIZED'&&t.approval&&limit)action(tools,'Tiếp tục phát hành',()=>continueJob(t,true),true)
+  else action(tools,submitText,()=>approval([t]),true).disabled=!!why
   action(tools,'Từ chối',async()=>{
    if(window.confirm('Từ chối '+t.model+'?'))await change('reject',t)
   }).disabled=t.state!=='PREPARED'
