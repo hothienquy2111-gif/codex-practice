@@ -375,7 +375,12 @@
     const brand = a.querySelector('span');
     const size = item.dataset.amSize || a.textContent.match(/\b\d{2,3}\s*inch/i)?.[0] || '';
     const title = [...a.childNodes].filter(node=>node!==brand).map(node=>node.textContent).join('').trim();
+    let cardHighlights;
+    if(item.dataset.amHighlights) {
+      try { cardHighlights=JSON.parse(item.dataset.amHighlights); } catch { /* Older pages fall back to the title. */ }
+    }
     const product = {
+      cardHighlights,
       fullName: title, brand: item.dataset.amBrand || brand?.textContent.trim(),
       model: item.querySelector('small, :scope > span')?.textContent.trim(),
       size, image: a.querySelector('img')?.getAttribute('src'), price: item.querySelector('strong')?.textContent.trim(),

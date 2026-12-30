@@ -400,6 +400,23 @@ body:has(.am-dialog[open]) {overflow:hidden}
 .am-card .am-in-stock {color:#176440;font-weight:650}
 .am-mini-benefits {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;margin:1px 0 2px}
 .am-mini-benefits span {display:flex;align-items:center;gap:4px;padding:5px 4px;min-height:28px;border:1px solid #ececee;background:#f8f8f9;border-radius:5px;font-size:11px;line-height:1.22;font-weight:600;color:#262628}
+@media(min-width:960px) and (max-width:1199px) {
+  :is(#tivi-cu,#tivi-moi) .used-tv-grid,.product-seo-main .product-seo-list {grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+.am-card-identity > span:first-child {text-transform:uppercase}
+.am-highlights {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}
+.am-card .am-highlights span {
+  display:flex;align-items:center;gap:5px;min-width:0;padding:5px;
+  background:#f6f6f7;color:#303033;border-radius:5px;font-size:12px;
+  font-weight:600;line-height:1.22;overflow-wrap:anywhere;
+}
+.am-card .am-highlights svg {width:15px;height:15px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linejoin:round;stroke-linecap:round}
+.am-card .am-highlights span:last-child:nth-child(odd) {grid-column:1/-1}
+.am-card .am-mini-benefits span {background:none;border:0;padding:2px 0;color:#55555b}
+@media(max-width:760px){
+  .am-card .am-highlights span {font-size:10px;padding:4px 3px;gap:3px}
+  .am-card .am-highlights svg {width:14px;height:14px}
+}
 .am-card-price {display:flex;flex-wrap:wrap;align-items:baseline;gap:3px 7px;margin-top:auto;padding-top:4px;color:#18181a}
 .am-card .am-card-price strong {display:inline;font-size:19px;line-height:1.15;color:inherit;overflow-wrap:anywhere}
 .am-card-new .am-card-price,.am-card-campaign .am-card-price {color:#b71924}
@@ -471,6 +488,10 @@ body:has(.am-dialog[open]) {overflow:hidden}
   #san-pham .am-actions a {font-size:12px;padding:8px}
 }
 @media(max-width:385px){
+  .am-card {--card-pad:6px}
+  .am-card .am-card-identity {grid-template-columns:minmax(30%,1fr) minmax(0,auto);gap:3px;font-size:10px}
+  .am-card .am-highlights span {gap:2px;padding-inline:2px}
+  .am-card .am-card-meta {font-size:11px;gap:3px 5px}
   .am-mini-benefits {grid-template-columns:100%}
   .am-mini-benefits span {min-height:22px}
   #san-pham .am-actions a {flex:1 1 100%}

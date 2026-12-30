@@ -27,6 +27,17 @@
     if (img.matches?.('img.am-card-logo')) img.replaceWith(document.createTextNode(img.alt.toUpperCase()));
   },true);
   const paths = {
+    resolution:'M3 9V4h5 M16 4h5v5 M21 15v5h-5 M8 20H3v-5 M8 9h8v6H8z',
+    panel:'M3 4h18v13H3z M8 21h8 M12 17v4 M14 7l-5 7 M18 7l-5 7',
+    rate:'M2 12h5l3-9 4 18 3-9h5',
+    picture:'M3 4h18v16H3z M3 17l6-6 4 4 3-3 5 5 M15 8h1',
+    audio:'M3 9h4l5-5v16l-5-5H3z M16 8q4 4 0 8 M19 5q6 7 0 14',
+    os:'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z',
+    gaming:'M8 5h8q4 0 5 6l1 6q-1 5-6-1H8q-5 6-6 1l1-6q1-6 5-6z M6 10h4 M8 8v4 M15 11h.5 M18 9h.5',
+    ai:'M5 5h14v14H5z M9 9h6v6H9z M9 2v3 M15 2v3 M9 19v3 M15 19v3 M2 9h3 M2 15h3 M19 9h3 M19 15h3',
+    door:'M4 3h16v18H4z M4 7h16 M8 5h1 M12 10a4 4 0 1 0 .1 0z',
+    energy:'M13 2L4 14h7l-1 8 10-13h-8z',
+    settings:'M3 7h5m4 0h9 M3 17h9m4 0h5 M8 5h4v4H8z M12 15h4v4h-4z',
     message:'M3 21l1.4-4.2A9 9 0 1 1 7.2 19.6z',
     pin:'M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0z M15 10a3 3 0 1 1-6 0 3 3 0 1 1 6 0',
     repeat:'M16 2l4 4-4 4 M20 6H7a4 4 0 0 0-4 4v2 M8 22l-4-4 4-4 M4 18h13a4 4 0 0 0 4-4v-2',
@@ -76,6 +87,110 @@
     return heading+'<span class="am-pair"><del>'+format(r.compare)+'</del>'+badge+'</span>'+amount+'</span>';
   }
   const safeUrl = src => /^(?:https?:\/\/|\/(?!\/)|[a-z0-9][a-z0-9._-]*(?:[/?]|\.html)|#)/i.test(src || '') ? escape(src) : '';
+  // Only positive claims from named specification rows are eligible. Never scan the SEO copy.
+  const technologies = {
+    resolution: [ ['8K',/\b8k\b|7680\s*[x×]\s*4320/i], ['4K UHD',/\b4k\b|3840\s*[x×]\s*2160/i],
+      ['Full HD',/\b(?:full\s*hd|fhd)\b|1920\s*[x×]\s*1080/i], ['HD',/\bhd\b|1366\s*[x×]\s*768/i] ],
+    panel: [['QD-OLED',/\bqd[- ]?oled\b/i],['QD-Mini LED',/\bqd[- ]?mini[- ]?led\b/i],
+      ['Micro LED',/\bmicro[- ]?led\b/i],['Neo QLED',/\bneo\s*qled\b/i],['Mini LED',/\bmini[- ]?led\b/i],
+      ['OLED',/\boled\b/i],['QNED',/\bqned\b/i],['NanoCell',/\bnano\s*cell\b/i],
+      ['QLED',/\bqled\b/i],['Crystal UHD',/\bcrystal\s*uhd\b/i],['ULED',/\buled\b/i],['LED',/\bd?led\b/i]],
+    picture: [['Dolby Vision IQ',/\bdolby vision iq\b/i],['Dolby Vision',/\bdolby vision\b/i],
+      ['IMAX Enhanced',/\bimax enhanced\b/i],['HDR10+',/\bhdr\s*10\+/i],['HDR10',/\bhdr\s*10\b/i],['HLG',/\bhlg\b/i]],
+    audio: [['Dolby Atmos',/\bdolby atmos\b/i],['DTS Virtual:X',/\bdts virtual\s*:?\s*x\b/i],
+      ['Dolby Audio',/\bdolby audio\b/i],['AI Sound',/\bai sound\b/i],['DTS',/\bdts\b/i]],
+    os: [['Google TV',/\bgoogle (?:tv|tivi)\b/i],['Android TV',/\bandroid (?:tv|tivi)\b/i],
+      ['Tizen',/\btizen\b/i],['webOS',/\bwebos\b/i],['VIDAA',/\bvidaa\b/i],['Fire TV',/\bfire tv\b/i],['Coolita OS',/\bcoolita\b/i]],
+    gaming: [['VRR',/\bvrr\b/i],['HDMI 2.1',/\bhdmi\s*2\.1\b/i],['FreeSync',/\bfree\s*sync\b/i],
+      ['ALLM',/\ballm\b/i],['Game Mode',/\bgame mode\b|chế độ chơi game/i],['Độ trễ thấp',/độ trễ thấp|low latency/i]],
+    ai: [['AI Upscaling',/\bai upscal(?:e|ing)\b/i],['AI Picture',/\bai picture\b/i],
+      ['Bộ xử lý AI',/bộ xử lý .*?\bai\b|\bai processor\b/i],['XR Processor',/\bxr processor\b/i],
+      ['Crystal Processor',/\bcrystal processor\b/i],['4K X-Reality PRO',/4k x-reality pro/i]]
+  };
+  function specRows(specs) {
+    if (Array.isArray(specs)) return specs.flatMap(g=>Array.isArray(g?.rows)?g.rows:[]);
+    if (!specs || typeof specs!=='object') return [];
+    return Object.values(specs).flatMap(g=>g && typeof g==='object'
+      ?Object.entries(g).map(([label,value])=>({label,value})):[]);
+  }
+  function tvFacts(p) {
+    const evidence={}, rates=new Set();
+    for (const row of specRows(p.specifications)) {
+      const key=String(row?.label||'').trim().toLowerCase();
+      const value=String(row?.value??'').trim().replace(/\s+/g,' ');
+      if (!value || /không(?:\s|$)|chưa |tùy |tuỳ |so với|\b(?:no|not|without|false|unsupported)\b/i.test(value)) continue;
+      if (/^(nativehz|native refresh rate|tần số quét thực(?: tế)?|tần số quét gốc)$/.test(key)) {
+        const rate=value.match(/^([1-9]\d{1,3})\s*hz$/i);
+        if(rate) rates.add(rate[1]+' Hz');
+        continue;
+      }
+      const add=(group,s=value)=>{(evidence[group]??=[]).push(s)};
+      if (/^(resolution|độ phân giải(?: màn hình)?)$/.test(key)) add('resolution');
+      if (/^(dled|led nền)(?:,| |$)/i.test(key)) add('panel','LED');
+      if (/^(panel|backlight|tvtype|series|dòng sản phẩm|loại (?:tivi|màn hình)|công nghệ (?:màn hình|đèn nền)|đèn nền|tấm nền)$/.test(key)) add('panel');
+      if (/^(os|hệ điều hành|hệ điều hành, giao diện)$/.test(key)) add('os');
+      if (/^(hdr|picture|hình ảnh|công nghệ hình ảnh|xử lý hình ảnh|công nghệ hdr)$/.test(key)) add('picture');
+      if (/^(picture|processor|bộ xử lý|công nghệ hình ảnh|xử lý hình ảnh)$/.test(key)) add('ai',key==='bộ xử lý'?'Bộ xử lý '+value:value);
+      if (/^(audioformats|công nghệ âm thanh.*|âm thanh vòm|âm thanh|các công nghệ khác)$/.test(key)) add('audio');
+      if (/^(vrr|allm|gamemode|game mode|freesync|chế độ chơi game|hdmi 2\.1)$/.test(key) && /^(có|yes|true|hỗ trợ)$/i.test(value)) add('gaming',key==='gamemode'?'game mode':key);
+      if (/^(vrr|allm|gamemode|gaming|hdmi|cổng hdmi|cổng nhận hình ảnh, âm thanh|hình ảnh|công nghệ hình ảnh|chế độ chơi game|tính năng chơi game|tiện ích chơi game|freesync)$/.test(key)) add('gaming',/hdmi/.test(key)&&/^2\.1$/.test(value)?'HDMI 2.1':value);
+    }
+    const title=p.fullName||p.full_name||p.name||'';
+    if(title&&!/không |so với|thay vì|chưa |tương đương/i.test(title)){
+      for(const k of ['resolution','panel','os']) if(!evidence[k]) evidence[k]=[title];
+    }
+    const facts={};
+    if(rates.size===1) facts.rate=[...rates][0];
+    for(const [group,values] of Object.entries(evidence)){
+      const source=values.join(' | ');
+      if(group==='gaming') {
+        facts.gaming=technologies.gaming.filter(([,pattern])=>pattern.test(source)).map(([name])=>name);
+        continue;
+      }
+      const match=technologies[group].find(([,pattern])=>pattern.test(source));
+      if(match) facts[group]=match[0];
+    }
+    if(facts.panel==='LED' && title && !/không |so với|thay vì|chưa |tương đương/i.test(title)){
+      facts.panel=technologies.panel.find(([,pattern])=>pattern.test(title))?.[0] || facts.panel;
+    }
+    return facts;
+  }
+  function highlights(p,registry=globalThis.AMAppliances) {
+    if (p.category==='san-pham-gia-dinh'||p.subcategory) return applianceHighlights(p,registry);
+    const facts=tvFacts(p);
+    const games=facts.gaming||[];
+    const gaming=games.includes('FreeSync') || (games.length && parseInt(facts.rate,10)>=100)
+      || (games.includes('VRR') && games.includes('HDMI 2.1'));
+    const premium=/OLED|Mini LED|Micro LED|Neo QLED|QNED/.test(facts.panel);
+    const used=/cũ/i.test(p.type);
+    const priority=used?['resolution','panel','os','rate','picture','audio','ai']:
+      gaming?['rate','gaming','panel','resolution','picture','audio','ai','os']:
+      premium?['panel','rate','picture','audio','ai','resolution','os','gaming']:
+      facts.panel==='QLED'?['panel','resolution','picture','ai','rate','audio','os','gaming']:
+      ['resolution','os','panel','picture','audio','ai','rate','gaming'];
+    // Size and condition already occupy the identity row on used TVs.
+    return priority.flatMap(k=>k==='gaming'?games.slice(0,2).map(v=>[k,v]):facts[k]?[[k,facts[k]]]:[]).slice(0,used?2:4);
+  }
+  function applianceHighlights(p,registry) {
+    if(!registry)return [];
+    const {type,metric}=registry.info(p);
+    const choices=[];
+    for(const key of ['Kiểu cửa','Inverter',...(registry.fields[type]||[])]){
+      const raw=registry.value(p,key);
+      if(!registry.safe(raw)||String(raw).length>26||(key===registry.fields[type]?.[0]&&metric)||raw===metric||/^(không|không rõ|chưa xác nhận)$/i.test(raw))continue;
+      const value=/^có$/i.test(raw)?key:String(raw);
+      const text=key==='Khối lượng sấy'?'Sấy '+value:key==='Số cửa'&&/^\d+$/.test(value)?value+' cửa':value;
+      if(!choices.some(([,v])=>v===text))choices.push([/cửa|kiểu/.test(key)?'door':/inverter|điện/i.test(key)?'energy':'settings',text]);
+      if(choices.length===2)break;
+    }
+    return choices;
+  }
+  function highlightHtml(p,compact) {
+    const cached=Array.isArray(p.cardHighlights) && p.cardHighlights.every(pair=>Array.isArray(pair)
+      && Object.hasOwn(paths,pair[0]) && typeof pair[1]==='string' && pair[1].length<=26);
+    const items=(cached?p.cardHighlights:highlights(p)).slice(0,compact?2:4);
+    return items.length?'<div class="am-highlights">'+items.map(([k,v])=>'<span>'+icon(k)+escape(v)+'</span>').join('')+'</div>':'';
+  }
   function render(p, {href='', attrs='', classes='', compact=false, campaign=false, actions='', sticker=''} = {}) {
     const name = p.fullName || p.full_name || p.name || p.model || 'Sản phẩm';
     const home = p.category === 'san-pham-gia-dinh' || Boolean(p.subcategory);
@@ -100,7 +215,9 @@
       +'<div class="am-card-body"><div class="am-card-identity"><span>'+brandMarkup(p.brand)+'</span><span>'+escape(p.model)+'</span></div>'
       +'<h3 class="am-card-title" title="'+escape(name)+'">'+escape(name)+'</h3>'
       +(!compact?'<div class="am-card-meta">'+(p.size ? '<span>'+(home?'':icon('tv'))+escape(p.size)+'</span>':'')+(status ? '<span>'+escape(status)+'</span>':'')+'</div>':'')
+      +highlightHtml(p,compact)
       +(fresh && !compact?'<div class="am-mini-benefits"><span>'+icon('shield')+'Bảo hành '+escape(warranty)+'</span><span>'+icon('truck')+'Giao hàng tận nơi</span></div>':'')
+      +(!home && !compact && !fresh && warranty==='6 tháng' && status==='Màn mới'?'<div class="am-mini-benefits"><span>'+icon('shield')+'Bảo hành 6 tháng</span></div>':'')
       +'<div class="am-card-price"><strong>'+escape(price===null ? p.price || 'Liên hệ' : format(price))+'</strong>'+referenceHtml(p)+'</div>'
       +'</div>'+actions+'</'+tag+'>';
   }
@@ -139,7 +256,7 @@
     const raw=String(p.condition || '').trim();
     return /^(còn hàng|hết hàng|tạm hết hàng|sắp về)(?:$|\s*\([^<>]*\)$)/iu.test(raw) ? raw : '';
   }
-  const api = Object.freeze({ render, icon, priceAmount, reference, referenceHtml, brands, brandMarkup, warrantyFor, conditionFor, publicConditionFor, inventoryNote });
+  const api = Object.freeze({ render, icon, priceAmount, reference, referenceHtml, brands, brandMarkup, warrantyFor, conditionFor, publicConditionFor, inventoryNote, highlights, tvFacts });
   if (typeof module !== 'undefined') module.exports = api;
   else window.AnhMinhCard = api;
 })();
