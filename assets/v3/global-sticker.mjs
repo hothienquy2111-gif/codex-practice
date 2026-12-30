@@ -1,37 +1,94 @@
 const endpoint='https://urmpvtwmjsdptvhuains.supabase.co/functions/v1/global-sticker'
 const selector='.am-card > .am-card-media'
+export const defaults={x:100,y:0,scale:26,angle:45}
 const watched=new WeakMap()
-const sizes=new ResizeObserver(entries=>{
+const decoded=new WeakMap()
+const sizes=typeof ResizeObserver==='undefined'?null:new ResizeObserver(entries=>{
  for(const {target} of entries)position(target)
 })
-function position(media){
- const mark=watched.get(media)
- if(!mark)return
- const badge=media.querySelector('.am-card-badge')
- const free=media.clientWidth-(badge?badge.offsetLeft+badge.offsetWidth+5:0)-6
- const side=Math.floor(Math.min(108,media.clientWidth*.36,media.clientHeight*.55,free))
- mark.style.width=mark.style.height=Math.max(0,side)+'px'
+
+// The sliders describe travel within the free area, not the page or the original image.
+export function layout(w,h,ratio,settings,badge){
+ const {x,y,scale,angle}={...defaults,...settings}
+ const rad=angle*Math.PI/180,c=Math.abs(Math.cos(rad)),s=Math.abs(Math.sin(rad))
+ const u=Math.min(1,ratio),v=Math.min(1,1/ratio)
+ const bw=u*c+v*s,bh=u*s+v*c
+ const pad=Math.min(6,w*.035,h*.09)
+ const right=w-pad,bottom=h-pad
+ const bx=badge?badge.right+4:pad,by=badge?badge.bottom+4:pad
+ const fit=Math.max((right-bx)/bw,(bottom-by)/bh)
+ const size=Math.max(0,Math.min(w*scale/100,(right-pad)/bw,(bottom-pad)/bh,fit))
+ const width=size*bw,height=size*bh
+ const dx=Math.max(0,right-pad-width),dy=Math.max(0,bottom-pad-height)
+ let left=pad+dx*x/100,top=pad+dy*y/100
+ if(left<bx&&top<by){
+  if(bx+width<=right+1e-6&&(by+height>bottom+1e-6||bx-left<=by-top))left=bx
+  else top=by
+ }
+ return {left,top,width,height,dx,dy,pad,inkWidth:u*size,inkHeight:v*size}
 }
-export function paint(media,asset){
+
+// Scan alpha once per asset, preserving every non-transparent pixel and the source file.
+async function bounds(asset){
+ const image=new Image()
+ image.src='data:image/webp;base64,'+asset.data
+ await image.decode()
+ const w=image.naturalWidth,h=image.naturalHeight
+ if(!w||!h||Math.max(w,h)>1024)throw Error('DIMENSIONS')
+ const canvas=document.createElement('canvas')
+ canvas.width=w;canvas.height=h
+ const ctx=canvas.getContext('2d')
+ ctx.drawImage(image,0,0)
+ const bytes=ctx.getImageData(0,0,w,h).data
+ let l=w,t=h,r=-1,b=-1
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+  if(!bytes[4*(y*w+x)+3])continue
+  l=Math.min(l,x);r=Math.max(r,x);t=Math.min(t,y);b=Math.max(b,y)
+ }
+ if(r<0)throw Error('EMPTY')
+ return {image,l,t,w:r-l+1,h:b-t+1}
+}
+export function position(media){
+ const state=watched.get(media)
+ if(!state?.ratio)return
+ const {mark,ink,ratio,asset,editor}=state
+ const badge=media.querySelector('.am-card-badge')
+ const box=layout(media.clientWidth,media.clientHeight,ratio,asset,badge&&{
+  right:badge.offsetLeft+badge.offsetWidth,bottom:badge.offsetTop+badge.offsetHeight
+ })
+ const {left,top,width,height,inkWidth,inkHeight}=box
+ Object.assign(mark.style,{left:left+'px',top:top+'px',width:width+'px',height:height+'px'})
+ Object.assign(ink.style,{width:inkWidth+'px',height:inkHeight+'px',
+  transform:'translate(-50%,-50%) rotate('+asset.angle+'deg)'})
+ editor?.layout(mark,box)
+ return box
+}
+export async function paint(media,asset,editor){
  if(!media)return
  media.querySelectorAll(':scope > [data-am-promo]').forEach(node=>node.remove())
- sizes.unobserve(media)
+ sizes?.unobserve(media)
  watched.delete(media)
- if(!asset?.data||![0,45].includes(asset.angle)||!/^UklGR[\w+/=]+$/.test(asset.data))return
+ if(!asset?.data||!Number.isInteger(asset.angle)||Math.abs(asset.angle)>180||!/^UklGR[\w+/=]+$/.test(asset.data))return
  const mark=document.createElement('span')
  mark.dataset.amPromo=''
  mark.setAttribute('aria-hidden','true')
- Object.assign(mark.style,{position:'absolute',right:'6px',top:'6px',pointerEvents:'none',zIndex:'1',
-  display:'grid',placeItems:'center',overflow:'hidden'})
- // Fit the rotated bounding box, including asymmetric and pre-rotated artwork.
- const ink=document.createElement('span')
- const fraction=asset.angle===45?'70.7%':'100%'
- Object.assign(ink.style,{width:fraction,height:fraction,background:'center / contain no-repeat url("data:image/webp;base64,'+asset.data+'")',
-  transform:'rotate('+asset.angle+'deg)'})
+ Object.assign(mark.style,{position:'absolute',pointerEvents:editor?'auto':'none',zIndex:'1'})
+ const ink=document.createElement('canvas')
+ Object.assign(ink.style,{position:'absolute',left:'50%',top:'50%',pointerEvents:'none',maxWidth:'none',maxHeight:'none'})
+ const state={asset,mark,ink,editor}
+ watched.set(media,state)
+ if(!decoded.has(asset))decoded.set(asset,bounds(asset))
+ let src
+ try{src=await decoded.get(asset)}catch{editor?.error();return}
+ if(watched.get(media)!==state)return
+ const {image,l,t,w,h}=src
+ state.ratio=w/h
+ ink.width=w;ink.height=h
+ ink.getContext('2d').drawImage(image,l,t,w,h,0,0,w,h)
  mark.append(ink)
  media.append(mark)
- watched.set(media,mark)
- sizes.observe(media)
+ editor?.attach(mark)
+ sizes?.observe(media)
  position(media)
 }
 let started=false
@@ -53,13 +110,6 @@ export function start(){
    const response=await fetch(endpoint,{cache:'no-store',credentials:'omit',signal:AbortSignal.timeout(8000)})
    if(!response.ok)return
    const config=await response.json()
-   for(const key of ['tv','home']){
-    const asset=config[key]
-    if(!asset)continue
-    const img=new Image()
-    img.src='data:image/webp;base64,'+asset.data
-    try{await img.decode()}catch{delete config[key]}
-   }
    if(ticket!==generation)return
    current=config||{}
    document.querySelectorAll(selector).forEach(draw)
@@ -76,8 +126,8 @@ export function start(){
   for(const r of records){
    for(const node of r.removedNodes){
     if(node.nodeType!==1)continue
-    if(watched.has(node))sizes.unobserve(node)
-    node.querySelectorAll('.am-card-media').forEach(m=>sizes.unobserve(m))
+    if(watched.has(node))sizes?.unobserve(node)
+    node.querySelectorAll('.am-card-media').forEach(m=>sizes?.unobserve(m))
    }
    r.addedNodes.forEach(visit)
   }

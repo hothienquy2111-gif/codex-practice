@@ -67,7 +67,15 @@ export async function handle(req:Request){
    if(!['list','add','rename','replace','delete','apply'].includes(op))return reply({},400)
    if(['add','rename'].includes(op)&&(typeof args.name!=='string'||!args.name.trim()||args.name.length>80))return reply({},400)
    if(['add','replace'].includes(op)&&!await validWebp(args.data as string).catch(()=>false))return reply({},422)
-   if(op==='apply'&&(!Object.hasOwn(args,'id')||![0,45].includes(Number(args.angle))))return reply({},400)
+   if(op==='apply'){
+    const bounds={angle:[-180,180],x:[0,100],y:[0,100],scale:[10,65]}
+    if(!Object.hasOwn(args,'id'))return reply({},400)
+    for(const [key,[min,max]] of Object.entries(bounds)){
+     const n=args[key]
+     if(key!=='angle'&&n===undefined)continue // Older clients retain saved positioning.
+     if(typeof n!=='number'||!Number.isInteger(n)||n<min||n>max)return reply({},400)
+    }
+   }
   }
   const response=await fetch(base+'/rest/v1/rpc/am_sticker_v1',{method:'POST',headers:{
    apikey:service,Authorization:'Bearer '+service,'Content-Type':'application/json'},body:JSON.stringify({op,args})})

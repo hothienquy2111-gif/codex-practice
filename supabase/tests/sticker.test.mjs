@@ -7,6 +7,7 @@ Deno.test('one slot per stream, guarded replacement, library survives disable', 
  try{
   await db.exec('create role anon;create role authenticated;create role service_role;')
   await db.exec(Deno.readTextFileSync(new URL('../migrations/202612310001_global_sticker.sql',import.meta.url)))
+  await db.exec(Deno.readTextFileSync(new URL('../migrations/202612310002_sticker_position.sql',import.meta.url)))
   const rpc=async(op,args={})=>(await db.query('select public.am_sticker_v1($1,$2) result',[op,JSON.stringify(args)])).rows[0].result
   for(const role of ['anon','authenticated']){
    await db.exec('set role '+role)
@@ -25,8 +26,22 @@ Deno.test('one slot per stream, guarded replacement, library survives disable', 
    assert.equal((await rpc('active'))[scope]?.data,asset?.data)
   }
   await apply('home','C')
+  const set=async patch=>{
+   const {revision,id,version}=(await rpc('list')).scopes.home
+   return rpc('apply',{scope:'home',revision,id,version,angle:0,...patch})
+  }
+  await set({x:77,y:14,scale:39,angle:-137})
+  for(const invalid of [{angle:181},{angle:-181},{angle:0.5},{x:-1},{y:101},{scale:66}]){
+   await assert.rejects(set(invalid))
+  }
+  assert.equal((await rpc('active')).home.angle,-137)
+  await apply('home','B')
+  const {x,y,scale}= (await rpc('active')).home
+  assert.deepEqual([x,y,scale],[77,14,39])
+  await apply('home','C')
   for(const name of ['A','B','C',null,'A']){
    await apply('tv',name)
+   assert.equal((await rpc('active')).home.x,77)
    assert.equal((await rpc('active')).home.data,rows.find(row=>row.name==='C').data)
   }
   await assert.rejects(rpc('delete',rows.find(row=>row.name==='A')),/IN_USE/)
