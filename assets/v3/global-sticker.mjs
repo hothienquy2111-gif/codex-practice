@@ -1,5 +1,5 @@
 const endpoint='https://urmpvtwmjsdptvhuains.supabase.co/functions/v1/global-sticker'
-const selector='.am-card > .am-card-media'
+const deals='.dd31-card[data-sticker-id] > .dd31-media'
 export const defaults={x:100,y:0,scale:26,angle:45}
 const watched=new WeakMap()
 const decoded=new WeakMap()
@@ -91,24 +91,38 @@ export async function paint(media,asset,editor){
  sizes?.observe(media)
  position(media)
 }
+export function assignment(config,id,scope){
+ const override=config.items?.[id]
+ // A null asset is an explicit opt-out, not permission to fall back to the scope.
+ return override?.scope===scope?override:config[scope]
+}
 let started=false
-export function start(){
+export function start({dealsOnly=false}={}){
  if(started)return
  started=true
- let current={},generation=0,requested=false
+ const selector=dealsOnly?deals:'.am-card > .am-card-media, '+deals
+ let current={},generation=0,requested=false,lastCheck=0,checkTimer
  function draw(node){
   if(!node.isConnected)return
   const card=node.parentElement
   const scope=card.classList.contains('ap-card')?'home':'tv'
-  const item=current.items?.[card.dataset.stickerId]
-  const asset=item?.scope===scope?item:current[scope]
-  if(asset||node.querySelector('[data-am-promo]'))paint(node,asset)
+  const asset=assignment(current,card.dataset.stickerId,scope)
+  const prev=watched.get(node)?.asset
+  if(prev && node.querySelector('[data-am-promo]') &&
+    ['data','angle','x','y','scale'].every(key=>prev[key]===asset?.[key])){
+   sizes?.observe(node)
+   return
+  }
+  if(asset||prev||node.querySelector('[data-am-promo]'))paint(node,asset)
  }
- async function load(){
+ async function load(background=false){
   const ticket=++generation
   requested=true
-  current={}
-  document.querySelectorAll(selector).forEach(draw)
+  lastCheck=Date.now()
+  if(!background){
+   current={}
+   document.querySelectorAll(selector).forEach(draw)
+  }
   try{
    const response=await fetch(endpoint,{cache:'no-store',credentials:'omit',signal:AbortSignal.timeout(8000)})
    if(!response.ok)return
@@ -124,19 +138,29 @@ export function start(){
    document.querySelectorAll(selector).forEach(draw)
   }catch{ /* Public cards never depend on the promotion service. */ }
  }
+ // Admin on another device cannot broadcast to this tab. One timer covers all
+ // Deals and stops when the box is removed or the tab is hidden.
+ function checkDeals(){
+  clearTimeout(checkTimer)
+  checkTimer=undefined
+  if(document.hidden || !document.querySelector(deals))return
+  if(Date.now()-lastCheck>=60000)void load(true)
+  checkTimer=setTimeout(checkDeals,Math.max(1000,60000-(Date.now()-lastCheck)))
+ }
  function visit(node){
   if(node.nodeType!==1||node.hasAttribute('data-am-promo'))return
   const media=node.matches(selector)?[node]:node.querySelectorAll(selector)
   if(!media.length)return
   if(!requested)void load()
   else media.forEach(draw)
+  if(!checkTimer && Array.from(media).some(m=>m.matches(deals)))checkDeals()
  }
  new MutationObserver(records=>{
   for(const r of records){
    for(const node of r.removedNodes){
     if(node.nodeType!==1)continue
     if(watched.has(node))sizes?.unobserve(node)
-    node.querySelectorAll('.am-card-media').forEach(m=>sizes?.unobserve(m))
+    node.querySelectorAll('.am-card-media,.dd31-media').forEach(m=>sizes?.unobserve(m))
    }
    r.addedNodes.forEach(visit)
   }
@@ -145,4 +169,5 @@ export function start(){
  const refresh=()=>{if(requested)void load()}
  window.addEventListener('pageshow',e=>{if(e.persisted)refresh()})
  if('BroadcastChannel' in window)new BroadcastChannel('am-global-sticker').onmessage=refresh
+ document.addEventListener('visibilitychange',checkDeals)
 }

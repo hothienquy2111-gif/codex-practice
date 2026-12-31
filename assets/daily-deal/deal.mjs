@@ -92,17 +92,24 @@ function card({size,item,paused},preview) {
   const media=elem('div','dd31-media');
   const src=safeImage(item?.image);
   if (src) media.append(image(src,item.name||item.model,''));
-  root.append(media,elem('span','dd31-size',size+' inch'));
+  const sizeBadge=elem('span','dd31-size',size+' inch');
+  root.append(media);
   if (!renderable(item)||paused) {
-    root.append(elem('p','dd31-empty',paused?'Tạm ngừng':'Chưa có ưu đãi'));
+    root.append(sizeBadge,elem('p','dd31-empty',paused?'Tạm ngừng':'Chưa có ưu đãi'));
     return root;
   }
   root.dataset.productId=item.id;
+  root.dataset.stickerId=item.id;
   const identity=elem('div','dd31-identity');
   const logo=elem('span','');
   if(window.AnhMinhCard) logo.innerHTML=window.AnhMinhCard.brandMarkup(item.brand);
   else logo.textContent=item.brand;
-  identity.append(logo,elem('h3','',item.model));
+  identity.append(logo,elem('span','dd31-model',item.model));
+  const name=elem('h3','dd31-name',item.name?.trim() || item.model);
+  name.title=name.textContent;
+  if(new RegExp('(?:^|\\D)'+Number(size)+'\\s*(?:inch\\b|["″])','i').test(name.textContent)){
+    sizeBadge.classList.add('dd31-size-in-name');
+  }
   const p=elem('div','dd31-prices');
   p.append(elem('span','dd31-discount','GIẢM '+money(item.before-item.sale)),
     elem('strong','dd31-sale',money(item.sale)),elem('del','dd31-original',money(item.before)));
@@ -112,31 +119,135 @@ function card({size,item,paused},preview) {
   action.setAttribute('aria-label','Xem chi tiết '+item.model);
   action.append(elem('span','','→'));
   if (preview) { action.target='_blank'; action.rel='noopener'; }
-  root.append(identity,p,action);
+  root.append(identity,name,sizeBadge,p,action);
   return root;
+}
+const svgNS='http://www.w3.org/2000/svg';
+function surface(parent,cls,box) {
+  const svg=document.createElementNS(svgNS,'svg');
+  svg.setAttribute('viewBox',box);
+  svg.setAttribute('preserveAspectRatio','none');
+  svg.setAttribute('aria-hidden','true');
+  svg.classList.add('dd31-art',cls);
+  parent.append(svg);
+  return svg;
+}
+function motif(parent,id,transform='',variant='') {
+  const layer=document.createElementNS(svgNS,'g');
+  if(transform) layer.setAttribute('transform',transform);
+  const use=document.createElementNS(svgNS,'use');
+  use.setAttribute('href','/assets/daily-deal/living-deco.svg#'+id);
+  use.classList.add(id);
+  if(variant) use.classList.add(variant);
+  layer.append(use);
+  parent.append(layer);
+}
+
+// Overlay the original WebPs without transforming the bridge, skyline or fan geometry.
+function decorate(frame,head,sash,foot) {
+  const sky=surface(head,'dd31-water','0 0 2172 539');
+  const fan=surface(foot,'dd31-fan','0 0 2172 157');
+  for(const side of ['left','right']) {
+    const mirror=side==='right'?'translate(2172 0) scale(-1 1) ':'';
+    motif(sky,'deco-floating-wave',mirror,side);
+    motif(sky,'deco-wave-back',mirror,side);
+    motif(sky,'deco-water-reflection',mirror+'translate(46 371)',side);
+    motif(sky,'deco-water-reflection',mirror+'translate(219 382) scale(.71 .86)','far');
+    motif(sky,'deco-gold-star',mirror+'translate(36 35)','top-'+side);
+    motif(sky,'deco-gold-star',mirror+'translate(704 77) scale(.74)','arch-'+side);
+    motif(sky,'deco-gold-diamond',mirror+'translate(495 19)','rail-'+side);
+    motif(fan,'deco-wave-foot',mirror,side);
+    motif(fan,'deco-wave-foot-back',mirror,side);
+    motif(fan,'deco-gold-star',mirror+'translate(32 125)','bottom-'+side);
+    motif(fan,'deco-gold-diamond',mirror+'translate(585 140)','base-'+side);
+    motif(fan,'deco-gold-star',mirror+'translate(952 53) scale(.82)','fan-'+side);
+    motif(fan,'deco-gold-star',mirror+'translate(998 114) scale(.57)','inner-'+side);
+    motif(surface(sash,'dd31-wing-'+side,'0 0 84 34'),'deco-ribbon-wing');
+  }
+  for(let ray=-5;ray<=5;ray++) {
+    motif(fan,'deco-sun-ray','translate(1086 142) rotate('+(ray*16.3)+')','ray-'+Math.abs(ray));
+  }
+  const rail=elem('div','dd31-rail');
+  rail.setAttribute('aria-hidden','true');
+  const stroke=surface(rail,'dd31-trace','0 0 100 4');
+  motif(stroke,'deco-light-stroke');
+  frame.append(rail);
+  return stroke;
 }
 const seen=new WeakSet();
 const observers=new WeakMap();
-function motion(root,frame,grid) {
+function pagination(grid) {
+  const pages=elem('div','dd31-pages');
+  pages.role='group';
+  pages.setAttribute('aria-label','Vị trí ưu đãi');
+  const cards=[...grid.children];
+  // Two cards per view, snapping forward by one card.
+  const dots=cards.slice(0,-1).map((card,i)=>{
+    const dot=elem('button','');
+    dot.type='button';
+    dot.setAttribute('aria-label','Xem '+[card,cards[i+1]].map(n=>n.querySelector('.dd31-size').textContent).join(' và '));
+    dot.addEventListener('click',()=>grid.scrollTo({
+      left:card.offsetLeft-cards[0].offsetLeft,
+      behavior:animate()?'smooth':'instant'
+    }));
+    pages.append(dot);
+    return dot;
+  });
+  let active=0;
+  dots[0]?.setAttribute('aria-current','true');
+  grid.addEventListener('scroll',()=>{
+    if(!pages.offsetWidth)return;
+    const end=grid.scrollWidth-grid.clientWidth;
+    const index=Math.round(Math.max(0,Math.min(1,grid.scrollLeft/(end||1)))*(dots.length-1));
+    if(index===active)return;
+    dots[active].removeAttribute('aria-current');
+    dots[index].setAttribute('aria-current','true');
+    active=index;
+  },{passive:true});
+  // A two-line title can hide its size on narrow screens or after font loading.
+  const names=grid.querySelectorAll('.dd31-name');
+  const mobile=matchMedia('(max-width:620px)');
+  const titles=typeof ResizeObserver==='undefined'?null:new ResizeObserver(entries=>{
+    for(const {target} of entries){
+      target.nextElementSibling.classList.toggle('dd31-size-needed',target.scrollHeight>target.clientHeight+1);
+    }
+  });
+  function trackNames(){
+    titles?.disconnect();
+    if(mobile.matches)names.forEach(name=>titles?.observe(name));
+  }
+  trackNames();
+  mobile.addEventListener('change',trackNames);
+  return {pages,dispose(){
+    mobile.removeEventListener('change',trackNames);
+    titles?.disconnect();
+  }};
+}
+function motion(root,frame,grid,stroke) {
   const controller=new AbortController(), {signal}=controller;
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
   const cards=[...grid.children];
   let visible=false, touching=false, scrolling=false, settle, next, running=false;
-  const falls=new Map();
   function release(card) {
-    clearTimeout(falls.get(card));
-    falls.delete(card);
     card.classList.remove('dd31-crest');
   }
-  // One timer advances the wave; CSS owns the motion between crests.
+  grid.addEventListener('animationend',event=>{
+    if(event.animationName==='dd31-wave') release(event.target);
+    if(event.animationName==='dd31-enter' && event.target===cards.at(-1)) frame.classList.remove('dd31-arrive');
+  },{signal});
+  // Use the border's CSS iteration as the clock so card timers never drift into the fan phase.
+  const startWave=()=>{
+    clearTimeout(next);
+    if(running) next=setTimeout(()=>lift(0),1000);
+  };
+  stroke.addEventListener('animationstart',startWave,{signal});
+  stroke.addEventListener('animationiteration',startWave,{signal});
   function lift(i) {
     const card=cards[i];
     if(card.dataset.productId && !card.matches(':hover,:focus-within')) {
       card.classList.add('dd31-crest');
-      falls.set(card,setTimeout(()=>release(card),360));
     }
-    const last=i===cards.length-1;
-    next=setTimeout(()=>lift(last?0:i+1),last?8000-i*160:160);
+    if(i+1<cards.length) next=setTimeout(()=>lift(i+1),160);
   }
   function sync() {
     frame.classList.toggle('dd31-gesture',touching||scrolling);
@@ -149,9 +260,9 @@ function motion(root,frame,grid) {
         seen.add(root);
         frame.classList.add('dd31-arrive');
       }
-      next=setTimeout(()=>lift(0),950);
     } else {
       clearTimeout(next);
+      frame.classList.remove('dd31-arrive');
       cards.forEach(release);
     }
   }
@@ -186,20 +297,28 @@ export function draw(root, groups, {preview=false}={}) {
   brand.append(image('/assets/favicon-am-white-48.png','',''),elem('span','','Anh Minh Store'));
   const copy=elem('div','dd31-head-content');
   const title=elem('div','dd31-title');
-  title.append(elem('h2','','ƯU ĐÃI MỖI NGÀY'),elem('span','dd31-ribbon','5 DEAL MỖI NGÀY'));
+  const sash=elem('div','dd31-sash');
+  sash.append(elem('span','dd31-ribbon','5 DEAL MỖI NGÀY'));
+  title.append(elem('h2','','ƯU ĐÃI MỖI NGÀY'),sash);
   const clock=elem('div','dd31-countdown');
   const tick=countdown(clock);
   copy.append(title,clock);
-  head.append(brand,copy);
+
   const grid=elem('div','dd31-grid');
   grid.tabIndex=0;
   grid.setAttribute('aria-label','Năm nhóm kích cỡ Tivi mới');
   groups.forEach(group=>grid.append(card(group,preview)));
   const foot=elem('footer','dd31-footer');
   foot.setAttribute('aria-hidden','true');
-  frame.append(head,grid,foot);
+  const pager=pagination(grid);
+  frame.append(head,grid,pager.pages,foot);
+  const stroke=decorate(frame,head,sash,foot);
+  head.append(brand,copy);
   root.replaceChildren(frame);
   root.hidden=false;
-  if ('IntersectionObserver' in window) observers.set(root,motion(root,frame,grid));
+  // Share the storefront's sticker cache; Admin preview opts in only its Deal images.
+  import('../v3/global-sticker.mjs?v=targets1').then(m=>m.start({dealsOnly:preview})).catch(()=>{});
+  const stopMotion='IntersectionObserver' in window?motion(root,frame,grid,stroke):null;
+  observers.set(root,()=>{pager.dispose();stopMotion?.();});
   return tick;
 }
