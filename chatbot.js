@@ -1052,7 +1052,7 @@
             return chatbotCatalogCache;
           }
         } catch (error) {
-          console.warn('[AM AI] Không thể tải catalog active; chatbot dùng catalog đã publish trên trang.', { stage: 'catalog_load', message: error?.message || String(error) });
+          console.warn('[AM AI] Không thể tải catalog active; chatbot dùng catalog đã publish trên trang.', { stage: 'catalog_load' });
         }
       }
       chatbotCatalogCache = getAvailableProductsForChatbot();
@@ -3252,9 +3252,11 @@
   const renderActions = (actions = []) => {
     if (!actions.length) return '';
     return `<div class="am-chatbot-actions">${actions.map((action) => {
+      const target = window.AnhMinhCard.safeUrl(action.href,'contact');
+      if (!target) return '';
       const isZaloAction = action.zaloChoice || normalizeText(action.label).includes('zalo');
       const contactChoiceAttribute = action.contactChoice ? ` data-contact-choice="${escapeHtml(action.contactChoice)}"` : '';
-      return `<a class="am-chatbot-action-btn${action.primary ? ' am-chatbot-action-btn--primary' : ''}" href="${escapeHtml(action.href)}"${contactChoiceAttribute}${isZaloAction ? ' data-zalo-choice' : ''}>${escapeHtml(action.label)}</a>`;
+      return `<a class="am-chatbot-action-btn${action.primary ? ' am-chatbot-action-btn--primary' : ''}" href="${escapeHtml(target)}"${contactChoiceAttribute}${isZaloAction ? ' data-zalo-choice' : ''}>${escapeHtml(action.label)}</a>`;
     }).join('')}</div>`;
   };
 
@@ -3271,8 +3273,8 @@
       const size = product.sizeNumber ? `${product.sizeNumber} inch` : product.size;
       const meta = [product.brand, product.model, size, technology, product.type].filter(Boolean).join(' • ');
       const reason = product.reason || 'Phù hợp với nhu cầu bạn vừa hỏi.';
-      const href = product.detailUrl || product.href || createProductDetailUrl(product);
-      const image = product.image || '';
+      const href = window.AnhMinhCard.safeUrl(product.detailUrl || product.href) || window.AnhMinhCard.safeUrl(createProductDetailUrl(product));
+      const image = window.AnhMinhCard.safeUrl(product.image,'image');
       const imageHtml = image
         ? `<img src="${escapeHtml(image)}" alt="${escapeHtml(name)}" loading="lazy" decoding="async">`
         : '<span class="am-chatbot-product-placeholder" aria-hidden="true">TV</span>';
@@ -3330,7 +3332,7 @@
       await loadAuthoritativeChatbotCatalog();
       if (!window.AMAppliances) await import('/assets/v3/appliances.js?v=2');
     } catch (error) {
-      console.warn('[AM AI] Catalog fallback được sử dụng.', { stage: 'message_catalog', message: error?.message || String(error) });
+      console.warn('[AM AI] Catalog fallback được sử dụng.', { stage: 'message_catalog' });
     }
     const remainingDelay = Math.max(0, 260 - (performance.now() - startedAt));
     window.setTimeout(() => {

@@ -189,7 +189,27 @@
   let idleWarningId = null;
   let authStateListenerAttached = false;
   let isLoginRequestPending = false;
-  let isRoleRecheckPending = false;
+  const notice = document.querySelector('[data-session-notice]');
+  const retryButton = notice.querySelector('button');
+  let recoveryVersion = 0;
+  let checking = false;
+  let retryTimer;
+  let signingOut = false;
+  let lastActivity = 0;
+  // Hints only. They never grant access or extend the server-side PIN.
+  const tabState = (key, value) => {
+    try {
+      if (value === undefined) return sessionStorage.getItem(key);
+      if (value === null) sessionStorage.removeItem(key);
+      else sessionStorage.setItem(key, String(value));
+    } catch { /* No persistent fallback. */ }
+  };
+  const invalidateRecovery = () => {
+    recoveryVersion++;
+    checking = false;
+    window.clearTimeout(retryTimer);
+    dom.dashboard.inert = false;
+  };
   let isPinRequestPending = false;
   let pendingAdminUser = null;
 
@@ -1047,6 +1067,7 @@
   };
 
   const showLoginOnly = ({ clearPassword = true } = {}) => {
+    notice.hidden = true;
     if (dom.loginSection) dom.loginSection.hidden = false;
     if (dom.pinSection) dom.pinSection.hidden = true;
     if (dom.dashboard) dom.dashboard.hidden = true;
@@ -1060,6 +1081,7 @@
   };
 
   const showPinOnly = (user = null, message = '', type = '') => {
+    notice.hidden = true;
     pendingAdminUser = user;
     if (dom.loginSection) dom.loginSection.hidden = true;
     if (dom.pinSection) dom.pinSection.hidden = false;
@@ -1077,6 +1099,7 @@
   };
 
   const showDashboard = (user = null) => {
+    notice.hidden = true;
     if (dom.loginSection) dom.loginSection.hidden = true;
     if (dom.pinSection) dom.pinSection.hidden = true;
     if (dom.dashboard) dom.dashboard.hidden = false;
@@ -1123,7 +1146,6 @@
     isAdminVerified = false;
     dashboardUserId = null;
     if (['ai-import','stickers'].includes(activeAdminTab)) setAdminTab('tv-products');
-    isRoleRecheckPending = false;
     isPinRequestPending = false;
     pendingAdminUser = null;
     stopIdleTimer();
@@ -1169,6 +1191,10 @@
   };
 
   const handleSignedOut = (message = '') => {
+    invalidateRecovery();
+    lastActivity = 0;
+    tabState('am-admin-tab', null);
+    tabState('am-admin-activity', null);
     clearAdminState();
     showLoginOnly();
     showMessage(dom.loginMessage, message, message ? 'error' : '');
@@ -1207,39 +1233,62 @@
   };
 
   const endAdminSession = async (message = '') => {
+    if (signingOut) return;
+    signingOut = true;
+    tabState('am-admin-signing-out', '1');
     handleSignedOut(message);
-    await signOutCurrentAdmin();
-    handleSignedOut(message);
+    try {
+      await signOutCurrentAdmin();
+    } finally {
+      // SDK local sign-out may reject while offline. Never revive that session.
+      tabState('anh-minh-admin-auth-session', null);
+      tabState('am-admin-signing-out', null);
+      signingOut = false;
+      handleSignedOut(message);
+    }
   };
 
-  const handleIdleTimeout = async () => {
-    await endAdminSession(IDLE_TIMEOUT_MESSAGE);
-  };
-
-  const resetIdleTimer = () => {
-    if (!isAdminVerified) return;
+  const handleIdleTimeout = () => endAdminSession(IDLE_TIMEOUT_MESSAGE);
+  const expired = () => lastActivity && (Date.now() < lastActivity || Date.now() - lastActivity >= ADMIN_IDLE_TIMEOUT_MS);
+  const scheduleIdle = () => {
     stopIdleTimer();
+    const elapsed = Date.now() - lastActivity;
     idleWarningId = window.setTimeout(() => {
       if (isAdminVerified) showMessage(dom.adminMessage, 'Phiên quản trị sắp hết hạn do không hoạt động.', 'info');
-    }, ADMIN_IDLE_WARNING_MS);
-    idleTimeoutId = window.setTimeout(handleIdleTimeout, ADMIN_IDLE_TIMEOUT_MS);
+    }, Math.max(0, ADMIN_IDLE_WARNING_MS - elapsed));
+    idleTimeoutId = window.setTimeout(handleIdleTimeout, Math.max(0, ADMIN_IDLE_TIMEOUT_MS - elapsed));
+  };
+  const resetIdleTimer = (event) => {
+    if (!isAdminVerified || (event && (!event.isTrusted || ['Control','Meta','Alt','Shift','F5'].includes(event.key) ||
+      ((event.ctrlKey || event.metaKey) && event.key?.toLowerCase() === 'r')))) return;
+    if (expired()) return void handleIdleTimeout();
+    lastActivity = Date.now();
+    tabState('am-admin-activity', lastActivity);
+    scheduleIdle();
   };
 
   const getVerifiedAdminUser = async () => {
     const { data: { user }, error: userError } = await client.auth.getUser();
-    if (userError) throw new Error('ADMIN_USER_VALIDATION_FAILED');
+    if (userError) throw userError;
     if (!user) return null;
     const { data, error } = await client.from('profiles').select('role').eq('id', user.id).maybeSingle();
-    if (error) throw new Error('ADMIN_ROLE_VALIDATION_FAILED');
+    if (error) throw error;
     return data?.role === 'admin' ? user : null;
   };
 
   const unlockAdminDashboard = async (user) => {
+    if (!user || signingOut || expired()) return handleIdleTimeout();
     dashboardUserId = user.id;
     isAdminVerified = true;
+    lastActivity ||= Date.now();
+    tabState('am-admin-activity', lastActivity);
+    scheduleIdle();
     showDashboard(user);
-    resetIdleTimer();
-    await loadAdminData();
+    setAdminTab(tabState('am-admin-tab') || 'tv-products');
+    // Rendering failures do not invalidate a verified identity.
+    try { await loadAdminData(); }
+    catch { showMessage(dom.adminMessage, 'Không tải được dữ liệu quản trị.', 'error'); }
+    if (isAdminVerified && Date.now() - lastActivity >= ADMIN_IDLE_WARNING_MS) scheduleIdle();
   };
 
   const getSecondaryPinStatus = async () => {
@@ -1264,7 +1313,7 @@
         const storedCampaign = JSON.parse(window.localStorage.getItem('anhMinhTet2027CampaignPreview') || 'null');
         if (storedCampaign?.campaign) campaign = { ...campaign, ...storedCampaign.campaign };
         if (Array.isArray(storedCampaign?.campaignItems)) campaignItems = storedCampaign.campaignItems.map((item) => ({ ...item }));
-      } catch (error) { console.warn('CAMPAIGN_PREVIEW_STORAGE_READ_FAILED', error); }
+      } catch (error) { console.warn('CAMPAIGN_PREVIEW_STORAGE_READ_FAILED'); }
       rightBanner = previewData.rightBanner ? { ...previewData.rightBanner } : null;
       renderProducts();
       renderOrders();
@@ -1286,32 +1335,72 @@
   };
 
   const activateDashboardAfterPasswordSignIn = async () => {
+    const version = recoveryVersion;
     const user = await getVerifiedAdminUser();
+    if (version !== recoveryVersion || signingOut) return false;
     if (!user) return false;
     showPinOnly(user);
     return true;
   };
 
+  const waitForConnection = () => {
+    invalidateRecovery();
+    clearAdminState();
+    dom.loginSection.hidden = dom.pinSection.hidden = dom.dashboard.hidden = true;
+    notice.hidden = retryButton.hidden = false;
+    notice.querySelector('[role=status]').textContent = 'Chưa thể xác minh phiên quản trị. Vui lòng kiểm tra kết nối.';
+    if (navigator.onLine) retryTimer = window.setTimeout(restoreAuthenticatedAdminSession, 15000);
+    if (lastActivity) scheduleIdle();
+  };
+
   const restoreAuthenticatedAdminSession = async () => {
+    if (checking || signingOut || isLoginRequestPending || isPinRequestPending) return;
+    if (tabState('am-admin-signing-out')) return endAdminSession();
+    const version = ++recoveryVersion;
+    checking = true;
+    window.clearTimeout(retryTimer);
+    retryButton.hidden = true;
+    dom.dashboard.inert = true;
     try {
-      const { data: { session }, error: sessionError } = await client.auth.getSession();
-      if (sessionError || !session) {
-        showLoginOnly();
-        return;
+      const { data: { session }, error } = await client.auth.getSession();
+      if (version !== recoveryVersion) return;
+      if (error) throw error;
+      if (!session) return handleSignedOut();
+      const saved = tabState('am-admin-activity');
+      if (saved !== null) {
+        lastActivity = Number(saved);
+        if (!Number.isSafeInteger(lastActivity) || lastActivity <= 0 || expired()) return handleIdleTimeout();
       }
       const user = await getVerifiedAdminUser();
-      if (!user) {
-        await endAdminSession(GENERIC_LOGIN_ERROR);
+      if (version !== recoveryVersion) return;
+      if (!user || user.id !== session.user?.id || (dashboardUserId && dashboardUserId !== user.id)) {
+        return endAdminSession(GENERIC_LOGIN_ERROR);
+      }
+      const pin = await getSecondaryPinStatus();
+      if (version !== recoveryVersion) return;
+      if (expired()) return handleIdleTimeout();
+      if (pin.status === 401 || pin.status === 403) return endAdminSession(GENERIC_LOGIN_ERROR);
+      if (pin.status !== 200 && pin.status !== 429) return waitForConnection();
+      if (!pin.verified) {
+        clearAdminState();
+        showPinOnly(user, pin.status === 429 ? PIN_LOCKED_MESSAGE : '', pin.status === 429 ? 'error' : '');
+        if (lastActivity) scheduleIdle();
         return;
       }
-      const pinStatus = await getSecondaryPinStatus();
-      if (pinStatus.verified) {
-        await unlockAdminDashboard(user);
-        return;
+      dom.dashboard.inert = false;
+      if (isAdminVerified) return updateAdminStatus(user);
+      return unlockAdminDashboard(user);
+    } catch (error) {
+      if (version !== recoveryVersion) return;
+      if ([400,401,403].includes(getFunctionErrorStatus(error)) || error?.name === 'AuthSessionMissingError') {
+        return endAdminSession(GENERIC_LOGIN_ERROR);
       }
-      showPinOnly(user, pinStatus.status === 429 ? PIN_LOCKED_MESSAGE : '', pinStatus.status === 429 ? 'error' : '');
-    } catch {
-      await endAdminSession(GENERIC_LOGIN_ERROR);
+      waitForConnection();
+    } finally {
+      if (version === recoveryVersion) {
+        checking = false;
+        dom.dashboard.inert = false;
+      }
     }
   };
 
@@ -1325,7 +1414,7 @@
       renderProducts();
       showMessage(dom.adminMessage, '');
     } catch (error) {
-      console.warn(error);
+      console.warn('ADMIN_REQUEST_FAILED');
       showMessage(dom.adminMessage, 'Không thể tải dữ liệu. Vui lòng thử lại.', 'error');
     }
   };
@@ -1555,7 +1644,7 @@
       try {
         const stored = JSON.parse(window.localStorage.getItem('anhMinhTet2027CampaignPreview') || 'null');
         if (Object.prototype.hasOwnProperty.call(stored || {}, 'activeFeaturedBoxKey')) activeFeaturedBoxKey = stored.activeFeaturedBoxKey || null;
-      } catch (error) { console.warn('BOX_PREVIEW_SETTINGS_READ_FAILED', error); }
+      } catch (error) { console.warn('BOX_PREVIEW_SETTINGS_READ_FAILED'); }
       renderBoxSelector(); renderManagedBoxState();
       return;
     }
@@ -1565,7 +1654,7 @@
       activeFeaturedBoxKey = data?.active_featured_box_key || null;
       renderBoxSelector(); renderManagedBoxState();
     } catch (error) {
-      console.warn('BOX_SETTINGS_LOAD_FAILED', error);
+      console.warn('BOX_SETTINGS_LOAD_FAILED');
       activeFeaturedBoxKey = null;
       renderBoxSelector(); renderManagedBoxState();
       showMessage(dom.campaignMessage, 'Chưa tải được Box đang hiển thị. Cần chạy migration storefront_settings và kiểm tra RLS.', 'error');
@@ -1591,7 +1680,7 @@
       }
       showMessage(dom.campaignMessage, nextKey ? `Đã chuyển Box hiển thị sang ${boxRegistry[nextKey].label}.` : 'Đã ẩn Box chủ đề trên homepage.', 'success');
     } catch (error) {
-      console.warn('BOX_SWITCH_FAILED', error);
+      console.warn('BOX_SWITCH_FAILED');
       activeFeaturedBoxKey = previousKey;
       showMessage(dom.campaignMessage, 'Không thể đổi Box hiển thị. Trạng thái trước đó được giữ nguyên.', 'error');
     } finally {
@@ -1636,7 +1725,7 @@
     if (!isLocalAdminPreview) return;
     previewData.campaign = { ...campaign };
     previewData.campaignItems = campaignItems.map((item) => ({ ...item }));
-    try { window.localStorage.setItem('anhMinhTet2027CampaignPreview', JSON.stringify({ campaign, campaignItems, activeFeaturedBoxKey })); } catch (error) { console.warn('CAMPAIGN_PREVIEW_STORAGE_FAILED', error); }
+    try { window.localStorage.setItem('anhMinhTet2027CampaignPreview', JSON.stringify({ campaign, campaignItems, activeFeaturedBoxKey })); } catch (error) { console.warn('CAMPAIGN_PREVIEW_STORAGE_FAILED'); }
   };
   const loadCampaign = async () => {
     if (!isAdminVerified || !client) return;
@@ -1651,7 +1740,7 @@
       } else campaignItems = [];
       renderCampaign();
     } catch (error) {
-      console.warn('CAMPAIGN_LOAD_FAILED', error);
+      console.warn('CAMPAIGN_LOAD_FAILED');
       campaignItems = [];
       renderCampaign();
       showMessage(dom.campaignMessage, 'Chưa tải được dữ liệu Box. Cần chạy migration campaigns/campaign_items và kiểm tra RLS.', 'error');
@@ -1758,14 +1847,7 @@
     }
   };
   const reportCampaignBatchFailure = (error, actionLabel = 'cập nhật') => {
-    const diagnostic = {
-      stage: error?.campaignStage || 'unknown',
-      code: error?.code || error?.status || 'UNKNOWN',
-      message: error?.message || 'Unknown campaign error',
-      details: error?.details || null,
-      hint: error?.hint || null,
-    };
-    console.error('CAMPAIGN_ADD_FAILED', diagnostic);
+    console.error('CAMPAIGN_ADD_FAILED');
     showMessage(dom.campaignMessage, getCampaignFailureMessage(error, actionLabel), 'error');
   };
   const renderCampaignPicker = () => {
@@ -2008,6 +2090,7 @@
   let stickerSession;
   const setAdminTab = (tab = 'tv-products') => {
     activeAdminTab = ['tv-products', 'home-products', 'orders', 'campaigns', 'banners', 'stickers', 'ai-import'].includes(tab) ? tab : 'tv-products';
+    if (isAdminVerified) tabState('am-admin-tab', activeAdminTab);
     stickerSession?.abort();
     if (isAdminVerified && activeAdminTab === 'stickers') {
       const panel = document.querySelector('[data-admin-panel="stickers"]');
@@ -2088,7 +2171,7 @@
       orders = Array.isArray(data) ? data : [];
       renderOrders();
     } catch (error) {
-      console.warn(error);
+      console.warn('ADMIN_REQUEST_FAILED');
       dom.orders.innerHTML = '<p class="admin-empty">Không thể tải dữ liệu. Vui lòng thử lại.</p>';
     }
   };
@@ -2164,7 +2247,7 @@
       renderOrders();
       showMessage(dom.adminMessage, 'Đã cập nhật trạng thái đơn hàng.', 'success');
     } catch (error) {
-      console.warn(error);
+      console.warn('ADMIN_REQUEST_FAILED');
       showMessage(dom.adminMessage, 'Không thể lưu thay đổi. Vui lòng kiểm tra quyền quản trị hoặc cấu trúc dữ liệu.', 'error');
       await loadOrders();
     }
@@ -2185,7 +2268,7 @@
       renderOrders();
       showMessage(dom.adminMessage, 'Đã lưu trữ đơn hàng.', 'success');
     } catch (error) {
-      console.warn(error);
+      console.warn('ADMIN_REQUEST_FAILED');
       showMessage(dom.adminMessage, 'Không thể lưu thay đổi. Vui lòng kiểm tra quyền quản trị hoặc cấu trúc dữ liệu.', 'error');
       await loadOrders();
     }
@@ -2205,7 +2288,7 @@
       renderOrders();
       showMessage(dom.adminMessage, 'Đã khôi phục đơn hàng.', 'success');
     } catch (error) {
-      console.warn(error);
+      console.warn('ADMIN_REQUEST_FAILED');
       showMessage(dom.adminMessage, 'Không thể lưu thay đổi. Vui lòng kiểm tra quyền quản trị hoặc cấu trúc dữ liệu.', 'error');
       await loadOrders();
     }
@@ -2221,7 +2304,7 @@
       renderOrders();
       showMessage(dom.adminMessage, 'Đã xoá đơn hàng.', 'success');
     } catch (error) {
-      console.warn(error);
+      console.warn('ADMIN_REQUEST_FAILED');
       showMessage(dom.adminMessage, 'Không thể lưu thay đổi. Vui lòng kiểm tra quyền quản trị hoặc cấu trúc dữ liệu.', 'error');
       await loadOrders();
     }
@@ -2241,7 +2324,7 @@
       banners = Array.isArray(data) ? data : [];
       renderBanners();
     } catch (error) {
-      console.warn(error);
+      console.warn('ADMIN_REQUEST_FAILED');
       showMessage(dom.adminMessage, 'Không thể tải dữ liệu. Vui lòng thử lại.', 'error');
     }
   };
@@ -2369,7 +2452,7 @@
       await loadBanners();
       await loadRightBanner();
     } catch (error) {
-      console.warn(error);
+      console.warn('ADMIN_REQUEST_FAILED');
       showMessage(dom.bannerMessage, 'Không thể lưu thay đổi. Vui lòng kiểm tra quyền quản trị hoặc cấu trúc dữ liệu.', 'error');
     } finally {
       dom.saveBannerButton.disabled = false;
@@ -2384,7 +2467,7 @@
       await loadBanners();
       await loadRightBanner();
     } catch (error) {
-      console.warn(error);
+      console.warn('ADMIN_REQUEST_FAILED');
       showMessage(dom.adminMessage, 'Không thể lưu thay đổi. Vui lòng kiểm tra quyền quản trị hoặc cấu trúc dữ liệu.', 'error');
     }
   };
@@ -2399,12 +2482,12 @@
       if (banner.storage_path) {
         const { error: storageError } = await client.storage.from(bannerBucketName).remove([getBannerStorageObjectPath(banner.storage_path)]);
         storageWarning = Boolean(storageError);
-        if (storageError) console.warn(storageError);
+        if (storageError) console.warn('ADMIN_STORAGE_FAILED');
       }
       await loadBanners();
       showMessage(dom.adminMessage, storageWarning ? 'Đã xoá banner khỏi danh sách, nhưng chưa xoá được file trong Storage.' : 'Đã xoá ảnh banner.', storageWarning ? 'info' : 'success');
     } catch (error) {
-      console.warn(error);
+      console.warn('ADMIN_REQUEST_FAILED');
       showMessage(dom.adminMessage, 'Không thể lưu thay đổi. Vui lòng kiểm tra quyền quản trị hoặc cấu trúc dữ liệu.', 'error');
     }
   };
@@ -2474,7 +2557,7 @@
       fillRightBannerForm(data || null);
       renderRightBannerCurrent();
     } catch (error) {
-      console.warn(error);
+      console.warn('ADMIN_REQUEST_FAILED');
       showMessage(dom.rightBannerMessage, 'Không thể tải dữ liệu. Vui lòng thử lại.', 'error');
       fillRightBannerForm(null);
       renderRightBannerCurrent();
@@ -2504,7 +2587,7 @@
         showMessage(slot.querySelector('[data-mini-banner-message]'), banner ? 'Đã tải banner đang hiển thị.' : 'Chưa có banner trên storefront.', banner ? 'success' : 'info');
       });
     } catch (error) {
-      console.warn(error);
+      console.warn('ADMIN_REQUEST_FAILED');
       showMessage(dom.adminMessage, 'Không thể tải các banner mini. Vui lòng kiểm tra placement/RLS banner.', 'error');
     }
   };
@@ -2571,7 +2654,7 @@
       renderMiniBannerPreview(slot.querySelector('[data-mini-banner-preview]'), uploaded.imageUrl, `banner mini ${slotName.replace('mini-', '')}`);
       showMessage(messageNode, 'Đã lưu banner mini và cập nhật dữ liệu storefront.', 'success');
     } catch (error) {
-      console.warn(error);
+      console.warn('ADMIN_REQUEST_FAILED');
       showMessage(messageNode, 'Không thể lưu banner mini. Banner cũ vẫn được giữ nguyên.', 'error');
     } finally {
       saveButton.disabled = false;
@@ -2635,7 +2718,7 @@
       showMessage(dom.rightBannerMessage, 'Đã lưu banner dọc trang chủ.', 'success');
       await loadRightBanner();
     } catch (error) {
-      console.warn(error);
+      console.warn('ADMIN_REQUEST_FAILED');
       showMessage(dom.rightBannerMessage, 'Không thể lưu thay đổi. Vui lòng kiểm tra quyền quản trị hoặc cấu trúc dữ liệu.', 'error');
     } finally {
       dom.saveRightBannerButton.disabled = false;
@@ -2654,13 +2737,13 @@
       if (deletingBanner.storage_path) {
         const { error: storageError } = await client.storage.from(bannerBucketName).remove([getBannerStorageObjectPath(deletingBanner.storage_path)]);
         storageWarning = Boolean(storageError);
-        if (storageError) console.warn(storageError);
+        if (storageError) console.warn('ADMIN_STORAGE_FAILED');
       }
       fillRightBannerForm(null);
       renderRightBannerCurrent();
       showMessage(dom.rightBannerMessage, storageWarning ? 'Đã xoá banner dọc khỏi dữ liệu, nhưng chưa xoá được file trong Storage.' : 'Đã xoá banner dọc trang chủ.', storageWarning ? 'info' : 'success');
     } catch (error) {
-      console.warn(error);
+      console.warn('ADMIN_REQUEST_FAILED');
       showMessage(dom.rightBannerMessage, 'Không thể lưu thay đổi. Vui lòng kiểm tra quyền quản trị hoặc cấu trúc dữ liệu.', 'error');
     }
   };
@@ -2758,7 +2841,7 @@
       if (format) showMessage(dom.formMessage, 'Đã tự động căn tổng quan sản phẩm.', 'success');
       return overview;
     } catch (error) {
-      console.warn(error);
+      console.warn('ADMIN_REQUEST_FAILED');
       showMessage(dom.formMessage, 'Không thể tự động căn tổng quan. Vui lòng kiểm tra lại nội dung nhập.', 'error');
       return null;
     }
@@ -2784,7 +2867,7 @@
       if (format) showMessage(dom.formMessage, 'Đã tự động căn thông số chi tiết.', 'success');
       return specifications;
     } catch (error) {
-      console.warn(error);
+      console.warn('ADMIN_REQUEST_FAILED');
       showMessage(dom.formMessage, 'Không thể tự động căn thông số. Vui lòng kiểm tra lại nội dung nhập.', 'error');
       return null;
     }
@@ -3137,7 +3220,7 @@
         images = Array.from(new Set(images.filter((url) => url && !removedImages.has(url))));
         return { image: images[0] || '', images };
       } catch (error) {
-        console.warn(error);
+        console.warn('ADMIN_REQUEST_FAILED');
         throw new Error('Không thể tải ảnh lên. Vui lòng thử lại.');
       }
     }
@@ -3170,7 +3253,7 @@
       images = Array.from(new Set(images.filter((url) => url && !removedImages.has(url))));
       return { image: images[0] || '', images };
     } catch (error) {
-      console.warn(error);
+      console.warn('ADMIN_REQUEST_FAILED');
       if (error?.message === 'PRODUCT_NOT_READY') throw error;
       throw new Error('Không thể tải ảnh lên. Vui lòng thử lại.');
     }
@@ -3351,7 +3434,7 @@
       openForm(createdProduct);
       showMessage(dom.formMessage, 'Đã nhân bản sản phẩm. Vui lòng kiểm tra lại kích thước, khối lượng và thông số lắp đặt cho size mới.', 'info');
     } catch (error) {
-      console.warn(error);
+      console.warn('ADMIN_REQUEST_FAILED');
       showMessage(dom.duplicateMessage, 'Không thể lưu thay đổi. Vui lòng kiểm tra quyền quản trị hoặc cấu trúc dữ liệu.', 'error');
     } finally {
       dom.createDuplicateButton.disabled = false;
@@ -3364,7 +3447,7 @@
       renderOverviewPreview(overview, { showEmpty: false });
       return overview;
     } catch (error) {
-      console.warn(error);
+      console.warn('ADMIN_REQUEST_FAILED');
       throw new Error('Không thể tự động căn tổng quan. Vui lòng kiểm tra lại nội dung nhập.');
     }
   };
@@ -3375,7 +3458,7 @@
       updateSpecificationPreview(specifications, { showEmpty: false });
       return specifications;
     } catch (error) {
-      console.warn(error);
+      console.warn('ADMIN_REQUEST_FAILED');
       throw new Error('Không thể tự động căn thông số. Vui lòng kiểm tra lại nội dung nhập.');
     }
   };
@@ -3511,7 +3594,7 @@
       await loadProducts();
       closeForm();
     } catch (error) {
-      console.warn(error);
+      console.warn('ADMIN_REQUEST_FAILED');
       showMessage(dom.formMessage, error?.message === 'PRODUCT_NOT_READY'
         ? getProductImageProcessingError(error)
         : 'Không thể lưu thay đổi. Vui lòng kiểm tra quyền quản trị hoặc cấu trúc dữ liệu.', 'error');
@@ -3527,7 +3610,7 @@
       if (error) throw error;
       await loadProducts();
     } catch (error) {
-      console.warn(error);
+      console.warn('ADMIN_REQUEST_FAILED');
       showMessage(dom.adminMessage, 'Không thể lưu thay đổi. Vui lòng kiểm tra quyền quản trị hoặc cấu trúc dữ liệu.', 'error');
     }
   };
@@ -3541,50 +3624,31 @@
       if (error) throw error;
       await loadProducts();
     } catch (error) {
-      console.warn(error);
+      console.warn('ADMIN_REQUEST_FAILED');
       showMessage(dom.adminMessage, 'Không thể lưu thay đổi. Vui lòng kiểm tra quyền quản trị hoặc cấu trúc dữ liệu.', 'error');
-    }
-  };
-
-  const recheckVerifiedAdminRole = async () => {
-    if (!isAdminVerified || isRoleRecheckPending) return;
-    isRoleRecheckPending = true;
-    try {
-      const user = await getVerifiedAdminUser();
-      if (!user) {
-        await endAdminSession(GENERIC_LOGIN_ERROR);
-        return;
-      }
-      const pinStatus = await getSecondaryPinStatus();
-      if (!pinStatus.verified) {
-        clearAdminState();
-        showPinOnly(user, pinStatus.status === 429 ? PIN_LOCKED_MESSAGE : '', pinStatus.status === 429 ? 'error' : '');
-        return;
-      }
-      updateAdminStatus(user);
-    } catch {
-      await endAdminSession(GENERIC_LOGIN_ERROR);
-    } finally {
-      isRoleRecheckPending = false;
     }
   };
 
   const attachAuthStateListener = () => {
     if (authStateListenerAttached || !client?.auth?.onAuthStateChange) return;
     client.auth.onAuthStateChange((event) => {
-      if (event === 'SIGNED_OUT') {
-        handleSignedOut();
-        return;
-      }
-      if (event === 'INITIAL_SESSION' || event === 'SIGNED_IN') return;
-      if (event === 'TOKEN_REFRESHED') {
+      if (event === 'SIGNED_OUT') handleSignedOut();
+      if (event === 'TOKEN_REFRESHED' && !checking && !signingOut) {
+        const version = recoveryVersion;
+        // Never await another SDK call inside its auth lock.
         window.setTimeout(() => {
-          if (isAdminVerified) void recheckVerifiedAdminRole();
-          else void restoreAuthenticatedAdminSession();
+          if (version === recoveryVersion) void restoreAuthenticatedAdminSession();
         }, 0);
       }
     });
     authStateListenerAttached = true;
+    retryButton.addEventListener('click', restoreAuthenticatedAdminSession);
+    window.addEventListener('offline', () => {
+      if (!signingOut && (checking || isAdminVerified || pendingAdminUser)) waitForConnection();
+    });
+    window.addEventListener('online', () => {
+      if (!notice.hidden) void restoreAuthenticatedAdminSession();
+    });
   };
 
   const syncHomeProductFormFields = () => {
@@ -3615,7 +3679,6 @@
       void loadAdminData();
       return;
     }
-    showLoginOnly();
     if (!requireSupabase()) return;
     attachAuthStateListener();
     void restoreAuthenticatedAdminSession();
@@ -3626,14 +3689,14 @@
       renderProducts();
       renderCampaign();
     } catch (error) {
-      console.warn(error);
+      console.warn('ADMIN_REQUEST_FAILED');
       showMessage(dom.adminMessage, 'Không thể cập nhật membership Box.', 'error');
     }
   };
 
   dom.loginForm?.addEventListener('submit', async (event) => {
     event.preventDefault();
-    if (isLoginRequestPending || !requireSupabase()) return;
+    if (isLoginRequestPending || signingOut || !requireSupabase()) return;
     const emailInput = dom.loginForm.elements.namedItem('email');
     const passwordInput = dom.loginForm.elements.namedItem('password');
     isLoginRequestPending = true;
@@ -3647,12 +3710,16 @@
         email: normalizeText(emailInput?.value || ''),
         password: passwordInput?.value || '',
       });
-      if (error) throw new Error('PASSWORD_SIGN_IN_FAILED');
+      if (error) throw error;
       clearLoginPassword();
       if (!(await activateDashboardAfterPasswordSignIn())) throw new Error('ADMIN_ROLE_REQUIRED');
       showMessage(dom.loginMessage, '');
-    } catch {
-      await endAdminSession(GENERIC_LOGIN_ERROR);
+    } catch (error) {
+      if (error?.message === 'ADMIN_ROLE_REQUIRED' || [400,401,403,422].includes(getFunctionErrorStatus(error))) {
+        await endAdminSession(GENERIC_LOGIN_ERROR);
+      } else {
+        waitForConnection();
+      }
     } finally {
       clearLoginPassword();
       isLoginRequestPending = false;
@@ -3669,13 +3736,16 @@
   dom.pinForm?.addEventListener('submit', async (event) => {
     event.preventDefault();
     if (isPinRequestPending || !pendingAdminUser || !requireSupabase()) return;
+    if (expired()) return handleIdleTimeout();
     isPinRequestPending = true;
     dom.pinButton.disabled = true;
     dom.pinButton.setAttribute('aria-busy', 'true');
     showMessage(dom.pinMessage, 'Đang xác minh...', 'info');
+    const version = recoveryVersion;
     try {
       const pin = dom.pinInput?.value || '';
       const result = await invokeAdminPin('verify', pin);
+      if (version !== recoveryVersion || !pendingAdminUser) return;
       clearPinInput();
       if (!result.error && result.data?.verified === true) {
         await unlockAdminDashboard(pendingAdminUser);
@@ -3691,7 +3761,7 @@
         'error',
       );
     } catch {
-      showPinOnly(pendingAdminUser, PIN_UNAVAILABLE_MESSAGE, 'error');
+      if (version === recoveryVersion && pendingAdminUser) showPinOnly(pendingAdminUser, PIN_UNAVAILABLE_MESSAGE, 'error');
     } finally {
       isPinRequestPending = false;
       dom.pinButton.disabled = false;
@@ -3708,9 +3778,12 @@
     await endAdminSession();
   });
   dom.openFormButton?.addEventListener('click', () => openForm());
-  window.addEventListener('pagehide', () => closeAuthenticator?.());
-  window.addEventListener('pageshow', (event) => {
-    if (event.persisted && isAdminVerified && activeAdminTab === 'ai-import') setupAuthenticator();
+  window.addEventListener('pagehide', () => {
+    invalidateRecovery();
+    clearAdminState();
+    dom.dashboard.hidden = dom.pinSection.hidden = dom.loginSection.hidden = true;
+    notice.hidden = false;
+    retryButton.hidden = true;
   });
   dom.adminTabs?.forEach((button) => button.addEventListener('click', () => setAdminTab(button.dataset.adminTab || 'tv-products')));
   dom.openCampaignPicker?.addEventListener('click', openCampaignPicker);
@@ -3761,7 +3834,7 @@
     const to = campaignItems.findIndex((item) => item.product_id === target.dataset.campaignProductId);
     if (from < 0 || to < 0) return;
     const [item] = campaignItems.splice(from, 1); campaignItems.splice(to, 0, item);
-    try { await runCampaignOperation(async () => { await saveCampaignItems(); showMessage(dom.campaignMessage, 'Đã cập nhật thứ tự Box.', 'success'); }); } catch (error) { console.warn(error); showMessage(dom.campaignMessage, 'Không thể cập nhật thứ tự Box.', 'error'); }
+    try { await runCampaignOperation(async () => { await saveCampaignItems(); showMessage(dom.campaignMessage, 'Đã cập nhật thứ tự Box.', 'success'); }); } catch (error) { console.warn('ADMIN_REQUEST_FAILED'); showMessage(dom.campaignMessage, 'Không thể cập nhật thứ tự Box.', 'error'); }
   });
   dom.campaignPickerSearch?.addEventListener('input', (event) => { campaignPickerSearchTerm = event.target.value || ''; renderCampaignPicker(); });
   dom.campaignPickerFilters?.forEach((button) => button.addEventListener('click', () => { campaignPickerFilter = button.dataset.campaignPickerFilter || 'all'; renderCampaignPicker(); }));
@@ -4087,21 +4160,15 @@
     if (event.target.dataset.deleteBanner) deleteBanner(banner);
   });
 
-  ['click', 'keydown', 'scroll', 'touchstart', 'pointerdown'].forEach((eventName) => {
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden && expired()) void handleIdleTimeout();
+  });
+  ['click', 'keydown', 'wheel', 'touchstart', 'pointerdown'].forEach((eventName) => {
     document.addEventListener(eventName, resetIdleTimer, { passive: true });
   });
 
   window.addEventListener('pageshow', (event) => {
-    if (!event.persisted) return;
-    isLoginRequestPending = false;
-    if (dom.loginButton) {
-      dom.loginButton.disabled = false;
-      dom.loginButton.removeAttribute('aria-busy');
-    }
-    handleSignedOut();
-    window.setTimeout(() => {
-      void signOutCurrentAdmin();
-    }, 0);
+    if (event.persisted && client) void restoreAuthenticatedAdminSession();
   });
 
   setAdminTab('tv-products');
