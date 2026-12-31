@@ -233,6 +233,7 @@ const staticShell = ({ title, description, canonical, body, schema, payload = nu
 <html lang="vi">
 <head>
   <meta charset="utf-8" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; script-src 'self'${payload ? ' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js' : ''}; script-src-attr 'none'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' https://urmpvtwmjsdptvhuains.supabase.co data: blob:; connect-src 'self' https://urmpvtwmjsdptvhuains.supabase.co wss://urmpvtwmjsdptvhuains.supabase.co; frame-src https://maps.google.com https://www.google.com; form-action 'self'" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>${escapeHtml(title)}</title>
   <meta name="description" content="${escapeHtml(description)}" />
@@ -259,7 +260,7 @@ const staticShell = ({ title, description, canonical, body, schema, payload = nu
   ${navigationScript}
   <link rel="stylesheet" href="/assets/v3/appliances.css?v=features1" />
   <script src="/assets/v3/appliances.js?v=2"></script>
-  <script src="/assets/v3/product-card.js?v=typebadge1"></script>
+  <script src="/assets/v3/product-card.js?v=security1"></script>
   <script defer src="/assets/v3/interactions.js?v=features1"></script>
   <script type="application/ld+json">${safeJson(schema)}</script>
 </head>
@@ -273,7 +274,7 @@ const staticShell = ({ title, description, canonical, body, schema, payload = nu
       <a href="#" data-zalo-choice>Zalo</a>
     </div>
 
-    <button class="back-to-top" type="button" aria-label="Lên đầu trang">↑</button><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script><script src="/supabase-config.js" defer></script><script src="/supabase-client.js" defer></script><script src="/product-url-map.js" defer></script><script src="/script.js?v=typebadge1" defer></script><script src="/product-detail.js?v=typebadge1" defer></script><script src="/product-static.js" defer></script><script src="/chatbot.js?v=pricing1" defer></script>` : ''}
+    <button class="back-to-top" type="button" aria-label="Lên đầu trang">↑</button><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js" integrity="sha384-8iyj9fdzaHyaEbnrpV+/XO7DfQDpyCLUCXjvf8ZUSCdo2V6Tl2aFEkgp+PKsaN+p" crossorigin="anonymous" defer></script><script src="/supabase-config.js" defer></script><script src="/assets/v3/catalog-client.js?v=security1" defer></script><script src="/product-url-map.js" defer></script><script src="/script.js?v=security1" defer></script><script src="/product-detail.js?v=security1" defer></script><script src="/product-static.js" defer></script><script src="/chatbot.js?v=security1" defer></script>` : ''}
 </body>
 </html>
 `.replace(/^[ \t]+$/gm, '');
