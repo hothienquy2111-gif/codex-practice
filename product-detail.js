@@ -1003,7 +1003,10 @@
     bindReferenceImageFallbacks();
     bindProductModalButtons(product);
     if (appliance) productDetailRoot.querySelector('.am-spec-source').dataset.kind=product.type;
+    productDetailRoot.amContact = {id:product.id, model:product.model, name:product.fullName,
+      type:product.type, appliance:Boolean(appliance)};
     window.amDetail?.(productDetailRoot);
+    document.dispatchEvent(new Event('am:detail-ready'));
     bindCompareButton(product);
     bindRecentImageFallbacks();
     if (!appliance) saveRecentlyViewedProduct(product);
@@ -1025,6 +1028,7 @@
       ? `<div class="detail-message__actions">${actions.map((action) => `<a class="btn ${escapeDetailHtml(action.className || 'btn--primary')}" href="${escapeDetailHtml(action.href)}"${action.attrs ? ` ${action.attrs}` : ''}>${escapeDetailHtml(action.label)}</a>`).join('')}</div>`
       : '';
     productDetailRoot.classList.add('product-detail-card--message');
+    delete productDetailRoot.amContact;
     productDetailRoot.innerHTML = `
       <div class="detail-message">
         <span class="detail-message__icon" aria-hidden="true">!</span>

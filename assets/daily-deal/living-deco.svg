@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <!-- Standalone transparent motifs, in the source artwork's coordinate system. -->
+    <g id="deco-gold-star">
+      <path fill="#ffe177" d="M0-23 4-5 18 0 4 5 0 23-4 5-18 0-4-5Z"/>
+      <path fill="#fffbe0" d="M0-16 2-2 12 0 2 2 0 16-2 2-12 0-2-2Z"/>
+    </g>
+    <path id="deco-gold-diamond" fill="#fff6ba" stroke="#ffce46" stroke-width="2" d="M0-9 8 0 0 9-8 0Z"/>
+    <g id="deco-water-reflection" fill="#ffe371">
+      <path d="M0 3 79 1 96 4 19 7ZM114 0h48l-9 4h-43ZM62 16h100l-12 5H52ZM5 31h39l-8 4H0Z"/>
+      <path fill="#fff2bb" d="M19 3h48l-7 2H16ZM97 17h46l-7 2H94Z"/>
+    </g>
+    <g id="deco-floating-wave" fill="none" stroke-linecap="round">
+      <path d="M30 420C146 403 144 502 326 532" stroke="#ffedba" stroke-width="6"/>
+      <path d="M33 437C116 416 160 515 279 532" stroke="#45c7bb" stroke-width="3"/>
+    </g>
+    <path id="deco-wave-back" fill="none" stroke="#ffefb8" stroke-width="5" stroke-linecap="round"
+          d="M184 472C260 438 286 513 364 499S436 470 508 525"/>
+    <path id="deco-wave-foot" fill="none" stroke="#ffedb0" stroke-width="5" stroke-linecap="round"
+          d="M147 117C232 128 268 74 355 74S477 122 532 129"/>
+    <path id="deco-wave-foot-back" fill="none" stroke="#fff2c4" stroke-width="4" stroke-linecap="round"
+          d="M450 82C571 4 621 101 714 121"/>
+    <g id="deco-sun-ray">
+      <path fill="#ffe17a" d="M-3-36-14-122Q0-126 14-122L3-36Z"/>
+      <path fill="#fff7c9" d="M0-40-3-119H3Z"/>
+    </g>
+    <path id="deco-ribbon-wing" fill="#ffdb64"
+          d="M0 2H67L83 32H77L63 7H4ZM16 13H62L65 18H20ZM31 24H68L71 29H35Z"/>
+    <g id="deco-light-stroke">
+      <path fill="#ffe788" d="M0 2 78 0 100 2 78 4Z"/>
+      <path fill="#ffffd0" d="M38 2 82 .6 96 2 82 3.4Z"/>
+    </g>
+  </defs>
+</svg>

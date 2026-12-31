@@ -1145,7 +1145,7 @@
   const clearAdminState = () => {
     isAdminVerified = false;
     dashboardUserId = null;
-    if (['ai-import','stickers'].includes(activeAdminTab)) setAdminTab('tv-products');
+    if (['ai-import','stickers','daily-deal','engagement'].includes(activeAdminTab)) setAdminTab('tv-products');
     isPinRequestPending = false;
     pendingAdminUser = null;
     stopIdleTimer();
@@ -2088,10 +2088,32 @@
   };
 
   let stickerSession;
+  let dailyDealSession;
+  let analyticsSession;
   const setAdminTab = (tab = 'tv-products') => {
-    activeAdminTab = ['tv-products', 'home-products', 'orders', 'campaigns', 'banners', 'stickers', 'ai-import'].includes(tab) ? tab : 'tv-products';
+    activeAdminTab = ['tv-products', 'home-products', 'orders', 'campaigns', 'banners', 'stickers', 'ai-import', 'daily-deal', 'engagement'].includes(tab) ? tab : 'tv-products';
     if (isAdminVerified) tabState('am-admin-tab', activeAdminTab);
     stickerSession?.abort();
+    dailyDealSession?.abort();
+    analyticsSession?.abort();
+    if (isAdminVerified && activeAdminTab === 'engagement') {
+      const panel = document.querySelector('#engagement-panel');
+      analyticsSession = new AbortController();
+      const { signal } = analyticsSession;
+      signal.onabort = () => panel.replaceChildren();
+      import('./assets/engagement/admin.mjs?v=1').then(({ mount }) => {
+        if (!signal.aborted) mount(panel, client, signal);
+      }).catch(() => { if (!signal.aborted) panel.textContent = 'Không tải được thống kê.'; });
+    }
+    if (isAdminVerified && activeAdminTab === 'daily-deal') {
+      const panel = document.querySelector('[data-admin-panel="daily-deal"]');
+      dailyDealSession = new AbortController();
+      const { signal } = dailyDealSession;
+      signal.onabort = () => panel.replaceChildren();
+      import('./assets/daily-deal/admin.mjs?v=rotation2').then(({ mount }) => {
+        if (!signal.aborted) mount(panel, client, signal);
+      }).catch(() => { if (!signal.aborted) panel.textContent = 'Không tải được Ưu đãi mỗi ngày.'; });
+    }
     if (isAdminVerified && activeAdminTab === 'stickers') {
       const panel = document.querySelector('[data-admin-panel="stickers"]');
       stickerSession = new AbortController();
