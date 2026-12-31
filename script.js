@@ -723,7 +723,7 @@ const renderComparePage = () => {
     return value ? escapeHtml(value) : '—';
   };
   const rows = [
-    ['Hình ảnh', (item) => item.image_url ? `<img class="compare-product-image" src="${escapeHtml(item.image_url)}" alt="${escapeHtml(item.full_name || item.fullName || 'Tivi so sánh')}" loading="lazy" decoding="async" />` : '<span class="compare-image-placeholder">Ảnh đang cập nhật</span>'],
+    ['Hình ảnh', (item) => window.AnhMinhCard.safeUrl(item.image_url,'image') ? `<img class="compare-product-image" src="${escapeHtml(item.image_url)}" alt="${escapeHtml(item.full_name || item.fullName || 'Tivi so sánh')}" loading="lazy" decoding="async" />` : '<span class="compare-image-placeholder">Ảnh đang cập nhật</span>'],
     ['Tên sản phẩm', (item) => renderValue(item.full_name || item.fullName)],
     ['Hãng', (item) => renderValue(item.brand)],
     ['Model', (item) => renderValue(item.model)],
@@ -736,7 +736,7 @@ const renderComparePage = () => {
     ['Hệ điều hành nếu có', (item) => renderValue(item.operating_system)],
     ['Năm sản xuất nếu có', (item) => renderValue(item.production_year)],
     ['Xuất xứ nếu có', (item) => renderValue(item.origin)],
-    ['Link xem chi tiết', (item) => `<a class="btn btn--secondary compare-detail-link" href="${escapeHtml(item.detail_url || createProductDetailUrl(item))}">Xem chi tiết</a>`],
+    ['Link xem chi tiết', (item) => `<a class="btn btn--secondary compare-detail-link" href="${escapeHtml(window.AnhMinhCard.safeUrl(item.detail_url) || createProductDetailUrl(item))}">Xem chi tiết</a>`],
   ];
 
   root.innerHTML = `
@@ -768,7 +768,7 @@ const renderComparePage = () => {
     <div class="compare-card-list">
       ${items.map((item) => `
         <article class="compare-mobile-card">
-          <div class="compare-mobile-card__image">${item.image_url ? `<img src="${escapeHtml(item.image_url)}" alt="${escapeHtml(item.full_name || item.fullName || 'Tivi so sánh')}" loading="lazy" decoding="async" />` : '<span>Ảnh đang cập nhật</span>'}</div>
+          <div class="compare-mobile-card__image">${window.AnhMinhCard.safeUrl(item.image_url,'image') ? `<img src="${escapeHtml(item.image_url)}" alt="${escapeHtml(item.full_name || item.fullName || 'Tivi so sánh')}" loading="lazy" decoding="async" />` : '<span>Ảnh đang cập nhật</span>'}</div>
           <h2>${escapeHtml(item.full_name || item.fullName || 'Sản phẩm')}</h2>
           <p><strong>Hãng:</strong> ${renderValue(item.brand)}</p>
           <p><strong>Model:</strong> ${renderValue(item.model)}</p>
@@ -777,7 +777,7 @@ const renderComparePage = () => {
           <p><strong>Giá bán:</strong> ${renderValue(item.price)} ${window.AnhMinhCard.referenceHtml(item,true)}</p>
           <p><strong>Bảo hành:</strong> ${renderValue(window.AnhMinhCard.warrantyFor(item))}</p>
           ${item.condition ? `<p><strong>Tình trạng:</strong> ${renderValue(item.condition)}</p>` : ''}
-          <a class="btn btn--primary" href="${escapeHtml(item.detail_url || createProductDetailUrl(item))}">Xem chi tiết</a>
+          <a class="btn btn--primary" href="${escapeHtml(window.AnhMinhCard.safeUrl(item.detail_url) || createProductDetailUrl(item))}">Xem chi tiết</a>
           <button class="btn btn--secondary" type="button" data-compare-remove="${escapeHtml(item.id)}">Xoá khỏi so sánh</button>
         </article>`).join('')}
     </div>`;
@@ -1300,7 +1300,7 @@ const renderSearchSuggestionCard = (product, index) => {
   const size = product.size || 'Liên hệ tư vấn';
   const price = product.price || 'Giá đang cập nhật';
   const type = normalizeProductType(product);
-  const image = product.image || (Array.isArray(product.images) ? product.images[0] : '');
+  const image = window.AnhMinhCard.safeUrl(product.image || (Array.isArray(product.images) ? product.images[0] : ''), 'image');
   const thumb = image
     ? `<div class="search-suggestion-card__media">
         <img class="search-suggestion-card__image" src="${escapeHtml(image)}" alt="${escapeHtml(fullName)}" loading="lazy" decoding="async" />
@@ -2636,7 +2636,7 @@ document.addEventListener('click', (event) => {
   if (!card) return;
   if (event.target.closest(CARD_INTERACTIVE_SELECTOR)) return;
 
-  const detailUrl = card.dataset.productDetailUrl;
+  const detailUrl = window.AnhMinhCard.safeUrl(card.dataset.productDetailUrl);
   if (!detailUrl) return;
 
   window.location.href = detailUrl;
@@ -2673,7 +2673,7 @@ const renderProductMedia = (product, label) => {
   return `
     <div class="product-card__media">
       ${badges}
-      <img class="product-card__image" src="${escapeHtml(product.image)}" alt="${escapeHtml(label)}" loading="lazy" decoding="async" />
+      <img class="product-card__image" src="${escapeHtml(window.AnhMinhCard.safeUrl(product.image,'image'))}" alt="${escapeHtml(label)}" loading="lazy" decoding="async" />
       <div class="product-card__fallback" aria-hidden="true">${placeholder}</div>
     </div>`;
 };
@@ -2960,7 +2960,7 @@ const refreshPublicProductsFromSupabase = async () => {
     window.amCatalogError = true;
     products = [];
     publishProductsForChatbot();
-    console.warn('Không thể tải sản phẩm từ Supabase.', error);
+    console.warn('Không thể tải sản phẩm từ Supabase.');
   } finally {
     productsReady = true;
     if (shouldRefreshFocusedSearchPreview()) updateSearchSuggestions(true);
@@ -3003,7 +3003,7 @@ const refreshFeaturedBoxSlot = async () => {
     if (error) throw error;
     return setFeaturedBoxSlot(data?.active_featured_box_key || null);
   } catch (error) {
-    console.warn('Không thể tải Featured Box setting; storefront sẽ không render Box.', error);
+    console.warn('Không thể tải Featured Box setting; storefront sẽ không render Box.');
     return setFeaturedBoxSlot(null);
   }
 };
@@ -3036,7 +3036,7 @@ const refreshTet2027CampaignFromSupabase = async () => {
       .filter((product) => !seen.has(product.id) && seen.add(product.id));
     publishTet2027CampaignProducts(campaignProducts);
   } catch (error) {
-    console.warn('Không thể tải campaign Tết 2027 từ Supabase.', error);
+    console.warn('Không thể tải campaign Tết 2027 từ Supabase.');
     publishTet2027CampaignProducts([]);
   }
 };
@@ -3050,17 +3050,7 @@ const MINI_BANNER_PLACEMENTS = Object.freeze([
   'home_mini_banner_03',
 ]);
 
-const normalizeOptionalBannerUrl = (value = '') => {
-  const candidate = String(value || '').trim();
-  if (!candidate) return '';
-  try {
-    const parsed = new URL(candidate, document.baseURI);
-    if (!['http:', 'https:'].includes(parsed.protocol)) return '';
-    return candidate;
-  } catch {
-    return '';
-  }
-};
+const normalizeOptionalBannerUrl = value => window.AnhMinhCard.safeUrl(value, 'image');
 
 const renderHomeRightBannerPlaceholder = (card) => {
   if (!card) return;
@@ -3106,7 +3096,7 @@ const loadSupabaseHomeRightBanner = async () => {
     image.draggable = false;
     image.addEventListener('error', () => renderHomeRightBannerPlaceholder(card), { once: true });
 
-    const linkUrl = normalizeOptionalBannerUrl(banner.link_url);
+    const linkUrl = window.AnhMinhCard.safeUrl(banner.link_url, 'banner');
     card.replaceChildren();
     card.classList.add('is-loaded');
     if (linkUrl) {
@@ -3123,12 +3113,7 @@ const loadSupabaseHomeRightBanner = async () => {
       card.appendChild(image);
     }
   } catch (error) {
-    console.error('HOME_RIGHT_BANNER_LOAD_FAILED', {
-      code: error?.code || error?.status || 'UNKNOWN',
-      message: error?.message || 'Unknown banner load error',
-      details: error?.details || null,
-      hint: error?.hint || null,
-    });
+    console.error('HOME_RIGHT_BANNER_LOAD_FAILED');
     renderHomeRightBannerPlaceholder(card);
   }
 };
@@ -3186,7 +3171,7 @@ const loadSupabaseMiniBanners = async () => {
       image.loading = 'lazy';
       image.decoding = 'async';
       image.draggable = false;
-      const linkUrl = normalizeOptionalBannerUrl(banner.link_url);
+      const linkUrl = window.AnhMinhCard.safeUrl(banner.link_url, 'banner');
       if (linkUrl) {
         const link = document.createElement('a');
         link.href = linkUrl;
@@ -3204,7 +3189,7 @@ const loadSupabaseMiniBanners = async () => {
 
     strip.hidden = visibleCount === 0;
   } catch (error) {
-    console.warn('Không thể tải mini banner trang chủ; bỏ qua các slot mini.', error);
+    console.warn('Không thể tải mini banner trang chủ; bỏ qua các slot mini.');
     clearMiniBannerSlots(strip, slots);
   }
 };
@@ -3232,7 +3217,7 @@ const loadSupabaseHeroBanners = async (track) => {
       .order('created_at', { ascending: true });
 
     if (error) throw error;
-    const banners = Array.isArray(data) ? data.filter((banner) => banner?.image_url) : [];
+    const banners = Array.isArray(data) ? data.filter((banner) => normalizeOptionalBannerUrl(banner?.image_url)) : [];
     if (!banners.length) return false;
 
     track.innerHTML = banners.map((banner, index) => {
@@ -3246,7 +3231,7 @@ const loadSupabaseHeroBanners = async (track) => {
     }).join('');
     return true;
   } catch (error) {
-    console.warn('Không thể tải banner từ Supabase, dùng ảnh banner mặc định.', error);
+    console.warn('Không thể tải banner từ Supabase, dùng ảnh banner mặc định.');
     return false;
   }
 };

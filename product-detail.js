@@ -208,7 +208,7 @@
             ? [product.image || product.image_url || product.imageUrl]
             : [];
 
-    return [...new Set(sourceImages.map((image) => String(image || '').trim()).filter(Boolean))];
+    return [...new Set(sourceImages.map((image) => window.AnhMinhCard.safeUrl(image,'image')).filter(Boolean))];
   };
 
   const normalizeOverviewSections = (overview = []) => {
@@ -308,7 +308,7 @@
     const warranty = window.AnhMinhCard.warrantyFor(product);
     const oldPrice = String(product.oldPrice ?? product.old_price ?? product.original_price ?? product.originalPrice ?? '').trim();
     const price = String(product.price ?? 'Giá đang cập nhật').trim() || 'Giá đang cập nhật';
-    const image = String(product.image ?? product.image_url ?? product.imageUrl ?? images[0] ?? '').trim();
+    const image = window.AnhMinhCard.safeUrl(product.image ?? product.image_url ?? product.imageUrl,'image') || images[0] || '';
     const conflictingCopy = {
       'tcl-75c6k-75-inch': /75C6KS/i,
       'tcl-65c6k-65-inch': /65C6KS/i,
@@ -613,7 +613,7 @@
       } while (true);
       return rows;
     } catch (error) {
-      console.warn('Không thể tải danh sách sản phẩm gợi ý từ Supabase.', error);
+      console.warn('Không thể tải danh sách sản phẩm gợi ý từ Supabase.');
       return [];
     }
   };
@@ -1080,7 +1080,7 @@
           return;
         }
       } catch (error) {
-        console.warn('Không thể tải chi tiết sản phẩm từ Supabase. Website công khai sẽ không dùng dữ liệu demo products.js.', error);
+        console.warn('Không thể tải chi tiết sản phẩm từ Supabase. Website công khai sẽ không dùng dữ liệu demo products.js.');
         if (!staticProduct) renderProductsUpdating();
         return;
       }

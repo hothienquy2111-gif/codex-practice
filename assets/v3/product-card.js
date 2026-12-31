@@ -86,7 +86,25 @@
         +(detail?' title="'+r.label+'"><span>'+r.label+'</span> ':'>');
     return heading+'<span class="am-pair"><del>'+format(r.compare)+'</del>'+badge+'</span>'+amount+'</span>';
   }
-  const safeUrl = src => /^(?:https?:\/\/|\/(?!\/)|[a-z0-9][a-z0-9._-]*(?:[/?]|\.html)|#)/i.test(src || '') ? escape(src) : '';
+  // Validate before escaping. DOM properties need raw URLs, HTML attributes need escaped URLs.
+  function safeUrl(value, kind = 'link') {
+    if (typeof value !== 'string') return '';
+    const src = value.trim();
+    if (!src || /[\u0000-\u001f\u007f\\]/.test(src) || src.startsWith('//')) return '';
+    const contact = kind === 'contact' || kind === 'banner';
+    if (contact && /^(?:tel:\+?\d{7,15}|mailto:[\w.+-]+@[\w.-]+\.[a-z]{2,})$/i.test(src)) return src;
+    try {
+      const base = globalThis.location?.origin || 'https://www.anhminhstore.io.vn';
+      const url = new URL(src, base);
+      if (url.username || url.password || !['http:', 'https:'].includes(url.protocol)) return '';
+      if (url.origin === base || ['https://www.anhminhstore.io.vn','https://anhminhstore.io.vn'].includes(url.origin)) return src;
+      if (kind === 'image' && url.origin === 'https://urmpvtwmjsdptvhuains.supabase.co' &&
+          url.pathname.startsWith('/storage/v1/object/public/')) return src;
+      if (contact && url.origin === 'https://zalo.me' && /^\/\d+\/?$/.test(url.pathname)) return src;
+      if (contact && ['https://www.facebook.com','https://www.google.com','https://maps.google.com'].includes(url.origin)) return src;
+    } catch { /* Invalid URL: omit the link or use the existing image placeholder. */ }
+    return '';
+  }
   // Only positive claims from named specification rows are eligible. Never scan the SEO copy.
   const technologies = {
     resolution: [ ['8K',/\b8k\b|7680\s*[x×]\s*4320/i], ['4K UHD',/\b4k\b|3840\s*[x×]\s*2160/i],
@@ -206,8 +224,8 @@
     const fresh = type === 'Tivi mới';
     const price = priceAmount(p.price);
     const status = publicConditionFor(p);
-    const url = safeUrl(href);
-    const image = safeUrl(p.image);
+    const url = escape(safeUrl(href));
+    const image = escape(safeUrl(p.image,'image'));
     const link = url && !actions;
     const tag = link ? 'a' : 'article';
     const warranty = warrantyFor(p);
@@ -258,7 +276,7 @@
     const raw=String(p.condition || '').trim();
     return /^(còn hàng|hết hàng|tạm hết hàng|sắp về)(?:$|\s*\([^<>]*\)$)/iu.test(raw) ? raw : '';
   }
-  const api = Object.freeze({ render, icon, priceAmount, reference, referenceHtml, brands, brandMarkup, warrantyFor, conditionFor, publicConditionFor, inventoryNote, highlights, tvFacts });
+  const api = Object.freeze({ safeUrl, render, icon, priceAmount, reference, referenceHtml, brands, brandMarkup, warrantyFor, conditionFor, publicConditionFor, inventoryNote, highlights, tvFacts });
   if (typeof module !== 'undefined') module.exports = api;
   else {
     window.AnhMinhCard = api;
