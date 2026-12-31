@@ -91,6 +91,7 @@ const closeZaloChoiceModal = () => {
 const openZaloChoiceModal = (trigger, mode) => {
   const modal = renderZaloChoiceModal(mode);
   lastZaloChoiceTrigger = trigger || document.activeElement;
+  document.dispatchEvent(new CustomEvent('am:contact-open',{detail:{modal,trigger}}));
   modal.classList.add('is-open');
   document.body.classList.add('zalo-choice-modal-open');
   window.requestAnimationFrame(() => {
