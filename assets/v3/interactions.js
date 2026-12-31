@@ -444,6 +444,7 @@
       document.querySelector('.product-seo-main,.product-seo-list,[data-search-results-grid],#product-detail-root')) {
     import('/assets/daily-deal/home.mjs?v=33').catch(()=>{ /* Keep regular prices when offline. */ });
   }
+  import('/assets/engagement/store.mjs?v=1').catch(()=>{ /* Contact links still work offline. */ });
   const pause = () => document.documentElement.classList.toggle('am-paused',document.hidden);
   document.addEventListener('visibilitychange',pause);
   pause();

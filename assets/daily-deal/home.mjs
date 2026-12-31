@@ -50,6 +50,7 @@ const observer=new MutationObserver(records=>{
     (n.matches(selectors)||n.querySelector(selectors))))) sync();
 });
 function hide() {
+  window.amCurrentDeal=undefined;
   observer.disconnect();
   clearInterval(timer);
   signature=undefined;
@@ -85,6 +86,10 @@ async function refresh() {
   hide();
   signature=key;
   selected=new Map(items.map(item=>[String(item.id),item]));
+  window.amCurrentDeal=id=>{
+    const item=selected.get(String(id));
+    return item && expires>Date.now() ? {id:c.id,expires,sale:item.sale,before:item.before} : null;
+  };
   if (!root && !document.querySelector('link[href*="/daily-deal/deal.css"]')) {
     const link=document.createElement('link');
     link.rel='stylesheet'; link.href='/assets/daily-deal/deal.css?v=33';

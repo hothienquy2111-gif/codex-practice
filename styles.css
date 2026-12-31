@@ -2256,6 +2256,16 @@ body.zalo-choice-modal-open {
   margin-top: 10px;
 }
 
+.am-contact-note {
+  display:grid; grid-template-columns:minmax(0,1.6fr) minmax(0,1fr); gap:8px; margin-bottom:12px;
+}
+.am-contact-note textarea {
+  grid-column:1/-1; width:100%; min-width:0; max-height:38vh; font:inherit; font-size:16px; line-height:1.4;
+  padding:10px; border:1px solid #ccc; border-radius:6px; resize:vertical; color:#171717; background:#fff;
+}
+.am-contact-note .zalo-choice-button { background:#111; color:white; border:0; font:inherit; font-size:14px; cursor:pointer; }
+.am-contact-note [role=status] { grid-column:1/-1; font-size:13px; }
+.am-contact-note [role=status]:empty { display:none; }
 .zalo-choice-button {
   display: inline-flex;
   align-items: center;
