@@ -2,6 +2,7 @@
 <html lang="vi">
   <head>
     <meta charset="UTF-8" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; script-src 'self' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js; script-src-attr 'none'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' https://urmpvtwmjsdptvhuains.supabase.co data: blob:; connect-src 'self' https://urmpvtwmjsdptvhuains.supabase.co wss://urmpvtwmjsdptvhuains.supabase.co; frame-src https://maps.google.com https://www.google.com; form-action 'self'" />
     <link rel="icon" href="/favicon.ico" media="(prefers-color-scheme: light)" />
     <link rel="icon" type="image/png" sizes="48x48" href="/assets/favicon-am-48.png" media="(prefers-color-scheme: light)" />
     <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-am-32.png" media="(prefers-color-scheme: light)" />
@@ -25,7 +26,13 @@
   </head>
   <body class="admin-page">
     <main class="admin-shell" id="noi-dung-chinh">
-      <section class="admin-login" data-admin-login aria-labelledby="admin-login-title">
+      <section class="admin-login" data-session-notice>
+        <div class="admin-login__card">
+          <p role="status" aria-live="polite">Đang xác minh phiên quản trị…</p>
+          <button type="button" class="btn btn--primary" hidden>Thử lại</button>
+        </div>
+      </section>
+      <section class="admin-login" data-admin-login hidden aria-labelledby="admin-login-title">
         <div class="admin-login__card">
           <p class="admin-eyebrow">ANH MINH STORE</p>
           <h1 id="admin-login-title">Quản trị sản phẩm</h1>
@@ -519,11 +526,11 @@
 
 
     <script src="box-registry.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js" integrity="sha384-8iyj9fdzaHyaEbnrpV+/XO7DfQDpyCLUCXjvf8ZUSCdo2V6Tl2aFEkgp+PKsaN+p" crossorigin="anonymous"></script>
     <script src="supabase-config.js"></script>
     <script src="admin-supabase-client.js"></script>
-    <script src="/assets/v3/product-card.js?v=typebadge1"></script>
+    <script src="/assets/v3/product-card.js?v=security1"></script>
     <script src="/assets/v3/appliances.js?v=2"></script>
-    <script src="admin.js?v=selection1" defer></script>
+    <script src="admin.js?v=session1" defer></script>
   </body>
 </html>
