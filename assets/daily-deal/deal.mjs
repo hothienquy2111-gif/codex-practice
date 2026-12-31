@@ -36,18 +36,44 @@ function countdown(clock) {
   const digits=elem('div','dd31-digits');
   digits.setAttribute('role','timer');
   digits.setAttribute('aria-label','Thời gian còn lại');
-  const nodes=left(0).map(v=>elem('b','',v));
-  nodes.forEach((node,i)=>{if(i) digits.append(elem('span','',':')); digits.append(node);});
-  clock.append(digits);
-  return seconds=>{
-    clock.classList.toggle('dd31-last',seconds>0 && seconds<3600);
-    left(seconds).forEach((v,i)=>{
-      const node=nodes[i];
-      if(node.textContent===v) return;
-      node.textContent=v;
-      if(animate() && node.animate && clock.getBoundingClientRect().bottom>0)
-        node.animate([{transform:'rotateX(-58deg)',opacity:.7},{transform:'rotateX(0)',opacity:1}],250);
+  const parts=left(0).map((v,i)=>{
+    const box=elem('b','');
+    if(i) digits.append(elem('span','',':'));
+    digits.append(box);
+    return Array.from(v,()=>{
+      const slot=elem('span','dd31-digit');
+      const previous=elem('span','dd31-out');
+      previous.setAttribute('aria-hidden','true');
+      const current=elem('span','dd31-in');
+      slot.append(previous,current);
+      box.append(slot);
+      return {previous,current};
     });
+  });
+  clock.append(digits);
+  let last='';
+  return seconds=>{
+    const values=left(seconds), label=values.join(':');
+    if(last===label) return;
+    const rect=clock.getBoundingClientRect();
+    const move=last && !clock.closest('.dd31-gesture') && !document.hidden && rect.bottom>0 && rect.top<innerHeight && animate();
+    last=label;
+    digits.setAttribute('aria-label','Thời gian còn lại '+label);
+    clock.classList.toggle('dd31-last',seconds>0 && seconds<3600);
+    values.forEach((value,i)=>parts[i].forEach(({previous,current},j)=>{
+      const next=value[j];
+      if(current.textContent===next) return;
+      previous.dataset.number=current.textContent;
+      current.textContent=next;
+      if(!move || !current.animate) return;
+      previous.animate([{opacity:1,transform:'translateY(0)'},{opacity:0,transform:'translateY(-14px)'}],
+        {duration:380,easing:'cubic-bezier(.3,0,.3,1)'});
+      current.animate([
+        {opacity:0,transform:'translateY(15px) scale(.96)',easing:'cubic-bezier(.22,.45,.18,1)'},
+        {opacity:1,transform:'translateY(-.7px) scale(1)',offset:.76,easing:'ease-out'},
+        {opacity:1,transform:'translateY(0) scale(1)'}
+      ],420);
+    }));
   };
 }
 export function detail(container,item) {
@@ -91,8 +117,64 @@ function card({size,item,paused},preview) {
 }
 const seen=new WeakSet();
 const observers=new WeakMap();
+function motion(root,frame,grid) {
+  const controller=new AbortController(), {signal}=controller;
+  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+  const cards=[...grid.children];
+  let visible=false, touching=false, scrolling=false, settle, next, running=false;
+  const falls=new Map();
+  function release(card) {
+    clearTimeout(falls.get(card));
+    falls.delete(card);
+    card.classList.remove('dd31-crest');
+  }
+  // One timer advances the wave; CSS owns the motion between crests.
+  function lift(i) {
+    const card=cards[i];
+    if(card.dataset.productId && !card.matches(':hover,:focus-within')) {
+      card.classList.add('dd31-crest');
+      falls.set(card,setTimeout(()=>release(card),360));
+    }
+    const last=i===cards.length-1;
+    next=setTimeout(()=>lift(last?0:i+1),last?8000-i*160:160);
+  }
+  function sync() {
+    frame.classList.toggle('dd31-gesture',touching||scrolling);
+    const active=visible && !document.hidden && !touching && !scrolling && animate();
+    if(active===running) return;
+    running=active;
+    frame.classList.toggle('dd31-moving',active);
+    if(active) {
+      if(!seen.has(root)) {
+        seen.add(root);
+        frame.classList.add('dd31-arrive');
+      }
+      next=setTimeout(()=>lift(0),950);
+    } else {
+      clearTimeout(next);
+      cards.forEach(release);
+    }
+  }
+  const observer=new IntersectionObserver(([entry])=>{visible=entry.isIntersecting; sync();});
+  observer.observe(frame);
+  document.addEventListener('visibilitychange',sync,{signal});
+  reduced.addEventListener('change',sync,{signal});
+  for(const card of cards) card.addEventListener('pointerenter',()=>release(card),{signal});
+  for(const name of ['touchstart','touchend','touchcancel']) {
+    grid.addEventListener(name,e=>{touching=e.touches.length>0; sync();},{passive:true,signal});
+  }
+  grid.addEventListener('scroll',()=>{
+    scrolling=true; sync(); clearTimeout(settle);
+    settle=setTimeout(()=>{scrolling=false; sync();},180);
+  },{passive:true,signal});
+  return ()=>{
+    controller.abort(); observer.disconnect(); clearTimeout(settle);
+    visible=false; sync();
+  };
+}
 export function clear(root) {
-  observers.get(root)?.disconnect();
+  observers.get(root)?.();
+  observers.delete(root);
   root.replaceChildren();
   root.hidden=true;
 }
@@ -118,15 +200,6 @@ export function draw(root, groups, {preview=false}={}) {
   frame.append(head,grid,foot);
   root.replaceChildren(frame);
   root.hidden=false;
-  if (animate() && 'IntersectionObserver' in window) {
-    const observer=new IntersectionObserver(([entry])=>{
-      frame.classList.toggle('dd31-moving',entry.isIntersecting);
-      if(!entry.isIntersecting||seen.has(root)) return;
-      seen.add(root);
-      frame.classList.add('dd31-arrive');
-    });
-    observers.set(root,observer);
-    observer.observe(frame);
-  }
+  if ('IntersectionObserver' in window) observers.set(root,motion(root,frame,grid));
   return tick;
 }

@@ -48,15 +48,18 @@ export async function handle(req: Request, env = Deno.env, transport = fetch) {
       let input;
       try {input=JSON.parse(body+decoder.decode());} catch {return reply({},400);}
       if (!input || typeof input!=='object' || Array.isArray(input) ||
-          !['list','history','models','replace','toggle','preview','save','activate','pause','end','delete-draft'].includes(input.op)) return reply({},400);
+          !['auto-state','auto-set','exclude','include','list','history','models','replace','toggle','preview','save','activate','pause','end','delete-draft'].includes(input.op)) return reply({},400);
       op=input.op;
-      const {id:cid,revision,title,starts_at,ends_at,groups,day,size,product_id}=input;
+      const {id:cid,revision,title,starts_at,ends_at,groups,day,size,product_id,model,enabled}=input;
+      if (['auto-set','include','exclude'].includes(op) && !Number.isSafeInteger(revision)) return reply({},400);
+      if (op==='auto-set' && typeof enabled!=='boolean') return reply({},400);
+      if (['include','exclude'].includes(op) && (typeof model!=='string'||!model.trim()||model.length>150)) return reply({},400);
       if (['activate','pause','end','delete-draft','history','models','replace','toggle','preview'].includes(op) && !cid) return reply({},400);
       if (cid && (typeof cid!=='string'||!/^[0-9a-f-]{36}$/i.test(cid) || (!['history','models'].includes(op) && !Number.isSafeInteger(revision)))) return reply({},400);
       if (op==='save' && (typeof title!=='string'||!title.trim()||title.length>100||
           [starts_at,ends_at].some(d=>typeof d!=='string'||!/^\d{4}-\d\d-\d\dT\d\d:\d\d(?::\d\d)?\+07:00$/.test(d)||!Number.isFinite(Date.parse(d)))||
           Date.parse(ends_at)<=Date.parse(starts_at))) return reply({},422);
-      args={id:cid,revision,title,starts_at,ends_at,groups,day,size,product_id,actor:id};
+      args={id:cid,revision,title,starts_at,ends_at,groups,day,size,product_id,model,enabled,actor:id};
     }
     const result=await request('/rest/v1/rpc/am_daily_deal_v31',{method:'POST',headers:{
       apikey:key,Authorization:'Bearer '+key,'Content-Type':'application/json',

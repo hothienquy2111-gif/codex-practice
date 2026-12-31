@@ -105,7 +105,7 @@
     animation:dd31-river 10s ease-in-out infinite;
   }
   .dd31-media img { transition:transform 250ms; }
-  .dd31-cta { transition:background-color 180ms; }
+  .dd31-cta { transition:background-color 180ms,transform 140ms ease-out; }
   .dd31-cta span { transition:transform 180ms; }
 }
 @media(hover:hover) and (prefers-reduced-motion:no-preference) {
@@ -122,4 +122,40 @@
   32% { clip-path:inset(0 0 85% 92%); }
   50% { clip-path:inset(85% 0 0 92%); }
   82% { clip-path:inset(85% 92% 0 0); }
+}
+.dd31-digit { display:inline-grid; width:1ch; vertical-align:top; overflow:hidden; }
+.dd31-digit > span { grid-area:1/1; text-align:center; }
+.dd31-out { opacity:0; }
+.dd31-out::before { content:attr(data-number); }
+.dd31-card { position:relative; }
+.dd31-card::after {
+  content:""; position:absolute; inset:0; border:2px solid #ffce70; border-radius:inherit;
+  pointer-events:none; opacity:0;
+}
+@media(prefers-reduced-motion:no-preference) {
+  .dd31-card { --dd-rise:-6px; transition:transform 540ms cubic-bezier(.19,.76,.26,1.11); }
+  .dd31-card::after { transition:opacity 500ms ease; }
+  .dd31-crest { transform:translateY(var(--dd-rise)) scale(1.015); transition:transform 285ms cubic-bezier(.24,.65,.28,1); }
+  .dd31-crest::after { opacity:.28; transition-duration:260ms; }
+  .dd31-media { overflow:clip; overflow-clip-margin:4px; }
+  .dd31-crest .dd31-media::before {
+    content:""; position:absolute; inset:0;
+    background:linear-gradient(112deg,transparent 25%,#ffe2a3 50%,transparent 75%);
+    pointer-events:none; opacity:0; animation:dd31-spot 310ms ease-out 50ms;
+  }
+  .dd31-cta:active { transform:scale(.98); }
+  .dd31-frame:not(.dd31-moving) :is(.dd31-head,.dd31-discount,.dd31-card),
+  .dd31-arrive:not(.dd31-moving)::after { animation-play-state:paused; }
+}
+@media(max-width:620px) {
+  .dd31-card { --dd-rise:-5px; }
+}
+@media(hover:hover) and (prefers-reduced-motion:no-preference) {
+  .dd31-card[data-product-id]:hover { transform:translateY(var(--dd-rise)) scale(1.015); transition-duration:270ms; }
+  .dd31-card[data-product-id]:hover::after { opacity:.28; }
+}
+@keyframes dd31-spot {
+  0% { transform:translateX(-85%); }
+  56% { opacity:.26; }
+  100% { transform:translateX(85%); }
 }

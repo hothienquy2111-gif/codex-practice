@@ -2099,7 +2099,7 @@
       dailyDealSession = new AbortController();
       const { signal } = dailyDealSession;
       signal.onabort = () => panel.replaceChildren();
-      import('./assets/daily-deal/admin.mjs?v=32').then(({ mount }) => {
+      import('./assets/daily-deal/admin.mjs?v=33').then(({ mount }) => {
         if (!signal.aborted) mount(panel, client, signal);
       }).catch(() => { if (!signal.aborted) panel.textContent = 'Không tải được Ưu đãi mỗi ngày.'; });
     }

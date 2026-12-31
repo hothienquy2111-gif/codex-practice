@@ -33,3 +33,15 @@
 @container(max-width:860px) {
   .dd31-preview .dd31-grid { grid-template-columns:none; grid-auto-flow:column; grid-auto-columns:minmax(150px,1fr); overflow-x:auto; }
 }
+.dd31-auto { border-block:1px solid #dbe2e9; padding:12px 0; display:grid; gap:10px; min-width:0; }
+.dd31-auto .dd31-admin-bar:first-child { align-items:center; gap:10px 18px; }
+.dd31-auto .dd31-switch { display:flex; align-items:center; gap:8px; cursor:pointer; }
+.dd31-switch input[type=checkbox] { width:36px; height:20px; appearance:none; border:0; border-radius:12px; padding:3px; background:#77828d; cursor:pointer; }
+.dd31-switch input:checked { background:#126546; }
+.dd31-switch input::before { content:""; display:block; background:white; border-radius:50%; width:14px; height:14px; }
+.dd31-switch input:checked::before { transform:translateX(16px); }
+.dd31-switch input:disabled { opacity:.6; }
+.dd31-auto summary { cursor:pointer; font-weight:600; font-size:14px; }
+.dd31-auto [open] summary { margin-bottom:8px; }
+.dd31-auto [data-report] { font-size:14px; }
+.dd31-auto select { max-width:240px; }

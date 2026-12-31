@@ -31,6 +31,8 @@ create table am_deal.campaigns (
   mode text not null default 'draft' check (mode in ('draft','enabled','paused','ended')),
   revision int not null default 1 check (revision > 0),
   updated_at timestamptz not null default now(),
+  created_at timestamptz not null default now(),
+  automatic boolean not null default false,
   activated boolean not null default false,
   check (isfinite(starts_at) and isfinite(ends_at) and ends_at-starts_at <= interval '366 days'),
   exclude using gist (daterange((starts_at at time zone 'Asia/Ho_Chi_Minh')::date,
@@ -38,7 +40,8 @@ create table am_deal.campaigns (
 );
 create table am_deal.events (
   id bigint generated always as identity primary key,
-  campaign_id uuid not null,
+  campaign_id uuid,
+  check (campaign_id is not null or action in ('auto-set','include','exclude')),
   actor uuid not null,
   action text not null,
   before_state jsonb,
@@ -67,6 +70,28 @@ alter table am_deal.picks enable row level security;
 revoke all on am_deal.picks from public,anon,authenticated;
 grant select,insert,update,delete on am_deal.picks to service_role;
 
+-- One private switch, disabled on install. A retry updates the same run, not a second campaign.
+create table am_deal.automation (
+  singleton boolean primary key default true check(singleton),
+  enabled boolean not null default false,
+  revision int not null default 1,
+  excluded text[] not null default '{}'
+);
+insert into am_deal.automation default values;
+create table am_deal.runs (
+  day date primary key,
+  campaign_id uuid unique references am_deal.campaigns,
+  status text not null check(status in ('published','missing','reserved','error')),
+  attempts int not null,
+  attempted_at timestamptz not null,
+  last_error text
+);
+alter table am_deal.automation enable row level security;
+alter table am_deal.runs enable row level security;
+revoke all on am_deal.automation,am_deal.runs from public,anon,authenticated,service_role;
+grant select,update on am_deal.automation to service_role;
+grant select,insert,update on am_deal.runs to service_role;
+
 create view am_deal.eligible with (security_invoker=true) as
   with tv as (
     select p.id, p.brand, p.full_name, p.model, p.image,
@@ -77,7 +102,8 @@ create view am_deal.eligible with (security_invoker=true) as
       and lower(trim(p.type)) in ('tivi mới','tv mới','mới','new','tivi moi','tv moi')
       and lower(coalesce(to_jsonb(p)->>'category','')) in ('','tivi','tv')
       and coalesce(to_jsonb(p)->>'subcategory','') = ''
-      and lower(trim(coalesce(to_jsonb(p)->>'stock_status',''))) not in ('sold','hidden','coming_soon')
+      and lower(trim(coalesce(to_jsonb(p)->>'stock_status',''))) in ('','available')
+      and not exists(select from am_deal.automation a where upper(trim(p.model))=any(a.excluded))
   )
   select id, brand, full_name, model, image, (inches[1])::int as size,
     case when price_text ~ '^([0-9]{1,10}|[0-9]{1,3}(\.[0-9]{3}){1,3})$'
@@ -99,8 +125,8 @@ begin
   select coalesce(jsonb_agg(jsonb_build_object('id',id,'model',model,'size',size,'price',price)),'[]')
     into pool from am_deal.eligible where price>0;
   select coalesce(jsonb_object_agg(product_id,last_seen),'{}') into recent from (
-    select product_id,max(day) last_seen from am_deal.picks p join am_deal.campaigns h on h.id=p.campaign_id
-    where h.activated and day<d and not paused and product_id is not null group by product_id
+    select upper(trim(p.model)) product_id,max(day) last_seen from am_deal.picks p join am_deal.campaigns h on h.id=p.campaign_id
+    where h.activated and day<d and not paused and product_id is not null group by upper(trim(p.model))
   ) seen;
   delete from am_deal.picks where campaign_id=c.id and (day<d or day>last_day);
   while d<=last_day loop
@@ -110,11 +136,11 @@ begin
         left join am_deal.picks p on p.campaign_id=c.id and p.day=d and p.size=g.size
         where (x->>'size')::int=g.size and (x->>'price')::bigint>g.discount
         order by (p.product_id=x->>'id' and p.model=x->>'model') desc nulls last,
-          recent->>(x->>'id') nulls first, md5(d::text||':'||(x->>'id')) limit 1;
+          recent->>upper(trim(x->>'model')) nulls first, case when c.automatic then random() end, md5(d::text||':'||(x->>'id')) limit 1;
       insert into am_deal.picks(campaign_id,day,size,product_id,model)
         values(c.id,d,g.size,item->>'id',item->>'model')
         on conflict(campaign_id,day,size) do update set product_id=excluded.product_id,model=excluded.model;
-      if item is not null then recent:=recent||jsonb_build_object(item->>'id',d); end if;
+      if item is not null then recent:=recent||jsonb_build_object(upper(trim(item->>'model')),d); end if;
     end loop;
     d:=d+1;
   end loop;
@@ -138,23 +164,98 @@ language sql stable set search_path='' as $$
   where p.campaign_id=c.id and p.day=d;
 $$;
 
+-- Only the scheduler and the authenticated control path can invoke this private routine.
+-- The browser cannot supply a time or request a fresh draw.
+create function am_deal.roll(at_time timestamptz) returns text
+language plpgsql set search_path='' as $$
+declare
+  d date := (at_time at time zone 'Asia/Ho_Chi_Minh')::date;
+  midnight timestamptz := d::timestamp at time zone 'Asia/Ho_Chi_Minh';
+  tomorrow timestamptz := (d+1)::timestamp at time zone 'Asia/Ho_Chi_Minh';
+  c am_deal.campaigns;
+  result text;
+  reason text;
+  missing text;
+  fixed constant jsonb := '[{"size":32,"discount":100000},{"size":43,"discount":150000},
+    {"size":50,"discount":200000},{"size":55,"discount":250000},{"size":65,"discount":250000}]';
+begin
+  if (select enabled from am_deal.automation where singleton for update) is not true then return 'off'; end if;
+  if exists(select from am_deal.runs where day=d and status in ('published','reserved')) then return 'already'; end if;
+  -- Preserve an explicit manual reservation (including a deliberate stop).
+  if exists(select from am_deal.campaigns where activated and starts_at<tomorrow and ends_at>midnight) then
+    result:='reserved';
+  else
+    begin
+      insert into am_deal.campaigns(title,starts_at,ends_at,groups,mode,activated,automatic,created_at,updated_at)
+        values('Daily Deal '||d,midnight,tomorrow,fixed,'enabled',true,true,at_time,at_time) returning * into c;
+      perform am_deal.plan(c);
+      select string_agg(size::text,', ' order by size) into missing from am_deal.picks
+        where campaign_id=c.id and product_id is null;
+      if missing is not null then raise exception 'missing size' using errcode='DD001'; end if;
+      result:='published';
+    exception
+      when sqlstate 'DD001' then result:='missing'; reason:='Thiếu Tivi hợp lệ (inch): '||missing;
+      when others then result:='error'; reason:='SQLSTATE '||sqlstate;
+    end;
+  end if;
+  insert into am_deal.runs as r(day,campaign_id,status,attempts,attempted_at,last_error)
+    values(d,case when result='published' then c.id end,result,1,at_time,reason)
+    on conflict(day) do update set campaign_id=excluded.campaign_id,status=excluded.status,
+      attempts=r.attempts+1,attempted_at=at_time,last_error=coalesce(excluded.last_error,r.last_error);
+  return result;
+end $$;
+revoke all on function am_deal.roll(timestamptz) from public,anon,authenticated;
+grant execute on function am_deal.roll(timestamptz) to service_role;
+
 -- Invoker rights: only the dedicated Edge Function calls this RPC.
 create function public.am_daily_deal_v31(op text, args jsonb default '{}') returns jsonb
 language plpgsql set search_path = '' as $$
-declare c am_deal.campaigns; previous jsonb; who uuid; cid uuid;
+declare settings am_deal.automation; target_model text:=upper(trim(args->>'model'));
+  c am_deal.campaigns; previous jsonb; who uuid; cid uuid;
   title_value text; groups_value jsonb; start_value timestamptz; end_value timestamptz;
   d date; slot int; chosen record; last_pick jsonb; change jsonb; at_time timestamptz := statement_timestamp(); r int;
 begin
   if op = 'active' then
     d:=(at_time at time zone 'Asia/Ho_Chi_Minh')::date;
     select * into c from am_deal.campaigns
-      where mode='enabled' and starts_at<=at_time and ends_at>at_time;
+      where mode='enabled' and starts_at<=at_time and ends_at>at_time
+        and (not automatic or (select enabled from am_deal.automation));
     if not found then return jsonb_build_object('campaign',null,'now',at_time); end if;
     return jsonb_build_object('campaign', jsonb_build_object('id',c.id,'ends_at',least(c.ends_at,(d+1)::timestamp at time zone 'Asia/Ho_Chi_Minh'),
       'groups',am_deal.offers(c,d,false)), 'now',at_time);
   end if;
   who := (args->>'actor')::uuid;
   if who is null then raise exception 'actor required' using errcode='42501'; end if;
+  if op='auto-state' then
+    return (select to_jsonb(a)||jsonb_build_object(
+      'runs',(select coalesce(jsonb_agg(to_jsonb(log) order by log.day desc),'[]')
+        from (select * from am_deal.runs order by day desc limit 60) log),
+      'models',(select coalesce(jsonb_agg(distinct upper(trim(model)) order by upper(trim(model))),'[]')
+        from am_deal.eligible where size in (32,43,50,55,65) and price>0)
+    ) from am_deal.automation a);
+  end if;
+  if op in ('auto-set','include','exclude') then
+    select * into settings from am_deal.automation where singleton for update;
+    if settings.revision is distinct from (args->>'revision')::int then
+      raise exception 'stale revision' using errcode='40001';
+    end if;
+    previous:=to_jsonb(settings);
+    if op='auto-set' then
+      if jsonb_typeof(args->'enabled') is distinct from 'boolean' then raise exception 'missing switch' using errcode='22023'; end if;
+      settings.enabled:=(args->>'enabled')::boolean;
+    elsif op='exclude' and exists(select from am_deal.eligible where upper(trim(model))=target_model and size in (32,43,50,55,65)) then
+      settings.excluded:=array_append(settings.excluded,target_model);
+    elsif op='include' and target_model=any(settings.excluded) then
+      settings.excluded:=array_remove(settings.excluded,target_model);
+    else raise exception 'invalid model' using errcode='22023';
+    end if;
+    update am_deal.automation set enabled=settings.enabled,excluded=settings.excluded,revision=revision+1
+      where singleton returning * into settings;
+    insert into am_deal.events(campaign_id,actor,action,before_state,after_state)
+      values(null,who,op,previous,to_jsonb(settings));
+    if settings.enabled then perform am_deal.roll(at_time); end if;
+    return to_jsonb(settings);
+  end if;
   if op = 'list' then
     return (select coalesce(jsonb_agg(to_jsonb(q) order by q.updated_at desc,q.id),'[]')
       from (select * from am_deal.campaigns order by updated_at desc,id limit 50) q);
@@ -187,7 +288,7 @@ begin
   elsif op='save' and c.mode='draft' then
     update am_deal.campaigns set title=title_value, starts_at=start_value, ends_at=end_value,
       groups=groups_value, revision=revision+1,updated_at=at_time where id=cid returning * into c;
-  elsif op='save' and c.mode='paused' and start_value=c.starts_at and end_value=c.ends_at and c.ends_at>at_time then
+  elsif op='save' and c.mode='paused' and not c.automatic and start_value=c.starts_at and end_value=c.ends_at and c.ends_at>at_time then
     -- Never re-plan a campaign that was live, even when the owner adjusts the discount.
     update am_deal.campaigns set groups=groups_value, revision=revision+1,updated_at=at_time where id=cid returning * into c;
   elsif op in ('preview','replace','toggle') and c.id is not null then
@@ -200,7 +301,7 @@ begin
     if not found or c.mode='ended' or at_time>=least(c.ends_at,(d+1)::timestamp at time zone 'Asia/Ho_Chi_Minh')
       then raise exception 'closed slot' using errcode='22023'; end if;
     if op='replace' then
-      if c.activated and at_time>=greatest(c.starts_at,d::timestamp at time zone 'Asia/Ho_Chi_Minh')
+      if c.activated and not c.automatic and at_time>=greatest(c.starts_at,d::timestamp at time zone 'Asia/Ho_Chi_Minh')
         then raise exception 'already started' using errcode='22023'; end if;
       select e.id,e.model into chosen from am_deal.eligible e
         join jsonb_to_recordset(c.groups) g(size int,discount bigint) using(size)

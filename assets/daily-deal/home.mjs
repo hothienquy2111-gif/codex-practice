@@ -1,4 +1,4 @@
-import {draw, clear, detail, money, renderable} from './deal.mjs?v=32';
+import {draw, clear, detail, money, renderable} from './deal.mjs?v=33';
 
 const root=document.querySelector('[data-dd31]');
 const base=window.SUPABASE_URL || (typeof SUPABASE_URL==='string' ? SUPABASE_URL :
@@ -59,6 +59,7 @@ function hide() {
   selected.clear();
 }
 function update() {
+  if(document.hidden) return;
   const seconds=(expires-Date.now())/1000;
   if (seconds<=0) {hide(); void refresh(); return;}
   tick?.(seconds);
@@ -86,7 +87,7 @@ async function refresh() {
   selected=new Map(items.map(item=>[String(item.id),item]));
   if (!root && !document.querySelector('link[href*="/daily-deal/deal.css"]')) {
     const link=document.createElement('link');
-    link.rel='stylesheet'; link.href='/assets/daily-deal/deal.css?v=32';
+    link.rel='stylesheet'; link.href='/assets/daily-deal/deal.css?v=33';
     document.head.append(link);
   }
   if (root) tick=draw(root,c.groups);
@@ -104,6 +105,7 @@ async function refresh() {
 function resume() {
   if (document.hidden) return;
   if (signature && expires<=Date.now()) hide();
+  else if(signature) update();
   void refresh();
 }
 resume();

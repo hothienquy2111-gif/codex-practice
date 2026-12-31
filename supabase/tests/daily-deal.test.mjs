@@ -148,7 +148,10 @@ Deno.test('Edge only allows public GET; Admin writes require user, role and veri
     valid=false; assert.equal((await send('POST',{op:'list'},auth)).status,403);
     valid=true; admin=false; assert.equal((await send('POST',{op:'list'},auth)).status,403);
     admin=true; pin=false; assert.equal((await send('POST',{op:'list'},auth)).status,403);
+    assert.equal((await send('POST',{op:'auto-set',revision:1,enabled:true},auth)).status,403);
     pin=true;
+    assert.equal((await send('POST',{op:'roll',at_time:'2090-01-01'},auth)).status,400);
+    assert.equal((await send('POST',{op:'auto-set',revision:1,enabled:'false'},auth)).status,400);
     assert.equal((await send('POST',{op:'active'},auth)).status,400);
     assert.equal((await send('POST',{op:'list',padding:'x'.repeat(9000)},auth)).status,413);
     assert.equal(calls,1);
@@ -157,5 +160,121 @@ Deno.test('Edge only allows public GET; Admin writes require user, role and veri
     assert.equal(draft.status,200);
     assert.equal((await draft.json()).mode,'draft');
     assert.equal((await db.query('select actor from am_deal.events')).rows[0].actor,actor);
+    const enable=await send('POST',{op:'auto-set',enabled:true,revision:1,at_time:'2090-01-01',actor:'forged'},auth);
+    assert.equal(enable.status,200);
+    const data=await (await send('GET')).json();
+    assert.equal(data.campaign.groups.length,5);
+    assert.deepEqual(Object.keys(data).sort(),['campaign','now']);
+    assert.equal((await db.query("select actor from am_deal.events where action='auto-set'")).rows[0].actor,actor);
+    assert.equal((await db.query("select day=(now() at time zone 'Asia/Ho_Chi_Minh')::date ok from am_deal.runs")).rows[0].ok,true);
+  } finally {await db.close();}
+});
+
+Deno.test('Auto Mode: 30 Vietnam midnights, repeat jobs, rotation, stock changes, rollback and intervention',async()=>{
+  const db=await setup();
+  const run=async time=>(await db.query('select am_deal.roll($1) status',[time])).rows[0].status;
+  const rows=async sql=>(await db.query(sql)).rows;
+  const control=(op,revision,fields)=>rpc(db,op,{actor,revision,...fields});
+  try {
+    for(const role of ['anon','authenticated']) {
+      await db.exec('set role '+role);
+      await assert.rejects(run('2090-01-01'),/permission denied/);
+      await assert.rejects(rows('select * from am_deal.automation'),/permission denied/);
+      await db.exec('reset role');
+    }
+    for(const size of display) {
+      for(const suffix of ['B','C']) {
+        const id='t'+size+suffix;
+        await db.query("insert into products values($1,'Tivi mới',$2,'7.000.000đ',true,'','','available',$1,$1,'/x.webp')",[id,size+' inch']);
+      }
+    }
+    await db.exec("insert into products values('stop','Tivi mới','43 inch','5.000.000đ',true,'','','discontinued','Stop','Stop','/x.webp')");
+    const baseline=await rows('select * from products order by id');
+    const start=Date.parse('2090-02-01T00:00:00+07:00');
+    const time=i=>new Date(start+i*86400000).toISOString();
+    await db.exec('set role service_role');
+    assert.equal(await run(time(0)),'off');
+    assert.equal((await rpc(db,'auto-state',{actor})).enabled,false);
+    await control('exclude',1,{model:'t32C'});
+    await assert.rejects(control('auto-set',1,{enabled:true}),/stale revision/);
+    await control('auto-set',2,{enabled:true});
+    const live=(await rpc(db,'active')).campaign;
+    assert.equal(live.groups.filter(g=>g.item).length,5);
+    const today=(await rpc(db,'list',{actor}))[0];
+    const day=(await rpc(db,'models',ref(today)))[0].day;
+    const slot=(await rpc(db,'preview',{...ref(today),day}))[0];
+    const alt=slot.options.find(x=>x.id!==slot.item.id);
+    const swap=await rpc(db,'replace',{...ref(today),day,size:32,product_id:alt.id});
+    assert.equal((await rpc(db,'active')).campaign.groups[0].item.id,alt.id);
+    await rpc(db,'toggle',{...ref(swap),day,size:32});
+    assert.equal((await rpc(db,'active')).campaign.groups[0].item,null);
+    await control('auto-set',3,{enabled:false});
+    assert.equal((await rpc(db,'active')).campaign,null);
+    await control('auto-set',4,{enabled:true});
+    assert.equal((await rpc(db,'active')).campaign.id,today.id);
+    assert.equal((await rpc(db,'active')).campaign.groups[0].item,null);
+    // Pin the clock only on the private SQL job, never in the public RPC.
+    const seen=new Map();
+    for(let i=0;i<30;i++) {
+      assert.equal(await run(time(i)),'published');
+      assert.equal(await run(new Date(start+(i+1)*86400000-1).toISOString()),'already');
+      const [entry]=await rows("select c.*,am_deal.offers(c,r.day,false) offers from am_deal.runs r join am_deal.campaigns c on c.id=r.campaign_id order by r.day desc limit 1");
+      assert.equal(+entry.starts_at,start+i*86400000);
+      assert.equal(+entry.ends_at,start+(i+1)*86400000);
+      assert.deepEqual(entry.groups,groups);
+      assert.deepEqual(entry.offers.map(g=>g.size),display);
+      assert.equal(new Set(entry.offers.map(g=>g.item.id)).size,5);
+      for(const {item,size,discount} of entry.offers) {
+        assert.match(item.id,new RegExp('^t'+size+'[BC]?$'));
+        assert.notEqual(item.id,'t32C');
+        assert.notEqual(item.id,seen.get(size));
+        seen.set(size,item.id);
+        assert.equal(item.before-item.sale,discount);
+      }
+    }
+    assert.equal((await rows('select * from am_deal.campaigns')).length,31);
+    assert.equal((await rows('select * from am_deal.picks')).length,155);
+    assert.equal((await rows('select * from am_deal.runs')).length,31);
+    assert.deepEqual(await rows('select * from products order by id'),baseline);
+    await db.exec("reset role; update products set is_active=false where size='65 inch'; set role service_role");
+    assert.equal(await run(time(30)),'missing');
+    assert.equal((await rows('select * from am_deal.campaigns')).length,31);
+    await db.exec("reset role; insert into products values('fresh','Tivi mới','65 inch','6.500.000đ',true,'','','available','Fresh','Fresh','/x.webp'); set role service_role");
+    assert.equal(await run(new Date(start+30*86400000+300000).toISOString()),'published');
+    const [last]=await rows('select * from am_deal.runs order by day desc limit 1');
+    assert.equal(last.attempts,2);
+    assert.equal((await rpc(db,'models',{actor,id:last.campaign_id}))[4].product_id,'fresh');
+    await control('include',5,{model:'T32C'});
+    assert.deepEqual((await rpc(db,'auto-state',{actor})).excluded,[]);
+    await db.exec('begin');
+    assert.equal(await run(time(31)),'published');
+    await db.exec('rollback');
+    assert.equal((await rows('select * from am_deal.campaigns')).length,32);
+  } finally {await db.close();}
+});
+
+Deno.test('Scheduler isolates failures, retries once recovered, respects manual reservations and stops',async()=>{
+  const db=await setup();
+  try {
+    const run=async time=>(await db.query('select am_deal.roll($1) status',[time])).rows[0].status;
+    const script=Deno.readTextFileSync(new URL('../daily-deal-cron.sql',import.meta.url));
+    await assert.rejects(db.exec(script),/Supabase Cron is not installed/);
+    await db.exec('rollback');
+    const control=await rpc(db,'auto-set',{actor,enabled:true,revision:1});
+    const manual=await rpc(db,'save',{actor,title:'Reserved',groups,starts_at:'2090-04-03T12:00+07:00',ends_at:'2090-04-03T17:00+07:00'});
+    await rpc(db,'activate',ref(manual));
+    assert.equal(await run('2090-04-03T00:00+07:00'),'reserved');
+    await db.exec('revoke insert on am_deal.picks from service_role;set role service_role');
+    assert.equal(await run('2090-04-04T00:00+07:00'),'error');
+    assert.equal((await db.query('select count(*)::int n from am_deal.campaigns')).rows[0].n,2);
+    await db.exec('reset role;grant insert on am_deal.picks to service_role;set role service_role');
+    const recovery=script.split('$job$')[3].replaceAll('statement_timestamp()', "timestamptz '2090-04-04T00:01+07:00'");
+    assert.equal((await db.query(recovery)).rows[0].roll,'published');
+    assert.equal((await db.query(recovery)).rows.length,0);
+    const log=(await rpc(db,'auto-state',{actor})).runs[0];
+    assert.equal(log.attempts,2);
+    assert.match(log.last_error,/42501/);
+    await rpc(db,'auto-set',{actor,enabled:false,revision:control.revision});
+    assert.equal(await run('2090-04-05T00:00+07:00'),'off');
   } finally {await db.close();}
 });

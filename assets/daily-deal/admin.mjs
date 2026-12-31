@@ -1,4 +1,4 @@
-import {draw, clear, money} from './deal.mjs?v=32';
+import {draw, clear, money} from './deal.mjs?v=33';
 
 const tz = new Intl.DateTimeFormat('sv-SE',{
   timeZone:'Asia/Ho_Chi_Minh', year:'numeric', month:'2-digit', day:'2-digit',
@@ -15,6 +15,13 @@ export function mount(host, client, signal) {
   const sizes=[32,43,50,55,65], discounts=[100000,150000,200000,250000,250000];
   const localDay=time=>inputValue(time).slice(0,10);
   host.innerHTML = '<div class="dd31-admin"><h2>Ưu đãi mỗi ngày</h2>'+
+    '<section class="dd31-auto" aria-label="Điều khiển tự động">'+
+    '<div class="dd31-admin-bar"><label class="dd31-switch"><input type="checkbox" role="switch" data-auto disabled> Tự động mỗi ngày</label>'+
+    '<span data-report></span><button class="btn btn--secondary" type="button" data-action="refresh">Làm mới</button></div>'+
+    '<details><summary>Loại trừ model</summary><div class="dd31-admin-bar">'+
+    '<label>Model <select data-model></select></label><button type="button" class="btn btn--secondary" data-action="exclude">Loại trừ</button>'+
+    '<label>Đã loại trừ <select data-excluded></select></label><button type="button" class="btn btn--secondary" data-action="include">Cho phép lại</button></div></details>'+
+    '<details><summary>Nhật ký chạy tự động</summary><div class="dd31-history" data-log></div></details></section>'+
     '<div class="dd31-admin-bar"><label>Chiến dịch <select data-campaign></select></label>'+
     '<button type="button" class="btn btn--secondary" data-action="new">Tạo bản nháp</button>'+
     '<button type="button" class="btn btn--secondary" data-action="copy">Sao chép</button>'+
@@ -34,9 +41,9 @@ export function mount(host, client, signal) {
     '<div class="dd31-admin-bar"><label>Ngày xem trước <input type="date" data-day></label>'+
     '<strong data-budget></strong></div><div class="dd31-slots"></div>'+
     '<div class="dd31 dd31-preview" hidden></div><div class="dd31-history"></div></div>';
-  const get=s=>host.querySelector(s), form=get('form'), select=get('select'), status=get('[data-status]');
-  const controls=form.elements, preview=get('.dd31-preview'), audit=get('.dd31-history'), groupNodes=[];
-  let current=null, rows=[], busy=false, ready=false, interval, dirty=false;
+  const get=s=>host.querySelector(s), form=get('form'), select=get('[data-campaign]'), status=get('[data-status]');
+  const controls=form.elements, preview=get('.dd31-preview'), audit=get('.dd31-history:not([data-log])'), groupNodes=[];
+  let automation, current=null, rows=[], busy=false, ready=false, interval, dirty=false;
   const day=get('[data-day]'),slots=get('.dd31-slots'),budget=get('[data-budget]');
   signal.addEventListener('abort',()=>resetPreview(),{once:true});
   const action=name=>get('[data-action="'+name+'"]');
@@ -59,7 +66,47 @@ export function mount(host, client, signal) {
     }
     return result.data;
   }
+  const auto=get('[data-auto]');
+  const campaignStatus=row=>row.automatic && !automation?.enabled && statusOf(row)==='Đang chạy'?'Đã tắt tự động':statusOf(row);
+  function renderAuto(state) {
+    automation=state;
+    auto.checked=state.enabled;
+    const labels={missing:'Chờ đủ model',reserved:'Theo lịch thủ công',error:'Lỗi',published:'Đã tạo'};
+    const describeRun=r=>tz.format(new Date(r.attempted_at))+' · '+labels[r.status]+
+      (r.attempts>1?' · '+r.attempts+' lần chạy':'')+(r.last_error?' · '+(r.status==='published'?'Lỗi trước: ':'')+r.last_error:'');
+    const today=state.runs.find(r=>r.day===localDay(Date.now()));
+    get('[data-report]').textContent=state.enabled?(today?describeRun(today):'Đang chờ lịch 00:00 (giờ Việt Nam)'):'Đang tắt';
+    get('[data-model]').replaceChildren(...state.models.map(m=>new Option(m,m)));
+    get('[data-excluded]').replaceChildren(...state.excluded.map(m=>new Option(m,m)));
+    get('[data-log]').replaceChildren(...state.runs.map(r=>{
+      const p=document.createElement('p');
+      p.textContent=describeRun(r);
+      return p;
+    }));
+    if(!state.runs.length) get('[data-log]').textContent='Chưa có lượt chạy.';
+  }
+  action('refresh').onclick=()=>void run(()=>load());
+  function changeAuto(op,fields) {
+    void run(async()=>{
+      await call(op,{revision:automation.revision,...fields});
+      await load();
+    });
+  }
+  auto.onchange=()=>{
+    const enabled=auto.checked;
+    auto.checked=automation.enabled;
+    if(window.confirm(enabled?'Bật tự động và công khai ưu đãi mỗi ngày lúc 00:00, bắt đầu từ hôm nay?':
+      'Dừng tự động và ẩn các ưu đãi tự động đang chạy?')) changeAuto('auto-set',{enabled});
+  };
+  for(const op of ['include','exclude']) action(op).onclick=()=>{
+    const model=get(op==='include'?'[data-excluded]':'[data-model]').value;
+    if(model && window.confirm(action(op).textContent+' '+model+'?')) changeAuto(op,{model});
+  };
   function syncControls() {
+    auto.disabled=busy||!automation||dirty;
+    action('exclude').disabled=auto.disabled||!get('[data-model]').value;
+    action('include').disabled=auto.disabled||!get('[data-excluded]').value;
+    action('refresh').disabled=busy||dirty;
     const mode=current?.mode;
     const editable=!current||mode==='draft';
     select.disabled=busy||!ready;
@@ -68,7 +115,7 @@ export function mount(host, client, signal) {
     slots.inert=busy;
     action('new').disabled=busy||!ready;
     action('copy').disabled=busy||!ready||!current;
-    const adjust=mode==='paused' && Date.parse(current.ends_at)>Date.now();
+    const adjust=!current?.automatic && mode==='paused' && Date.parse(current.ends_at)>Date.now();
     form.querySelectorAll('input').forEach(x=>x.disabled=busy||!ready||(!editable&&!(adjust&&x.type==='number')));
     get('[type=submit]').disabled=busy||!ready||(!editable&&!adjust);
     get('[type=submit]').textContent=adjust?'Lưu mức giảm':'Lưu bản nháp';
@@ -104,12 +151,13 @@ export function mount(host, client, signal) {
       size.value=sizes[i];
       discount.value=row?.groups.find(g=>g.size===sizes[i])?.discount??discounts[i];
     });
-    describe(current?statusOf(current):'Bản nháp chưa lưu');
+    describe(current?campaignStatus(current):'Bản nháp chưa lưu');
   }
   async function load(id='') {
+    renderAuto(await call('auto-state'));
     rows=await call('list');
     if(!Array.isArray(rows)) throw Error('Không đọc được chiến dịch.');
-    const options=[new Option('Bản nháp chưa lưu',''),...rows.map(r=>new Option(r.title+' · '+statusOf(r),r.id))];
+    const options=[new Option('Bản nháp chưa lưu',''),...rows.map(r=>new Option(r.title+' · '+campaignStatus(r),r.id))];
     select.replaceChildren(...options); ready=true;
     fill(id?rows.find(r=>r.id===id):rows.find(r=>statusOf(r)==='Đang chạy')??null);
     if(current) await inspect();
@@ -182,7 +230,7 @@ export function mount(host, client, signal) {
         b.type='button'; b.className='btn btn--secondary'; b.textContent=text;
         b.onclick=fn; row.append(b); return b;
       };
-      if(!closed && (!current.activated||Date.now()<begin) && g.options.length) {
+      if(!closed && (current.automatic||!current.activated||Date.now()<begin) && g.options.length) {
         const pick=document.createElement('select');
         pick.setAttribute('aria-label','Model '+g.size+' inch');
         for(const item of g.options) pick.add(new Option(item.brand+' '+item.model,item.id));
@@ -196,9 +244,9 @@ export function mount(host, client, signal) {
       slots.append(row);
     }
     const tick=draw(preview,offers,{preview:true});
-    const update=()=>tick((end-Math.max(begin,Date.now()))/1000);
+    const update=()=>{if(!document.hidden) tick((end-Math.max(begin,Date.now()))/1000);};
     update(); interval=setInterval(update,1000);
-    describe(statusOf(current));
+    describe(campaignStatus(current)+(current.automatic?' · Tạo lúc '+tz.format(new Date(current.created_at)) :''));
   }
   day.onchange=action('preview').onclick=()=>void run(inspect);
   for(const op of ['activate','pause','end','delete-draft']) {
@@ -207,7 +255,7 @@ export function mount(host, client, signal) {
       void run(async()=>{
         const saved=await call(op,{id:current.id,revision:current.revision});
         await load(saved.id);
-        describe(saved.id?statusOf(saved):'Đã xóa bản nháp. Lịch sử vẫn được giữ.');
+        describe(saved.id?campaignStatus(saved):'Đã xóa bản nháp. Lịch sử vẫn được giữ.');
       });
     };
   }
@@ -236,5 +284,15 @@ export function mount(host, client, signal) {
     }
     audit.replaceChildren(schedule,list); describe('Lịch sử chiến dịch · '+history.length+' thay đổi');
   });
+  let lastDay=localDay(Date.now());
+  const checkDay=setInterval(()=>{
+    const now=localDay(Date.now());
+    if(!document.hidden && !busy && !dirty && automation?.enabled &&
+       (now!==lastDay || !automation.runs.some(r=>r.day===now && ['published','reserved'].includes(r.status)))) {
+      lastDay=now;
+      void run(()=>load());
+    }
+  },30000);
+  signal.addEventListener('abort',()=>clearInterval(checkDay),{once:true});
   void run(()=>load());
 }
