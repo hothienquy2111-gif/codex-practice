@@ -23,6 +23,8 @@
     <link rel="stylesheet" href="admin.css?v=pricing1" />
     <link rel="stylesheet" href="ai/queue.css?v=combined2" />
     <link rel="stylesheet" href="assets/v3/sticker-admin.css?v=targets1" />
+    <link rel="stylesheet" href="/assets/daily-deal/deal.css?v=31" />
+    <link rel="stylesheet" href="/assets/daily-deal/admin.css?v=31" />
   </head>
   <body class="admin-page">
     <main class="admin-shell" id="noi-dung-chinh">
@@ -93,6 +95,7 @@
               <button class="admin-main-tab is-active" type="button" data-admin-tab="tv-products" role="tab" aria-selected="true">Tivi</button>
               <button class="admin-main-tab" type="button" data-admin-tab="home-products" role="tab" aria-selected="false">Sản phẩm gia đình</button>
               <button class="admin-main-tab" type="button" data-admin-tab="ai-import" role="tab" aria-controls="ai-import-panel" aria-selected="false">Nhập sản phẩm AI</button>
+              <button class="admin-main-tab" type="button" data-admin-tab="daily-deal" role="tab" aria-controls="daily-deal-panel" aria-selected="false">Ưu đãi mỗi ngày</button>
               <button class="admin-main-tab" type="button" data-admin-tab="orders" role="tab" aria-selected="false">Đơn hàng</button>
               <button class="admin-main-tab" type="button" data-admin-tab="campaigns" role="tab" aria-selected="false">BOX</button>
               <button class="admin-main-tab" type="button" data-admin-tab="banners" role="tab" aria-selected="false">Banner</button>
@@ -223,6 +226,7 @@
           </section>
 
           <section class="admin-panel" data-admin-panel="stickers" aria-label="Sticker" hidden></section>
+          <section class="admin-panel" id="daily-deal-panel" data-admin-panel="daily-deal" aria-label="Ưu đãi mỗi ngày" hidden></section>
           <section class="admin-panel admin-banner-panel" data-admin-panel="banners" aria-labelledby="admin-banners-panel-title" hidden>
           <h2 class="admin-panel__sr-title" id="admin-banners-panel-title">Quản lý banner</h2>
           <section class="admin-management-section" aria-labelledby="admin-banners-title">
@@ -531,6 +535,6 @@
     <script src="admin-supabase-client.js"></script>
     <script src="/assets/v3/product-card.js?v=security1"></script>
     <script src="/assets/v3/appliances.js?v=2"></script>
-    <script src="admin.js?v=session1" defer></script>
+    <script src="admin.js?v=daily-deal31" defer></script>
   </body>
 </html>

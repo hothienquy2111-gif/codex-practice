@@ -1,0 +1,26 @@
+.dd31-admin { display:grid; gap:12px; min-width:0; }
+.dd31-admin h2,.dd31-admin p { margin:0; }
+.dd31-admin form { display:grid; gap:12px; min-width:0; }
+.dd31-admin-bar { display:flex; gap:8px; flex-wrap:wrap; align-items:end; }
+.dd31-admin label { display:grid; gap:4px; min-width:0; font-weight:650; }
+.dd31-admin :is(input,select) { min-width:0; width:100%; padding:7px; border-radius:5px; border:1px solid #cfd8e3; color:inherit; background:#fff; font:inherit; }
+.dd31-admin fieldset { min-width:0; border:1px solid #cfd8e3; border-radius:6px; }
+.dd31-admin-groups { display:grid; gap:8px; grid-template-columns:repeat(auto-fit,minmax(min(100%,145px),1fr)); }
+.dd31-admin-groups > div { display:grid; gap:5px; min-width:0; }
+.dd31-admin-groups output { font-size:12px; }
+.dd31-admin .dd31-preview { width:100%; margin:0; container-type:inline-size; }
+@container(max-width:1020px) {
+  .dd31-preview .dd31-title h2 { font-size:24px; }
+  .dd31-preview .dd31-brand { font-size:14px; }
+  .dd31-preview .dd31-brand img { width:24px;height:24px; }
+  .dd31-preview .dd31-ribbon,.dd31-preview .dd31-clock-label { font-size:13px; }
+  .dd31-preview .dd31-digits b { font-size:16px; }
+  .dd31-preview .dd31-card { padding:6px; }
+  .dd31-preview .dd31-card h3,.dd31-preview .dd31-sale { font-size:15px; }
+}
+@container(max-width:560px) {
+  .dd31-preview .dd31-head { min-height:154px; background-size:100% auto; background-position:top; }
+  .dd31-preview .dd31-head-content { grid-template-columns:1fr; width:95%; inset:auto; top:34px; }
+  .dd31-preview .dd31-countdown { border:0; padding:0; }
+  .dd31-preview .dd31-grid { grid-template-columns:none; grid-auto-flow:column; grid-auto-columns:calc((100% - 10px)/2); overflow-x:auto; }
+}
