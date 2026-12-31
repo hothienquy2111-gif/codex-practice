@@ -11,6 +11,73 @@ const statusOf = (c,now=Date.now()) => {
   if(c.mode==='paused') return 'Tạm ngừng';
   return Date.parse(c.starts_at)>now?'Đã lên lịch':'Đang chạy';
 };
+function rotationReport(host, data) {
+  host.replaceChildren();
+  if (!data) {
+    host.textContent='Máy chủ chưa có dữ liệu xoay vòng.';
+    return;
+  }
+  const el=(tag,text='')=>{
+    const node=document.createElement(tag);
+    node.textContent=text;
+    return node;
+  };
+  const date=day=>day?day.split('-').reverse().join('/'):'Chưa chọn';
+  function table(target, headings, rows) {
+    if(!rows.length) {target.replaceChildren(el('p','Chưa có dữ liệu.'));return;}
+    const wrap=el('div'),grid=el('table');
+    wrap.className='dd31-table';
+    const head=grid.createTHead().insertRow();
+    for(const title of headings)head.append(el('th',title));
+    const body=grid.createTBody();
+    for(const values of rows) {
+      const row=body.insertRow();
+      values.forEach((value,i)=>{
+        const cell=row.insertCell();
+        cell.dataset.title=headings[i];
+        cell.textContent=value;
+      });
+    }
+    wrap.append(grid);target.replaceChildren(wrap);
+  }
+  const summary=el('div'),bar=el('div'),details=el('div');
+  bar.className='dd31-admin-bar';
+  table(summary,['Cỡ','Hợp lệ','Chưa chọn','Đã chọn','Bao phủ','Lặp dưới 7 ngày'],
+    data.sizes.map(s=>[s.size+'″',s.eligible,s.never,s.used,
+      s.coverage==null?'—':s.coverage.toLocaleString('vi-VN')+'%',s.exceptions]));
+  function options(label,values){
+    const field=el('label',label),control=el('select');
+    for(const [value,title] of values)control.add(new Option(title,value));
+    field.append(control);bar.append(field);
+    control.onchange=()=>{page=0;render()};
+    return control;
+  }
+  const mode=options('Xem',[['models','Lần chọn gần nhất'],['history','Lịch sử 90 ngày'],['exceptions','Lặp trong 90 ngày']]);
+  const size=options('Kích cỡ',[['','Tất cả'],...data.sizes.map(s=>[s.size,s.size+' inch'])]);
+  const previous=el('button','‹'),next=el('button','›'),number=el('span');
+  let page=0;
+  for(const [b,step,label] of [[previous,-1,'Trang trước'],[next,1,'Trang sau']]){
+    b.type='button';b.className='btn btn--secondary';b.setAttribute('aria-label',label);
+    b.onclick=()=>{page+=step;render()};
+  }
+  bar.append(previous,number,next);
+  host.append(summary,bar,details);
+  function render(){
+    const models=mode.value==='models';
+    const rows=(models?data.models:data.history).filter(x=>
+      (!size.value||+size.value===x.size)&&(mode.value!=='exceptions'||x.reason));
+    const pages=Math.max(1,Math.ceil(rows.length/20));
+    number.textContent=(page+1)+' / '+pages;
+    previous.disabled=page===0;next.disabled=page+1>=pages;
+    const batch=rows.slice(page*20,page*20+20);
+    if(models) table(details,['Model','Cỡ','Gần nhất'],batch.map(m=>[m.model,m.size+'″',date(m.last_seen)]));
+    else table(details,['Ngày','Cỡ','Model','Lần trước','Lý do'],batch.map(r=>[
+      date(r.day),r.size+'″',r.model,r.previous_day?date(r.previous_day):'Chưa từng chọn',
+      r.reason==='shortage'?'Tất cả model đã lên trong 6 ngày qua':r.reason==='manual'?'Chọn thủ công':
+        r.kind==='auto'?'Tự động':r.kind==='override'?'Đổi model':'Lịch thủ công']));
+  }
+  render();
+}
 export function mount(host, client, signal) {
   const sizes=[32,43,50,55,65], discounts=[100000,150000,200000,250000,250000];
   const localDay=time=>inputValue(time).slice(0,10);
@@ -18,6 +85,7 @@ export function mount(host, client, signal) {
     '<section class="dd31-auto" aria-label="Điều khiển tự động">'+
     '<div class="dd31-admin-bar"><label class="dd31-switch"><input type="checkbox" role="switch" data-auto disabled> Tự động mỗi ngày</label>'+
     '<span data-report></span><button class="btn btn--secondary" type="button" data-action="refresh">Làm mới</button></div>'+
+    '<details><summary>Thống kê xoay vòng 7 ngày</summary><div data-rotation></div></details>'+
     '<details><summary>Loại trừ model</summary><div class="dd31-admin-bar">'+
     '<label>Model <select data-model></select></label><button type="button" class="btn btn--secondary" data-action="exclude">Loại trừ</button>'+
     '<label>Đã loại trừ <select data-excluded></select></label><button type="button" class="btn btn--secondary" data-action="include">Cho phép lại</button></div></details>'+
@@ -70,8 +138,9 @@ export function mount(host, client, signal) {
   const campaignStatus=row=>row.automatic && !automation?.enabled && statusOf(row)==='Đang chạy'?'Đã tắt tự động':statusOf(row);
   function renderAuto(state) {
     automation=state;
+    rotationReport(get('[data-rotation]'),state.rotation);
     auto.checked=state.enabled;
-    const labels={missing:'Chờ đủ model',reserved:'Theo lịch thủ công',error:'Lỗi',published:'Đã tạo'};
+    const labels={missing:'Thiếu model · chọn lại lúc 00:00 ngày mai',reserved:'Theo lịch thủ công',error:'Lỗi',published:'Đã tạo'};
     const describeRun=r=>tz.format(new Date(r.attempted_at))+' · '+labels[r.status]+
       (r.attempts>1?' · '+r.attempts+' lần chạy':'')+(r.last_error?' · '+(r.status==='published'?'Lỗi trước: ':'')+r.last_error:'');
     const today=state.runs.find(r=>r.day===localDay(Date.now()));
@@ -224,6 +293,7 @@ export function mount(host, client, signal) {
         rows=rows.map(r=>r.id===next.id?next:r);
         current=next;
         await inspect();
+        if(current.activated) renderAuto(await call('auto-state'));
       });
       const button=(text,fn)=>{
         const b=document.createElement('button');
@@ -288,7 +358,7 @@ export function mount(host, client, signal) {
   const checkDay=setInterval(()=>{
     const now=localDay(Date.now());
     if(!document.hidden && !busy && !dirty && automation?.enabled &&
-       (now!==lastDay || !automation.runs.some(r=>r.day===now && ['published','reserved'].includes(r.status)))) {
+       (now!==lastDay || !automation.runs.some(r=>r.day===now && ['published','reserved','missing'].includes(r.status)))) {
       lastDay=now;
       void run(()=>load());
     }
