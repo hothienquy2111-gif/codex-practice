@@ -25,7 +25,7 @@ select cron.schedule('am-deal-v31-recovery','1-59/5 * * * *',$job$
     and not exists (
       select from am_deal.runs
        where day=(statement_timestamp() at time zone 'Asia/Ho_Chi_Minh')::date
-         and status in ('published','reserved')
+         and status in ('published','reserved','missing')
     );
 $job$);
 commit;

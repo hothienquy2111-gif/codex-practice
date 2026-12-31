@@ -207,6 +207,8 @@ Deno.test('Auto Mode: 30 Vietnam midnights, repeat jobs, rotation, stock changes
     const swap=await rpc(db,'replace',{...ref(today),day,size:32,product_id:alt.id});
     assert.equal((await rpc(db,'active')).campaign.groups[0].item.id,alt.id);
     await rpc(db,'toggle',{...ref(swap),day,size:32});
+    const changed=(await rpc(db,'auto-state',{actor})).rotation.history.filter(p=>p.size===32);
+    assert.deepEqual(changed.map(p=>p.model),[slot.item.model.toUpperCase(),alt.model.toUpperCase()]);
     assert.equal((await rpc(db,'active')).campaign.groups[0].item,null);
     await control('auto-set',3,{enabled:false});
     assert.equal((await rpc(db,'active')).campaign,null);
@@ -240,17 +242,70 @@ Deno.test('Auto Mode: 30 Vietnam midnights, repeat jobs, rotation, stock changes
     assert.equal(await run(time(30)),'missing');
     assert.equal((await rows('select * from am_deal.campaigns')).length,31);
     await db.exec("reset role; insert into products values('fresh','Tivi mới','65 inch','6.500.000đ',true,'','','available','Fresh','Fresh','/x.webp'); set role service_role");
-    assert.equal(await run(new Date(start+30*86400000+300000).toISOString()),'published');
+    // A newly published TV cannot backfill a failed size until the next Vietnam midnight.
+    assert.equal(await run(new Date(start+30*86400000+300000).toISOString()),'already');
+    assert.equal(await run(time(31)),'published');
     const [last]=await rows('select * from am_deal.runs order by day desc limit 1');
-    assert.equal(last.attempts,2);
+    assert.equal(last.attempts,1);
     assert.equal((await rpc(db,'models',{actor,id:last.campaign_id}))[4].product_id,'fresh');
     await control('include',5,{model:'T32C'});
     assert.deepEqual((await rpc(db,'auto-state',{actor})).excluded,[]);
     await db.exec('begin');
-    assert.equal(await run(time(31)),'published');
+    assert.equal(await run(time(32)),'published');
     await db.exec('rollback');
     assert.equal((await rows('select * from am_deal.campaigns')).length,32);
   } finally {await db.close();}
+});
+
+Deno.test('90 Vietnam midnights: rolling seven days, new releases, LRU fallback, history and coverage', async()=>{
+  const db=await setup();
+  try {
+    await db.exec(`update am_deal.automation set enabled=true;
+      insert into products
+      select model,'Tivi mới',s||' inch','5000000',true,'','','available',model,model,'/x.webp'
+        from unnest(array[32,43,50,55,65]) s cross join generate_series(1,7) n
+        cross join lateral (select 'm'||s||'-'||n model) t where s<>32 or n<=2;
+      insert into products values ('duplicate','Tivi mới','32 inch','5000000',true,'','','available','Duplicate',' T32 ','/x.webp');
+      set role service_role`);
+    const [row]=(await db.query("select (now() at time zone 'Asia/Ho_Chi_Minh')::date::text d")).rows;
+    const start=Date.parse(row.d+'T00:00:00+07:00')-89*86400000;
+    const seen=new Map();
+    for(let i=0;i<90;i++){
+      const time=new Date(start+i*86400000).toISOString();
+      const roll=async()=> (await db.query('select am_deal.roll($1) status',[time])).rows[0].status;
+      assert.equal(await roll(),'published');
+      const read=async()=> (await db.query(`select p.size,upper(trim(p.model)) model,p.product_id,c.groups
+        from am_deal.picks p join am_deal.campaigns c on c.id=p.campaign_id
+        where c.starts_at=$1 order by size`,[time])).rows;
+      const picks=await read();
+      assert.deepEqual(picks.map(p=>p.size),display);
+      if(i===39)await db.exec("reset role;insert into products values('new','Tivi mới','55 inch','7900000',true,'','','available','Fresh','Fresh','/x.webp');set role service_role");
+      assert.equal(await roll(),'already');
+      assert.deepEqual(await read(),picks);
+      for(const {size,model,groups:actual} of picks){
+        assert.deepEqual(actual,groups);
+        assert.match(model,new RegExp('^(T'+size+'|M'+size+'-[1-7]'+(size===55?'|FRESH':'')+')$'));
+        if(i===40&&size===55)assert.equal(model,'FRESH');
+        if(i<(size===32?3:8))assert(!seen.has(model));
+        if(seen.has(model))assert(i-seen.get(model)>=(size===32?3:7));
+        if(size===32&&i>=3)assert.equal(i-seen.get(model),3);
+        seen.set(model,i);
+      }
+    }
+    const {rotation}=await rpc(db,'auto-state',{actor});
+    assert.deepEqual(rotation.sizes.map(r=>r.eligible),[3,8,8,9,8]);
+    assert.deepEqual(rotation.sizes.map(r=>r.exceptions),[87,0,0,0,0]);
+    assert(rotation.sizes.every(r=>r.never===0&&r.coverage===100&&r.used===r.eligible));
+    assert.equal(rotation.history.length,450);
+    assert.equal(rotation.history.filter(x=>x.reason==='shortage').length,87);
+    assert.equal(rotation.models.length,36);
+    for(const m of rotation.models)
+      assert.equal(m.last_seen,new Date(start+(seen.get(m.model)+1)*86400000-1).toISOString().slice(0,10));
+    const first=(await rpc(db,'active')).campaign;
+    assert.deepEqual((await rpc(db,'active')).campaign,first);
+    assert(!('rotation' in first));
+    assert.equal((await db.query('select * from am_deal.runs')).rows.length,90);
+  } finally {await db.close()}
 });
 
 Deno.test('Scheduler isolates failures, retries once recovered, respects manual reservations and stops',async()=>{
@@ -266,12 +321,15 @@ Deno.test('Scheduler isolates failures, retries once recovered, respects manual 
     assert.equal(await run('2090-04-03T00:00+07:00'),'reserved');
     await db.exec('revoke insert on am_deal.picks from service_role;set role service_role');
     assert.equal(await run('2090-04-04T00:00+07:00'),'error');
+    assert(!('retry_pool' in (await rpc(db,'auto-state',{actor})).runs[0]));
+    await db.exec("reset role;insert into products values('late','Tivi mới','32 inch','4000000',true,'','','available','Late','Late','/x.webp');set role service_role");
     assert.equal((await db.query('select count(*)::int n from am_deal.campaigns')).rows[0].n,2);
     await db.exec('reset role;grant insert on am_deal.picks to service_role;set role service_role');
     const recovery=script.split('$job$')[3].replaceAll('statement_timestamp()', "timestamptz '2090-04-04T00:01+07:00'");
     assert.equal((await db.query(recovery)).rows[0].roll,'published');
     assert.equal((await db.query(recovery)).rows.length,0);
     const log=(await rpc(db,'auto-state',{actor})).runs[0];
+    assert.equal((await rpc(db,'models',{actor,id:log.campaign_id}))[0].product_id,'t32');
     assert.equal(log.attempts,2);
     assert.match(log.last_error,/42501/);
     await rpc(db,'auto-set',{actor,enabled:false,revision:control.revision});

@@ -62,6 +62,7 @@ create table am_deal.picks (
   size int not null check(size in (32,43,50,55,65)),
   product_id text,
   model text,
+  drawn_model text, -- Immutable automatic choice, even after an Admin swap or pause.
   paused boolean not null default false,
   primary key(campaign_id,day,size),
   unique(campaign_id,day,product_id)
@@ -84,6 +85,7 @@ create table am_deal.runs (
   status text not null check(status in ('published','missing','reserved','error')),
   attempts int not null,
   attempted_at timestamptz not null,
+  retry_pool jsonb,
   last_error text
 );
 alter table am_deal.automation enable row level security;
@@ -111,8 +113,74 @@ create view am_deal.eligible with (security_invoker=true) as
   from tv where inches is not null and nullif(trim(model),'') is not null;
 grant select on am_deal.eligible to service_role;
 
+create function am_deal.fixed_groups() returns jsonb language sql immutable set search_path='' as $$
+  select '[{"size":32,"discount":100000},{"size":43,"discount":150000},
+    {"size":50,"discount":200000},{"size":55,"discount":250000},{"size":65,"discount":250000}]'::jsonb;
+$$;
+revoke all on function am_deal.fixed_groups() from public,anon,authenticated;
+grant execute on function am_deal.fixed_groups() to service_role;
+
+-- One ticket per normalized model. Ambiguous sizes are not safe to advertise.
+create view am_deal.rotation_pool with (security_invoker=true) as
+  with pool as (
+    select e.*,upper(trim(e.model)) code
+    from am_deal.eligible e join jsonb_to_recordset(am_deal.fixed_groups()) g(size int,discount bigint)
+      using(size) where e.price>g.discount
+  )
+  select distinct on(code) code,id,model,size,price from pool
+  where code not in (select code from pool group by code having min(size)<>max(size))
+  order by code,id;
+
+-- Preserve every published automatic choice, including intervening manual replacements.
+create view am_deal.rotation_log with (security_invoker=true) as
+  with entries as (
+    select p.day,p.size,upper(trim(p.drawn_model)) model,'auto' kind
+      from am_deal.picks p where p.drawn_model is not null
+    union all
+    select (e.after_state->>'day')::date,(e.after_state->>'size')::int,
+      upper(trim(e.after_state->>'model')),'override'
+      from am_deal.events e join am_deal.campaigns c on e.campaign_id=c.id
+      where e.action='replace' and c.automatic
+    union all
+    select p.day,p.size,upper(trim(p.model)),'manual'
+      from am_deal.picks p join am_deal.campaigns c on c.id=p.campaign_id
+      where c.activated and not c.automatic and p.model is not null and not p.paused
+        and (c.mode='enabled' or c.updated_at>greatest(c.starts_at,p.day::timestamp at time zone 'Asia/Ho_Chi_Minh'))
+  ), daily as (
+    select day,size,model,min(kind) kind from entries group by day,size,model
+  ), history as (
+    select *,lag(day) over(partition by model order by day) previous_day from daily
+  )
+  select *,case when day-previous_day<7 then
+    case when kind='auto' then 'shortage' else 'manual' end end reason
+  from history;
+grant select on am_deal.rotation_pool,am_deal.rotation_log to service_role;
+
+create function am_deal.rotation_stats(d date) returns jsonb language sql stable set search_path='' as $$
+  with history as materialized (
+    select * from am_deal.rotation_log where day<=d
+  ), models as (
+    select p.size,p.code as model,max(h.day) last_seen from am_deal.rotation_pool p
+      left join history h on h.model=p.code group by p.size,p.code
+  ), totals as (
+    select g.size,count(m.model) eligible,count(m.last_seen) used,
+      count(m.model)-count(m.last_seen) never,
+      round(100.0*count(m.last_seen)/nullif(count(m.model),0),1) coverage,
+      (select count(*) from history h where h.size=g.size and h.reason is not null) exceptions
+    from jsonb_to_recordset(am_deal.fixed_groups()) g(size int)
+      left join models m on m.size=g.size group by g.size
+  )
+  select jsonb_build_object(
+    'sizes',(select jsonb_agg(t order by size) from totals t),
+    'models',coalesce((select jsonb_agg(m order by size,last_seen nulls first,model) from models m),'[]'),
+    'history',coalesce((select jsonb_agg(h order by day desc,size,kind,model) from history h where day>d-90),'[]')
+  );
+$$;
+revoke all on function am_deal.rotation_stats(date) from public,anon,authenticated;
+grant execute on function am_deal.rotation_stats(date) to service_role;
+
 -- Generate once on draft save. Public reads never select another model.
-create function am_deal.plan(c am_deal.campaigns) returns void
+create function am_deal.plan(c am_deal.campaigns, automatic_pool jsonb default null) returns void
 language plpgsql set search_path='' as $$
 declare
   d date := (c.starts_at at time zone 'Asia/Ho_Chi_Minh')::date;
@@ -122,23 +190,28 @@ declare
   g record;
   item jsonb;
 begin
-  select coalesce(jsonb_agg(jsonb_build_object('id',id,'model',model,'size',size,'price',price)),'[]')
-    into pool from am_deal.eligible where price>0;
-  select coalesce(jsonb_object_agg(product_id,last_seen),'{}') into recent from (
-    select upper(trim(p.model)) product_id,max(day) last_seen from am_deal.picks p join am_deal.campaigns h on h.id=p.campaign_id
-    where h.activated and day<d and not paused and product_id is not null group by upper(trim(p.model))
+  if c.automatic then
+    pool:=automatic_pool;
+  else
+    select coalesce(jsonb_agg(jsonb_build_object('id',id,'model',model,'size',size,'price',price)),'[]')
+      into pool from am_deal.eligible where price>0;
+  end if;
+  select coalesce(jsonb_object_agg(model,last_seen),'{}') into recent from (
+    select model,max(day) last_seen from am_deal.rotation_log where day<d group by model
   ) seen;
   delete from am_deal.picks where campaign_id=c.id and (day<d or day>last_day);
   while d<=last_day loop
     for g in select * from jsonb_to_recordset(c.groups) as x(size int,discount bigint) loop
       -- A discount edit must not discard a valid owner selection or pause.
       select x into item from jsonb_array_elements(pool) x
+        cross join lateral (select (recent->>upper(trim(x->>'model')))::date as last_seen) h
         left join am_deal.picks p on p.campaign_id=c.id and p.day=d and p.size=g.size
         where (x->>'size')::int=g.size and (x->>'price')::bigint>g.discount
         order by (p.product_id=x->>'id' and p.model=x->>'model') desc nulls last,
-          recent->>upper(trim(x->>'model')) nulls first, case when c.automatic then random() end, md5(d::text||':'||(x->>'id')) limit 1;
-      insert into am_deal.picks(campaign_id,day,size,product_id,model)
-        values(c.id,d,g.size,item->>'id',item->>'model')
+          case when h.last_seen is null then 1 when h.last_seen<=d-7 then 2 else 3 end,
+          h.last_seen, case when c.automatic then random() end, md5(d::text||':'||(x->>'id')) limit 1;
+      insert into am_deal.picks(campaign_id,day,size,product_id,model,drawn_model)
+        values(c.id,d,g.size,item->>'id',item->>'model',case when c.automatic then item->>'model' end)
         on conflict(campaign_id,day,size) do update set product_id=excluded.product_id,model=excluded.model;
       if item is not null then recent:=recent||jsonb_build_object(upper(trim(item->>'model')),d); end if;
     end loop;
@@ -176,19 +249,28 @@ declare
   result text;
   reason text;
   missing text;
-  fixed constant jsonb := '[{"size":32,"discount":100000},{"size":43,"discount":150000},
-    {"size":50,"discount":200000},{"size":55,"discount":250000},{"size":65,"discount":250000}]';
+  frozen jsonb;
+  candidates jsonb;
+  fixed constant jsonb := am_deal.fixed_groups();
 begin
   if (select enabled from am_deal.automation where singleton for update) is not true then return 'off'; end if;
-  if exists(select from am_deal.runs where day=d and status in ('published','reserved')) then return 'already'; end if;
+  if exists(select from am_deal.runs where day=d and status in ('published','reserved','missing')) then return 'already'; end if;
   -- Preserve an explicit manual reservation (including a deliberate stop).
   if exists(select from am_deal.campaigns where activated and starts_at<tomorrow and ends_at>midnight) then
     result:='reserved';
   else
+    select retry_pool into frozen from am_deal.runs where day=d;
     begin
+      -- Retrying may drop unavailable TVs, never introduce a newly listed one.
+      select coalesce(jsonb_agg(p),'[]') into candidates from am_deal.rotation_pool p
+        where frozen is null or frozen->p.id=jsonb_build_array(p.code,p.size);
+      if frozen is null then
+        select coalesce(jsonb_object_agg(x->>'id',jsonb_build_array(x->>'code',x->'size')),'{}')
+          into frozen from jsonb_array_elements(candidates) x;
+      end if;
       insert into am_deal.campaigns(title,starts_at,ends_at,groups,mode,activated,automatic,created_at,updated_at)
         values('Daily Deal '||d,midnight,tomorrow,fixed,'enabled',true,true,at_time,at_time) returning * into c;
-      perform am_deal.plan(c);
+      perform am_deal.plan(c,candidates);
       select string_agg(size::text,', ' order by size) into missing from am_deal.picks
         where campaign_id=c.id and product_id is null;
       if missing is not null then raise exception 'missing size' using errcode='DD001'; end if;
@@ -198,9 +280,10 @@ begin
       when others then result:='error'; reason:='SQLSTATE '||sqlstate;
     end;
   end if;
-  insert into am_deal.runs as r(day,campaign_id,status,attempts,attempted_at,last_error)
-    values(d,case when result='published' then c.id end,result,1,at_time,reason)
+  insert into am_deal.runs as r(day,campaign_id,status,attempts,attempted_at,last_error,retry_pool)
+    values(d,case when result='published' then c.id end,result,1,at_time,reason,case when result='error' then frozen end)
     on conflict(day) do update set campaign_id=excluded.campaign_id,status=excluded.status,
+      retry_pool=excluded.retry_pool,
       attempts=r.attempts+1,attempted_at=at_time,last_error=coalesce(excluded.last_error,r.last_error);
   return result;
 end $$;
@@ -228,7 +311,8 @@ begin
   if who is null then raise exception 'actor required' using errcode='42501'; end if;
   if op='auto-state' then
     return (select to_jsonb(a)||jsonb_build_object(
-      'runs',(select coalesce(jsonb_agg(to_jsonb(log) order by log.day desc),'[]')
+      'rotation',am_deal.rotation_stats((at_time at time zone 'Asia/Ho_Chi_Minh')::date),
+      'runs',(select coalesce(jsonb_agg(to_jsonb(log)-'retry_pool' order by log.day desc),'[]')
         from (select * from am_deal.runs order by day desc limit 60) log),
       'models',(select coalesce(jsonb_agg(distinct upper(trim(model)) order by upper(trim(model))),'[]')
         from am_deal.eligible where size in (32,43,50,55,65) and price>0)
