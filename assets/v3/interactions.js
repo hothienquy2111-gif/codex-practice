@@ -440,6 +440,10 @@
     }));
     all(document,'main > section:not(.hero),[data-v2-showcase]').forEach(el=>observer.observe(el));
   }
+  if (!document.querySelector('[data-dd31]') &&
+      document.querySelector('.product-seo-main,.product-seo-list,[data-search-results-grid],#product-detail-root')) {
+    import('/assets/daily-deal/home.mjs?v=32').catch(()=>{ /* Keep regular prices when offline. */ });
+  }
   const pause = () => document.documentElement.classList.toggle('am-paused',document.hidden);
   document.addEventListener('visibilitychange',pause);
   pause();

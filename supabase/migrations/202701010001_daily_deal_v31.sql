@@ -16,7 +16,7 @@ begin
       or g->>'size' !~ '^[0-9]{2,3}$'
       or g->>'discount' !~ '^[1-9][0-9]{0,8}$' then return false; end if;
     s := (g->>'size')::int; d := (g->>'discount')::bigint;
-    if s not between 15 and 200 or s = any(sizes) or d <= 0 then return false; end if;
+    if s not in (32,43,50,55,65) or s = any(sizes) or d <= 0 then return false; end if;
     sizes := array_append(sizes,s);
   end loop;
   return true;
@@ -31,7 +31,10 @@ create table am_deal.campaigns (
   mode text not null default 'draft' check (mode in ('draft','enabled','paused','ended')),
   revision int not null default 1 check (revision > 0),
   updated_at timestamptz not null default now(),
-  exclude using gist (tstzrange(starts_at, ends_at, '[)') with &&) where (mode = 'enabled')
+  activated boolean not null default false,
+  check (isfinite(starts_at) and isfinite(ends_at) and ends_at-starts_at <= interval '366 days'),
+  exclude using gist (daterange((starts_at at time zone 'Asia/Ho_Chi_Minh')::date,
+    ((ends_at at time zone 'Asia/Ho_Chi_Minh') - interval '1 microsecond')::date, '[]') with &&) where (activated)
 );
 create table am_deal.events (
   id bigint generated always as identity primary key,
@@ -49,39 +52,90 @@ revoke all on all tables in schema am_deal from public, anon, authenticated, ser
 grant select, insert, update, delete on am_deal.campaigns to service_role;
 grant select, insert on am_deal.events to service_role;
 
--- Same group calculation drives both Admin preview and public offers.
-create function am_deal.offers(groups jsonb, selected_size int, detail boolean) returns jsonb
-language sql stable set search_path = '' as $$
+
+create table am_deal.picks (
+  campaign_id uuid not null references am_deal.campaigns on delete cascade,
+  day date not null,
+  size int not null check(size in (32,43,50,55,65)),
+  product_id text,
+  model text,
+  paused boolean not null default false,
+  primary key(campaign_id,day,size),
+  unique(campaign_id,day,product_id)
+);
+alter table am_deal.picks enable row level security;
+revoke all on am_deal.picks from public,anon,authenticated;
+grant select,insert,update,delete on am_deal.picks to service_role;
+
+create view am_deal.eligible with (security_invoker=true) as
   with tv as (
-    select p.id, p.full_name, p.model, p.image,
+    select p.id, p.brand, p.full_name, p.model, p.image,
       regexp_match(trim(p.size), '(?i)^([0-9]{2,3})\s*(inch|in|")?$') as inches,
       regexp_replace(trim(p.price), '(?i)\s*(đ|₫|VND)$', '') as price_text
     from public.products p
     where p.is_active
       and lower(trim(p.type)) in ('tivi mới','tv mới','mới','new','tivi moi','tv moi')
-      and coalesce(to_jsonb(p)->>'category','') not in ('san-pham-gia-dinh')
+      and lower(coalesce(to_jsonb(p)->>'category','')) in ('','tivi','tv')
       and coalesce(to_jsonb(p)->>'subcategory','') = ''
       and lower(trim(coalesce(to_jsonb(p)->>'stock_status',''))) not in ('sold','hidden','coming_soon')
-  ), priced as (
-    select id, full_name, model, image, (inches[1])::int as size,
-      case when price_text ~ '^([0-9]{1,10}|[0-9]{1,3}(\.[0-9]{3}){1,3})$'
-        then replace(price_text,'.','')::bigint end as price
-    from tv where inches is not null
   )
-  select coalesce(jsonb_agg(jsonb_build_object('size',grp.size,'discount',grp.discount,
-    'count',coalesce(o.count,0),'first',o.items->0,
-    'items',case when detail or selected_size = grp.size then coalesce(o.items,'[]') end)
-    order by grp.size),'[]')
-  from jsonb_to_recordset(groups) as grp(size int, discount bigint)
-  left join lateral (
-    select count(*) as count, jsonb_agg(
-      jsonb_build_object('id',p.id,'name',p.full_name,'model',p.model,'image',p.image,
-        'before',p.price,'sale',p.price-grp.discount,
-        'percent',round(100.0*grp.discount/p.price))
-      order by p.price, p.id
-    ) as items
-    from priced p where p.size=grp.size and p.price>grp.discount
-  ) o on true;
+  select id, brand, full_name, model, image, (inches[1])::int as size,
+    case when price_text ~ '^([0-9]{1,10}|[0-9]{1,3}(\.[0-9]{3}){1,3})$'
+      then replace(price_text,'.','')::bigint end as price
+  from tv where inches is not null and nullif(trim(model),'') is not null;
+grant select on am_deal.eligible to service_role;
+
+-- Generate once on draft save. Public reads never select another model.
+create function am_deal.plan(c am_deal.campaigns) returns void
+language plpgsql set search_path='' as $$
+declare
+  d date := (c.starts_at at time zone 'Asia/Ho_Chi_Minh')::date;
+  last_day date := ((c.ends_at - interval '1 microsecond') at time zone 'Asia/Ho_Chi_Minh')::date;
+  pool jsonb;
+  recent jsonb;
+  g record;
+  item jsonb;
+begin
+  select coalesce(jsonb_agg(jsonb_build_object('id',id,'model',model,'size',size,'price',price)),'[]')
+    into pool from am_deal.eligible where price>0;
+  select coalesce(jsonb_object_agg(product_id,last_seen),'{}') into recent from (
+    select product_id,max(day) last_seen from am_deal.picks p join am_deal.campaigns h on h.id=p.campaign_id
+    where h.activated and day<d and not paused and product_id is not null group by product_id
+  ) seen;
+  delete from am_deal.picks where campaign_id=c.id and (day<d or day>last_day);
+  while d<=last_day loop
+    for g in select * from jsonb_to_recordset(c.groups) as x(size int,discount bigint) loop
+      -- A discount edit must not discard a valid owner selection or pause.
+      select x into item from jsonb_array_elements(pool) x
+        left join am_deal.picks p on p.campaign_id=c.id and p.day=d and p.size=g.size
+        where (x->>'size')::int=g.size and (x->>'price')::bigint>g.discount
+        order by (p.product_id=x->>'id' and p.model=x->>'model') desc nulls last,
+          recent->>(x->>'id') nulls first, md5(d::text||':'||(x->>'id')) limit 1;
+      insert into am_deal.picks(campaign_id,day,size,product_id,model)
+        values(c.id,d,g.size,item->>'id',item->>'model')
+        on conflict(campaign_id,day,size) do update set product_id=excluded.product_id,model=excluded.model;
+      if item is not null then recent:=recent||jsonb_build_object(item->>'id',d); end if;
+    end loop;
+    d:=d+1;
+  end loop;
+end $$;
+
+create function am_deal.offers(c am_deal.campaigns,d date,internal boolean) returns jsonb
+language sql stable set search_path='' as $$
+  with candidates as materialized (
+    select e.size,e.id,e.model,jsonb_build_object('id',e.id,'brand',e.brand,'name',e.full_name,
+      'model',e.model,'image',e.image,'before',e.price,'sale',e.price-g.discount) item
+    from am_deal.eligible e join jsonb_to_recordset(c.groups) g(size int,discount bigint) using(size)
+    where e.price>g.discount
+  )
+  select jsonb_agg(jsonb_build_object('size',p.size,'discount',g.discount,
+    'item',case when internal or not p.paused then a.item end)
+    || case when internal then jsonb_build_object('model',p.model,'paused',p.paused,
+      'options',(select coalesce(jsonb_agg(z.item order by z.model,z.id),'[]') from candidates z where z.size=p.size))
+    else '{}'::jsonb end order by p.size)
+  from am_deal.picks p join jsonb_to_recordset(c.groups) g(size int,discount bigint) using(size)
+    left join candidates a on a.size=p.size and a.id=p.product_id and a.model=p.model
+  where p.campaign_id=c.id and p.day=d;
 $$;
 
 -- Invoker rights: only the dedicated Edge Function calls this RPC.
@@ -89,15 +143,15 @@ create function public.am_daily_deal_v31(op text, args jsonb default '{}') retur
 language plpgsql set search_path = '' as $$
 declare c am_deal.campaigns; previous jsonb; who uuid; cid uuid;
   title_value text; groups_value jsonb; start_value timestamptz; end_value timestamptz;
-  selected int; at_time timestamptz := statement_timestamp(); r int;
+  d date; slot int; chosen record; last_pick jsonb; change jsonb; at_time timestamptz := statement_timestamp(); r int;
 begin
   if op = 'active' then
-    selected := (args->>'size')::int;
+    d:=(at_time at time zone 'Asia/Ho_Chi_Minh')::date;
     select * into c from am_deal.campaigns
       where mode='enabled' and starts_at<=at_time and ends_at>at_time;
     if not found then return jsonb_build_object('campaign',null,'now',at_time); end if;
-    return jsonb_build_object('campaign', jsonb_build_object('id',c.id,'ends_at',c.ends_at,
-      'groups',am_deal.offers(c.groups,selected,false)), 'now',at_time);
+    return jsonb_build_object('campaign', jsonb_build_object('id',c.id,'ends_at',least(c.ends_at,(d+1)::timestamp at time zone 'Asia/Ho_Chi_Minh'),
+      'groups',am_deal.offers(c,d,false)), 'now',at_time);
   end if;
   who := (args->>'actor')::uuid;
   if who is null then raise exception 'actor required' using errcode='42501'; end if;
@@ -105,15 +159,18 @@ begin
     return (select coalesce(jsonb_agg(to_jsonb(q) order by q.updated_at desc,q.id),'[]')
       from (select * from am_deal.campaigns order by updated_at desc,id limit 50) q);
   end if;
-  if op in ('preview','save') then
+  if op='save' then
     groups_value := args->'groups';
     if not am_deal.valid_groups(groups_value) then raise exception 'invalid groups' using errcode='22023'; end if;
-    if op='preview' then return am_deal.offers(groups_value,null,true); end if;
+
     title_value := trim(args->>'title');
     start_value := (args->>'starts_at')::timestamptz;
     end_value := (args->>'ends_at')::timestamptz;
   end if;
   cid := (args->>'id')::uuid;
+  if op='models' then
+    return (select coalesce(jsonb_agg(to_jsonb(p) order by day desc,size),'[]') from am_deal.picks p where campaign_id=cid);
+  end if;
   if op='history' then
     return (select coalesce(jsonb_agg(to_jsonb(q) order by q.id desc),'[]') from
       (select id,action,at,before_state,after_state from am_deal.events where campaign_id=cid order by id desc limit 50) q);
@@ -127,13 +184,39 @@ begin
   if op='save' and cid is null then
     insert into am_deal.campaigns(title,starts_at,ends_at,groups)
       values(title_value,start_value,end_value,groups_value) returning * into c;
-  elsif op='save' and c.mode in ('draft','paused') then
+  elsif op='save' and c.mode='draft' then
     update am_deal.campaigns set title=title_value, starts_at=start_value, ends_at=end_value,
       groups=groups_value, revision=revision+1,updated_at=at_time where id=cid returning * into c;
+  elsif op='save' and c.mode='paused' and start_value=c.starts_at and end_value=c.ends_at and c.ends_at>at_time then
+    -- Never re-plan a campaign that was live, even when the owner adjusts the discount.
+    update am_deal.campaigns set groups=groups_value, revision=revision+1,updated_at=at_time where id=cid returning * into c;
+  elsif op in ('preview','replace','toggle') and c.id is not null then
+    d := (args->>'day')::date;
+    if d is null or not exists(select from am_deal.picks p where p.campaign_id=cid and p.day=d)
+      then raise exception 'invalid date' using errcode='22023'; end if;
+    if op='preview' then return am_deal.offers(c,d,true); end if;
+    slot:=(args->>'size')::int;
+    select to_jsonb(p) into last_pick from am_deal.picks p where campaign_id=cid and day=d and size=slot;
+    if not found or c.mode='ended' or at_time>=least(c.ends_at,(d+1)::timestamp at time zone 'Asia/Ho_Chi_Minh')
+      then raise exception 'closed slot' using errcode='22023'; end if;
+    if op='replace' then
+      if c.activated and at_time>=greatest(c.starts_at,d::timestamp at time zone 'Asia/Ho_Chi_Minh')
+        then raise exception 'already started' using errcode='22023'; end if;
+      select e.id,e.model into chosen from am_deal.eligible e
+        join jsonb_to_recordset(c.groups) g(size int,discount bigint) using(size)
+        where e.id=args->>'product_id' and e.size=slot and e.price>g.discount;
+      if not found then raise exception 'not eligible' using errcode='22023'; end if;
+      update am_deal.picks set product_id=chosen.id, model=chosen.model where campaign_id=cid and day=d and size=slot;
+    else
+      update am_deal.picks set paused=not paused where campaign_id=cid and day=d and size=slot;
+    end if;
+    select to_jsonb(p) into change from am_deal.picks p where campaign_id=cid and day=d and size=slot;
+    update am_deal.campaigns set revision=revision+1,updated_at=at_time where id=cid returning * into c;
   elsif op='activate' and c.mode in ('draft','paused') and c.ends_at>at_time then
-    if exists(select 1 from jsonb_array_elements(am_deal.offers(c.groups,null,false)) g where (g->>'count')::int=0)
+    d:=(greatest(at_time,c.starts_at) at time zone 'Asia/Ho_Chi_Minh')::date;
+    if exists(select from jsonb_array_elements(am_deal.offers(c,d,true)) g where g->>'item' is null)
       then raise exception 'empty group' using errcode='22023'; end if;
-    update am_deal.campaigns set mode='enabled', revision=revision+1,updated_at=at_time where id=cid returning * into c;
+    update am_deal.campaigns set mode='enabled', activated=true,revision=revision+1,updated_at=at_time where id=cid returning * into c;
   elsif (op='pause' and c.mode='enabled') or (op='end' and c.mode in ('enabled','paused')) then
     update am_deal.campaigns set mode=case op when 'pause' then 'paused' else 'ended' end,
       revision=revision+1,updated_at=at_time where id=cid returning * into c;
@@ -144,8 +227,9 @@ begin
   else
     raise exception 'invalid operation' using errcode='22023';
   end if;
+  if op='save' and not c.activated then perform am_deal.plan(c); end if;
   insert into am_deal.events(campaign_id,actor,action,before_state,after_state)
-    values(c.id,who,op,previous,to_jsonb(c));
+    values(c.id,who,op,coalesce(last_pick,previous),coalesce(change,to_jsonb(c)));
   return to_jsonb(c);
 end $$;
 

@@ -24,3 +24,12 @@
   .dd31-preview .dd31-countdown { border:0; padding:0; }
   .dd31-preview .dd31-grid { grid-template-columns:none; grid-auto-flow:column; grid-auto-columns:calc((100% - 10px)/2); overflow-x:auto; }
 }
+.dd31-slots { display:grid; gap:8px; grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr)); }
+.dd31-slots > div { display:grid; gap:5px; align-content:start; min-width:0; font-size:13px; }
+.dd31-slots strong { overflow-wrap:anywhere; }
+.dd31-history { max-height:380px; overflow:auto; font-size:14px; }
+.dd31-history p { padding-block:5px; }
+.dd31-admin input[readonly] { background:#f5f6f8; }
+@container(max-width:860px) {
+  .dd31-preview .dd31-grid { grid-template-columns:none; grid-auto-flow:column; grid-auto-columns:minmax(150px,1fr); overflow-x:auto; }
+}

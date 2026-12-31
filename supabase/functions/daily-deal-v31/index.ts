@@ -21,11 +21,7 @@ export async function handle(req: Request, env = Deno.env, transport = fetch) {
     transport(base+path,{...opts,redirect:'error',signal:AbortSignal.timeout(8000)});
   let op='active', args: Record<string,unknown>={};
   try {
-    if (req.method==='GET') {
-      const size=new URL(req.url).searchParams.get('size');
-      if (size!==null && (!/^\d{2,3}$/.test(size)||+size<15||+size>200)) return reply({},400);
-      if (size!==null) args.size=+size;
-    } else {
+    if (req.method==='POST') {
       const auth=req.headers.get('authorization')??'';
       if (!/^Bearer [\w.-]+$/.test(auth)) return reply({},403);
       const session={Authorization:auth,apikey:anon,'Content-Type':'application/json'};
@@ -52,15 +48,15 @@ export async function handle(req: Request, env = Deno.env, transport = fetch) {
       let input;
       try {input=JSON.parse(body+decoder.decode());} catch {return reply({},400);}
       if (!input || typeof input!=='object' || Array.isArray(input) ||
-          !['list','history','preview','save','activate','pause','end','delete-draft'].includes(input.op)) return reply({},400);
+          !['list','history','models','replace','toggle','preview','save','activate','pause','end','delete-draft'].includes(input.op)) return reply({},400);
       op=input.op;
-      const {id:cid,revision,title,starts_at,ends_at,groups}=input;
-      if (['activate','pause','end','delete-draft','history'].includes(op) && !cid) return reply({},400);
-      if (cid && (typeof cid!=='string'||!/^[0-9a-f-]{36}$/i.test(cid) || (op!=='history' && !Number.isSafeInteger(revision)))) return reply({},400);
+      const {id:cid,revision,title,starts_at,ends_at,groups,day,size,product_id}=input;
+      if (['activate','pause','end','delete-draft','history','models','replace','toggle','preview'].includes(op) && !cid) return reply({},400);
+      if (cid && (typeof cid!=='string'||!/^[0-9a-f-]{36}$/i.test(cid) || (!['history','models'].includes(op) && !Number.isSafeInteger(revision)))) return reply({},400);
       if (op==='save' && (typeof title!=='string'||!title.trim()||title.length>100||
           [starts_at,ends_at].some(d=>typeof d!=='string'||!/^\d{4}-\d\d-\d\dT\d\d:\d\d(?::\d\d)?\+07:00$/.test(d)||!Number.isFinite(Date.parse(d)))||
           Date.parse(ends_at)<=Date.parse(starts_at))) return reply({},422);
-      args={id:cid,revision,title,starts_at,ends_at,groups,actor:id};
+      args={id:cid,revision,title,starts_at,ends_at,groups,day,size,product_id,actor:id};
     }
     const result=await request('/rest/v1/rpc/am_daily_deal_v31',{method:'POST',headers:{
       apikey:key,Authorization:'Bearer '+key,'Content-Type':'application/json',
