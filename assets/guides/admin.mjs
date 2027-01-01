@@ -17,6 +17,21 @@ const bytes=async blob=>{
  return btoa(s);
 };
 
+export function guideRequestFailure(status,detail){
+ if(status===401||status===403)return {
+   message:'Không thể xác minh quyền quản trị Cẩm nang. Hãy xác minh lại phiên Admin.',
+   reverify:true
+ };
+ if(status===0)return {message:'Không kết nối được Cẩm nang. Kiểm tra mạng rồi thử lại.'};
+ if(status>=500)return {message:'Dịch vụ Cẩm nang tạm thời không phản hồi. Vui lòng thử lại.'};
+ const messages={
+   'Duplicate slug':'Slug đã tồn tại.',
+   'Duplicate content':'Nội dung trùng một bài hiện có.',
+   'Research sources required':'Thêm nguồn tham khảo đã kiểm chứng trước khi xuất bản.',
+   'Incomplete article':'Cần danh mục đang bật, tác giả, nội dung, mô tả, ảnh bìa và alt text.'
+ };
+ return {message:(Object.hasOwn(messages,detail)?messages[detail]:detail)||'Không thực hiện được thao tác Cẩm nang.'};
+}
 
 export function mount(host,client,signal){
  let categories=[],snapshot=null,page=0,active=null,pane='list',busy=false,mediaPurpose='cover',mediaPage=0;
@@ -31,25 +46,23 @@ export function mount(host,client,signal){
    categories.map(c=>'<option value="'+e(c.id)+'">'+e(c.name)+(c.archived?' · đang ẩn':'')+'</option>').join('');
  host.innerHTML='<div class="guide-cms"><div class="guide-cms-bar"><h2>Cẩm nang</h2>'+
   b('Bài viết','articles')+b('Hàng chờ AI','intake')+b('Danh mục','categories')+b('Thư viện ảnh','library')+b('Bài viết mới','new','class="guide-primary"')+
-  '</div><p class="guide-cms-status" role="status" aria-live="polite"></p><div data-cms-view></div>'+
+  '</div><p class="guide-cms-status" role="status" aria-live="polite"></p>'+
+  b('Xác minh lại phiên','reverify','hidden')+'<div data-cms-view></div>'+
   '<dialog aria-label="Xem trước bài viết"><div class="guide-cms-bar">'+b('Desktop','desktop')+b('Mobile','mobile')+b('Đóng','close-preview')+
   '</div><div class="guide-cms-preview"></div></dialog></div>';
- const status=q('[role=status]'),view=q('[data-cms-view]'),dialog=q('dialog');
- const say=s=>{if(!signal.aborted)status.textContent=s};
+ const status=q('[role=status]'),reverify=q('[data-action=reverify]'),view=q('[data-cms-view]'),dialog=q('dialog');
+ const say=(s,auth=false)=>{if(!signal.aborted){status.textContent=s;reverify.hidden=!auth;}};
  const req=async(op,args={})=>{
    const {data,error}=await client.functions.invoke('guides-cms',{body:{...args,op},signal});
    if(!error)return data;
    const detail=await error.context?.json?.().catch(()=>null);
-   throw Error((detail?.error==='Duplicate slug'?'Slug đã tồn tại.':
-     detail?.error==='Duplicate content'?'Nội dung trùng một bài hiện có.':
-     detail?.error==='Research sources required'?'Thêm nguồn tham khảo đã kiểm chứng trước khi xuất bản.':
-     detail?.error==='Incomplete article'?'Cần danh mục đang bật, tác giả, nội dung, mô tả, ảnh bìa và alt text.':
-     detail?.error)||'Không thực hiện được. Kiểm tra phiên Admin, PIN và dịch vụ Cẩm nang.');
+   const failure=guideRequestFailure(Number(error.context?.status||error.status||0),detail?.error);
+   throw Object.assign(Error(failure.message),{reverify:failure.reverify});
  };
  const run=async action=>{
    if(busy||signal.aborted)return;
    busy=true;host.setAttribute('aria-busy','true');say('');
-   try{await action()}catch(err){say(err.message||'Có lỗi khi xử lý.');}
+   try{await action()}catch(err){say(err.message||'Có lỗi khi xử lý.',err.reverify);}
    finally{busy=false;host.setAttribute('aria-busy','false');}
  };
  const stateLabel=r=>r.job_id?(r.job_phase==='built'?'Đang triển khai HTML':r.job_action==='withdraw'?'Đang chờ gỡ':r.target_at&&Date.parse(r.target_at)>Date.now()?'Hẹn '+localDate(r.target_at):'Chờ build HTML'):
@@ -291,6 +304,11 @@ export function mount(host,client,signal){
    const btn=event.target.closest('[data-action]');
    if(!btn)return;
    const {action,id}=btn.dataset;
+   if(action==='reverify'){
+     if((q('[data-editor]')||q('[data-upload]'))&&!confirm('Xác minh lại sẽ tải lại trang. Thay đổi chưa lưu có thể bị mất. Tiếp tục?'))return;
+     window.location.reload();
+     return;
+   }
    if(action==='close-preview'){dialog.close();return;}
    if(action==='mobile'||action==='desktop'){q('.guide-cms-preview').dataset.device=action;return;}
    if(formats[action]){insert(formats[action]);return;}
