@@ -4,6 +4,14 @@ export const uid = s => typeof s === 'string' && /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3
 export const slugify = s => String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'')
   .toLowerCase().replaceAll('đ','d').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,100).replace(/-$/,'');
 export const escapeHtml = s => String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+// Cẩm nang V1 chỉ nhận ảnh minh họa AI; ảnh sản phẩm nằm ngoài thư viện này.
+export const GUIDE_AI_IMAGE_LABEL = 'Ảnh minh họa được tạo bằng AI.';
+export function guideImageCaption(caption=''){
+  const note=String(caption??'').trim();
+  const same=note.replace(/[.。]+$/,'').toLocaleLowerCase('vi')===GUIDE_AI_IMAGE_LABEL.replace(/\.$/,'').toLocaleLowerCase('vi');
+  return '<figcaption>'+(note&&!same?'<span>'+escapeHtml(note)+'</span>':'')+
+    '<span class="guide-ai-image-note">'+GUIDE_AI_IMAGE_LABEL+'</span></figcaption>';
+}
 export const articlePath = s => slugValid(s)&&!['media','sitemap','index'].includes(s) ? '/cam-nang/'+s+'/' : '';
 export const mediaPath = id => uid(id)?'/cam-nang/media/'+id.toLowerCase()+'.webp':'';
 export const readingTime = body => Math.max(1,Math.ceil(String(body??'').trim().split(/\s+/).length/210));
@@ -79,7 +87,7 @@ export function renderMarkdown(body) {
     }
     if(img&&imagePath.test(img[2])){
       push('figure','<img src="'+escapeHtml(img[2])+'" alt="'+escapeHtml(img[1])+'" loading="lazy" decoding="async">'+
-        (img[3]?'<figcaption>'+escapeHtml(img[3])+'</figcaption>':''));continue;
+        guideImageCaption(img[3]));continue;
     }
     if(listMark.test(l)){
       const type=/^\d/.test(l)?'ol':'ul';
