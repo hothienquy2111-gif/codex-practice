@@ -6,8 +6,14 @@ import {mediaReferences} from '../../assets/guides/content.mjs';
 import {connector} from './transport.mjs';
 
 const [op,folder,baseline]=process.argv.slice(2);
+if(op==='pending'){
+ const {due}=await connector('worker')('pending');
+ if(typeof due!=='boolean')throw Error('Invalid pending job response.');
+ console.log(due?'true':'false');
+}else await publish(op,folder,baseline);
+async function publish(op,folder,baseline){
 if(!['build','confirm'].includes(op)||!folder||op==='build'&&!baseline)
- throw Error('Usage: node scripts/guides/worker.mjs build NEW_JOB_FOLDER BASELINE_SITEMAP | confirm EXISTING_JOB_FOLDER');
+ throw Error('Usage: node scripts/guides/worker.mjs pending | build NEW_JOB_FOLDER BASELINE_SITEMAP | confirm EXISTING_JOB_FOLDER');
 const call=connector('worker');
 const out=path.join(folder,'artifact');
 if(op==='build'){
@@ -31,4 +37,5 @@ if(op==='build'){
    catch(error){failed=true;console.error('Not verified:',slug,error.message);}
  }
  if(failed)process.exitCode=1;
+}
 }

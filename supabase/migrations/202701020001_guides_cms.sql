@@ -51,6 +51,7 @@ create table am_guides.products (
 );
 create table am_guides.media (
   id uuid primary key,
+  kind text not null check(kind='ai_illustration'),
   file_name text not null check(length(file_name) between 1 and 180),
   bytes int not null check(bytes between 16 and 199999),
   sha text not null check(sha ~ '^[0-9a-f]{64}$'),
@@ -225,11 +226,13 @@ begin
     end loop;
     insert into am_guides.intake values(batch_key,args->>'digest',hits);
     return hits;
+  elsif op='pending' then
+    return jsonb_build_object('due',exists(select from am_guides.jobs where phase in ('waiting','built') and target_at<=now()));
   elsif op='snapshot' then return am_guides.snapshot();
   elsif op='media-meta' then
     return (select to_jsonb(m) from am_guides.media m where id=aid);
   elsif op='media-add' then
-    insert into am_guides.media(id,file_name,bytes,sha,alt,caption) values(aid,args->>'name',(args->>'bytes')::int,args->>'sha',
+    insert into am_guides.media(id,kind,file_name,bytes,sha,alt,caption) values(aid,args->>'kind',args->>'name',(args->>'bytes')::int,args->>'sha',
       left(coalesce(args->>'alt',''),240),left(coalesce(args->>'caption',''),240));
     return jsonb_build_object('id',aid);
   elsif op='media' then
@@ -329,6 +332,7 @@ begin
       if coalesce(d->>'author','')='' or coalesce(d->>'description','')='' or coalesce(d->>'body','')='' or coalesce(d->>'cover_alt','')='' or
         d->>'cover_id' is null or not exists(select from am_guides.categories where id=(d->>'category_id')::uuid and not archived)
         then raise exception 'Incomplete article' using errcode='22023'; end if;
+      if coalesce(jsonb_array_length(d->'sources'),0)=0 then raise exception 'Research sources required' using errcode='22023'; end if;
       perform pg_advisory_xact_lock(hashtextextended(encode(sha256(convert_to(regexp_replace(lower(d->>'body'),'[^[:alnum:]]+','','g'),'UTF8')),'hex'),34231));
       if exists(select from am_guides.revisions v join am_guides.articles b on b.id=v.article_id
         where b.id<>aid and v.fingerprint=sha256(convert_to(regexp_replace(lower(d->>'body'),'[^[:alnum:]]+','','g'),'UTF8'))

@@ -1,9 +1,9 @@
-import {SITE,articlePath,mediaPath,normalizeArticle,slugify,uid,validWebp,suggestDraft} from "../../../assets/guides/content.mjs";
+import {SITE,articlePath,mediaPath,normalizeArticle,slugify,uid,validWebp,suggestDraft,AI_IMAGE_KIND} from "../../../assets/guides/content.mjs";
 
 const adminOps=new Set(['list','get','save','publish','withdraw','cancel','duplicate','restore-revision',
  'reject','trash','restore','approve','categories','category-save','products','media','upload','read-image']);
 const ingestOps=new Set(['intake','upload']);
-const workerOps=new Set(['snapshot','built','confirm','read-image']);
+const workerOps=new Set(['pending','snapshot','built','confirm','read-image']);
 const encoder=new TextEncoder();
 const hex=async(bytes:BufferSource)=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),
  b=>b.toString(16).padStart(2,'0')).join('');
@@ -86,6 +86,7 @@ export async function handle(req:Request,env=Deno.env,transport=fetch) {
    if(id!=null&&!uid(id))return reply({},422);
    if(rev!=null&&(!Number.isInteger(rev)||rev<1||rev>2000000000))return reply({},422);
    if(op==='upload'){
+     if(input.kind!==AI_IMAGE_KIND)return reply({error:'Chỉ nhận ảnh minh họa do AI tạo. Ảnh đúng model phải lấy từ catalog.'},422);
      const name=asText(input.name,180),b64=input.data;
      if(!name||typeof b64!=='string'||b64.length>266668||!/^[a-zA-Z0-9+/]+={0,2}$/.test(b64))return reply({},422);
      const bytes=Uint8Array.from(atob(b64),c=>c.charCodeAt(0));
@@ -99,7 +100,7 @@ export async function handle(req:Request,env=Deno.env,transport=fetch) {
      if(existing)return reply({},409);
      const f=await reqAt(bucket+id+'.webp',{method:'POST',headers:{...server,'Content-Type':'image/webp','x-upsert':'false'},body:bytes});
      if(!f.ok)return reply({},f.status===409||f.status===400?409:503);
-     const saved=await rpc('media-add',{id,actor,name,bytes:bytes.length,sha,alt:asText(input.alt,240),caption:asText(input.caption,240)});
+     const saved=await rpc('media-add',{id,actor,kind:AI_IMAGE_KIND,name,bytes:bytes.length,sha,alt:asText(input.alt,240),caption:asText(input.caption,240)});
      if(!saved.ok){
        await reqAt(bucket+id+'.webp',{method:'DELETE',headers:server});
        return expose(saved);
@@ -144,7 +145,7 @@ export async function handle(req:Request,env=Deno.env,transport=fetch) {
      if(!map.ok|| (await map.text()).includes('<loc>'+SITE+p+'</loc>')===(job.action==='withdraw'||noindex))return reply({},409);
      return expose(await rpc('confirm',{id,sha:job.sha}));
    }
-   if(op==='snapshot'||op==='built')return expose(await rpc(op,{id,sha:input.sha}));
+   if(op==='pending'||op==='snapshot'||op==='built')return expose(await rpc(op,{id,sha:input.sha}));
    const args:Record<string,unknown>={actor,id,rev};
    if(op==='save')args.doc=normalizeArticle(input.doc);
    if(op==='approve'){

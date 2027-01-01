@@ -6,6 +6,7 @@ export const slugify = s => String(s).normalize('NFD').replace(/[\u0300-\u036f]/
 export const escapeHtml = s => String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 // Cẩm nang V1 chỉ nhận ảnh minh họa AI; ảnh sản phẩm nằm ngoài thư viện này.
 export const GUIDE_AI_IMAGE_LABEL = 'Ảnh minh họa được tạo bằng AI.';
+export const AI_IMAGE_KIND = 'ai_illustration';
 export function guideImageCaption(caption=''){
   const note=String(caption??'').trim();
   const same=note.replace(/[.。]+$/,'').toLocaleLowerCase('vi')===GUIDE_AI_IMAGE_LABEL.replace(/\.$/,'').toLocaleLowerCase('vi');
