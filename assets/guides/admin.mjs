@@ -131,7 +131,7 @@ export function mount(host,client,signal){
     '<label class="guide-cms-wide">Nhập tệp Markdown<input type="file" accept=".md,text/markdown,text/plain" data-md></label>'+
     '<div class="guide-cms-bar guide-cms-wide">'+b('Chọn ảnh bìa','cover')+b('Chọn ảnh Open Graph','og')+'</div>'+
     '<input type="hidden" name="cover_id" value="'+e(d.cover_id)+'"><input type="hidden" name="og_id" value="'+e(d.og_id)+'">'+
-    field('cover_alt','Alt ảnh bìa',d)+field('cover_caption','Chú thích ảnh bìa',d)+
+    field('cover_alt','Alt ảnh bìa',d)+field('cover_caption','Chú thích ảnh bìa (AI được ghi tự động)',d)+
     textarea('sources','Nguồn tham khảo (mỗi dòng: tên | URL)',linkString(d.sources))+
     textarea('links','Liên kết nội bộ (mỗi dòng: tên | URL)',linkString(d.links))+
     '<div class="guide-cms-wide"><label>Sản phẩm liên quan<input name="product_query" type="search" maxlength="100"></label>'+
@@ -215,7 +215,7 @@ export function mount(host,client,signal){
  }
  function library(purpose,standalone=false){
    mediaPurpose=purpose;mediaPage=0;
-   const form='<form class="guide-cms-bar" data-upload><label>Ảnh mới<input name="file" type="file" accept="image/png,image/jpeg,image/webp,image/avif" required></label>'+
+   const form='<p>Thư viện chỉ nhận ảnh minh họa do AI tạo. Chú thích AI được hiển thị tự động khi xem trước và xuất bản. Ảnh sản phẩm thật sử dụng từ catalog.</p><form class="guide-cms-bar" data-upload><label>Ảnh mới<input name="file" type="file" accept="image/png,image/jpeg,image/webp,image/avif" required></label>'+
        '<label>Alt text<input name="alt" maxlength="240"></label><label>Chú thích<input name="caption" maxlength="240"></label><button type="submit">Nén và tải lên</button></form>'+
      '<form class="guide-cms-bar" data-image-search><label>Tìm ảnh<input name="q" type="search" maxlength="100"></label><button type="submit">Tìm</button></form>'+
      '<div class="guide-cms-scroll" data-media-results></div><div class="guide-cms-bar">'+b('Trang ảnh trước','media-prev')+b('Trang ảnh sau','media-next')+'</div>';
