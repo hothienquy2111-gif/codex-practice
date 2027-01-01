@@ -1145,7 +1145,7 @@
   const clearAdminState = () => {
     isAdminVerified = false;
     dashboardUserId = null;
-    if (['ai-import','stickers','daily-deal','engagement'].includes(activeAdminTab)) setAdminTab('tv-products');
+    if (['ai-import','stickers','daily-deal','engagement','guides'].includes(activeAdminTab)) setAdminTab('tv-products');
     isPinRequestPending = false;
     pendingAdminUser = null;
     stopIdleTimer();
@@ -2090,12 +2090,27 @@
   let stickerSession;
   let dailyDealSession;
   let analyticsSession;
+  let guidesSession;
   const setAdminTab = (tab = 'tv-products') => {
-    activeAdminTab = ['tv-products', 'home-products', 'orders', 'campaigns', 'banners', 'stickers', 'ai-import', 'daily-deal', 'engagement'].includes(tab) ? tab : 'tv-products';
+    activeAdminTab = ['tv-products', 'home-products', 'orders', 'campaigns', 'banners', 'stickers', 'ai-import', 'daily-deal', 'engagement', 'guides'].includes(tab) ? tab : 'tv-products';
     if (isAdminVerified) tabState('am-admin-tab', activeAdminTab);
     stickerSession?.abort();
     dailyDealSession?.abort();
     analyticsSession?.abort();
+    guidesSession?.abort();
+    if (isAdminVerified && activeAdminTab === 'guides') {
+      const panel = document.querySelector('#guides-panel');
+      guidesSession = new AbortController();
+      const { signal } = guidesSession;
+      signal.onabort = () => {
+        const preview = panel.querySelector('dialog[open]');
+        if (preview) preview.close();
+        panel.replaceChildren();
+      };
+      import('./assets/guides/admin.mjs?v=1').then(({ mount }) => {
+        if (!signal.aborted) mount(panel, client, signal);
+      }).catch(() => { if (!signal.aborted) panel.textContent = 'Không tải được Cẩm nang.'; });
+    }
     if (isAdminVerified && activeAdminTab === 'engagement') {
       const panel = document.querySelector('#engagement-panel');
       analyticsSession = new AbortController();

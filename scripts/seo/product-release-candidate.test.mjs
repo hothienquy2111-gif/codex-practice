@@ -31,6 +31,8 @@ test('valid fixture generates complete isolated pages and is never labelled a re
   assert.deepEqual(result.validatorErrors, []);
   assert.equal(result.productCount, products.length);
   assert.notEqual(result.outputRoot, repositoryRoot);
+  const guideLanding = await readFile(join(result.outputRoot, 'cam-nang/index.html'), 'utf8');
+  assert.match(guideLanding, /href="https:\/\/www\.anhminhstore\.io\.vn\/cam-nang\/"/);
   const html = await readFile(join(result.outputRoot, map[products[2].id].url.slice(1)), 'utf8');
   assert.ok(html.includes('https://schema.org/UsedCondition'));
   assert.equal(html.includes('https://schema.org/InStock'), false);
