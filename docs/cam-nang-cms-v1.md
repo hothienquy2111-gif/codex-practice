@@ -6,11 +6,17 @@ Draft PR từ main sau Daily Deal V3.1. Không tự chạy migration, mở crede
 
 ## Luồng biên tập và AI Importer
 
-1. Codex nghiên cứu từ nguồn có thể kiểm chứng, ghi nguồn theo từng bài, đối chiếu model và thông số; chuẩn bị ảnh có quyền sử dụng rồi nén thành WebP dưới 200.000 bytes. Không suy diễn tính năng, giá, bảo hành hoặc nguồn. Trong Admin, bộ nén ảnh riêng tự giữ tỷ lệ/alpha và không gửi ảnh gốc.
+1. Codex nghiên cứu từ nguồn có thể kiểm chứng, ghi nguồn theo từng bài, đối chiếu model và thông số; chỉ chuẩn bị ảnh minh họa nguyên bản do AI tạo rồi nén thành WebP dưới 200.000 bytes. Ảnh model thật tái sử dụng catalog; không nạp ảnh bên ngoài vào thư viện này. Không suy diễn tính năng, giá, bảo hành hoặc nguồn. Trong Admin, bộ nén ảnh riêng tự giữ tỷ lệ/alpha và không gửi ảnh gốc.
 2. Tạo batch JSON có `key` là UUID (giữ nguyên khi retry cùng nội dung), `items` 1–20 bài, `media` tùy chọn. Khóa ảnh khai báo `{file, alt, caption}`; `cover_id`/`og_id` có thể là tên khóa; Markdown dùng `![Alt](cms-media:KEY)`. Hồ sơ dùng các trường của `normalizeArticle`, `sources: [{label,url}]` bắt buộc; `category_proposal` là tên đề xuất. Slug để trống sẽ tự sinh. Thông tin SEO (`seo_title`, `seo_description`, `keyword`, `intent`) do người chuẩn bị hồ sơ cung cấp, không phải điểm Google.
 3. `node scripts/guides/intake.mjs batch.json --check` chỉ kiểm tra. `--submit` dùng `GUIDES_CMS_URL` và credential riêng `GUIDES_INGEST_SECRET` từ kho bí mật. Ảnh cùng bytes tái sử dụng cùng ID; lô được ghi một giao dịch, retry cùng key trả lại kết quả cũ. Lô trùng slug/nội dung hoặc đổi payload cùng key bị từ chối. Đổi key khi hồ sơ thay đổi. Không đưa credential vào repo, prompt hay browser.
 4. Server chỉ tự gợi ý sản phẩm đang hoạt động nếu bài có mã model khớp; liên kết bài chỉ khi trùng tiêu đề bài đang công khai. Owner kiểm tra gợi ý. Danh mục mới do AI đề xuất mặc định ẩn; Admin xét và bật ở mục Danh mục. Không dùng kết quả tương tự để tự xác lập model/tính năng.
 5. Hàng chờ AI: xem trước, sửa, duyệt/từ chối từng bài hoặc duyệt tối đa 100 bài mỗi lần. Duyệt đưa bài về nháp; chỉ tác vụ xuất bản của Admin mới tạo job. Mặc định không đưa bài chưa xuất bản vào danh sách/sitemap. Revision trước lưu lại, nhân bản không giữ trạng thái công khai. Khi đã công khai, chỉ đưa vào thùng rác sau khi gỡ bài được xác minh. V1 không xóa ảnh trong thư viện, tránh xóa nhầm ảnh đang chia sẻ.
+
+## Minh bạch hình ảnh (quy chuẩn của chủ dự án)
+ 
+- Thư viện Cẩm nang chỉ dùng ảnh minh họa AI. Không dùng ảnh AI làm bằng chứng kiểm nghiệm, ảnh hàng thật hoặc ảnh sự kiện thật. Ảnh sản phẩm liên quan đi qua renderer catalog hiện hữu, không gắn nhãn AI.
+- Renderer dùng chung cho trang công khai và preview tự thêm “Ảnh minh họa được tạo bằng AI.” dưới ảnh bìa, thumbnail và ảnh nội dung Markdown; giữ chú thích tùy chỉnh và escape HTML. Không thêm nhãn AI cho nội dung bài viết kiến thức thông thường. Bài có khả năng gây nhầm lẫn về sự kiện, nhân vật hoặc nguồn gốc nội dung phải được xử lý phù hợp trước khi xuất bản.
+- Đây là quy chuẩn hiển thị và biên tập, không phải chứng nhận nguồn gốc tự động hoặc kết luận tuân thủ pháp lý. Không nạp ảnh thật vào thư viện AI.
 
 ## Lớp bảo vệ và dữ liệu
 
