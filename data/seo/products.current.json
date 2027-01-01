@@ -1242,7 +1242,11 @@
       "price": "5.700.000",
       "priceValue": 5700000,
       "priceStatus": "valid",
-      "oldPrice": "",
+      "oldPrice": "6.490.000",
+      "price_reference": {
+        "kind": "list",
+        "checked": "2026-12-31"
+      },
       "description": "Smart Tivi QLED Hisense 40 inch 40Q5S là lựa chọn phù hợp cho người dùng cần một mẫu tivi gọn gàng để bố trí trong phòng ngủ, phòng học hoặc góc giải trí nhỏ, đồng thời công nghệ màn hình Quantum Dot giúp màu sắc hiển thị rực rỡ và rõ nét hơn khi xem các nội dung giải trí hằng ngày.",
       "features": [
         "Tivi thiết kế gọn nhẹ với màn hình 40 inch viền mỏng, phù hợp nhiều không gian sống.",
@@ -1408,7 +1412,7 @@
       ],
       "isActive": true,
       "stockStatus": "",
-      "updatedAt": "2026-07-04T04:45:26.142175+00:00",
+      "updatedAt": "2026-12-30T17:36:21.811498+00:00",
       "seoTitle": "Hisense 40Q5S 40 inch - Anh Minh Store"
     },
     {
@@ -1788,7 +1792,11 @@
       "price": "7.199.000",
       "priceValue": 7199000,
       "priceStatus": "valid",
-      "oldPrice": "",
+      "oldPrice": "7.990.000",
+      "price_reference": {
+        "kind": "list",
+        "checked": "2026-12-31"
+      },
       "description": "Smart Tivi Hisense Full HD 50 inch 50A4Q sử dụng hệ điều hành VIDAA và âm thanh DTS Virtual:X.",
       "features": [
         "50 inch Full HD",
@@ -1932,7 +1940,7 @@
       ],
       "isActive": true,
       "stockStatus": "",
-      "updatedAt": "2026-12-29T18:06:44.999113+00:00",
+      "updatedAt": "2026-12-30T17:36:21.811498+00:00",
       "seoTitle": "Smart Tivi Hisense 50A4Q 50 inch Full HD - Anh Minh Store"
     },
     {
@@ -1949,7 +1957,11 @@
       "price": "7.699.000",
       "priceValue": 7699000,
       "priceStatus": "valid",
-      "oldPrice": "",
+      "oldPrice": "8.690.000",
+      "price_reference": {
+        "kind": "list",
+        "checked": "2026-12-31"
+      },
       "description": "Smart Tivi Hisense 4K 50 inch 50A6Q sử dụng hệ điều hành VIDAA và âm thanh DTS Virtual:X.",
       "features": [
         "50 inch 4K",
@@ -2083,7 +2095,7 @@
       ],
       "isActive": true,
       "stockStatus": "",
-      "updatedAt": "2026-12-29T18:06:57.030932+00:00",
+      "updatedAt": "2026-12-30T17:36:21.811498+00:00",
       "seoTitle": "Smart Tivi Hisense 50A6Q 50 inch 4K - Anh Minh Store"
     },
     {
@@ -2100,7 +2112,11 @@
       "price": "8.599.000",
       "priceValue": 8599000,
       "priceStatus": "valid",
-      "oldPrice": "",
+      "oldPrice": "9.690.000",
+      "price_reference": {
+        "kind": "list",
+        "checked": "2026-12-31"
+      },
       "description": "Smart Tivi Hisense 4K 58 inch 58A6Q sử dụng hệ điều hành VIDAA U9 và âm thanh DTS Virtual:X.",
       "features": [
         "58 inch 4K",
@@ -2237,7 +2253,7 @@
       ],
       "isActive": true,
       "stockStatus": "",
-      "updatedAt": "2026-12-29T18:07:04.307689+00:00",
+      "updatedAt": "2026-12-30T17:36:21.811498+00:00",
       "seoTitle": "Smart Tivi Hisense 58A6Q 58 inch 4K - Anh Minh Store"
     },
     {
@@ -2254,7 +2270,11 @@
       "price": "11.199.000",
       "priceValue": 11199000,
       "priceStatus": "valid",
-      "oldPrice": "",
+      "oldPrice": "12.890.000",
+      "price_reference": {
+        "kind": "list",
+        "checked": "2026-12-31"
+      },
       "description": "Hisense 65A6Q kết hợp màn hình 4K với nền tảng VIDAA U9 cho nhu cầu xem phim gia đình.",
       "features": [
         "Tìm video YouTube bằng giọng nói tiếng Việt qua remote có micro.",
@@ -2480,7 +2500,7 @@
       ],
       "isActive": true,
       "stockStatus": "",
-      "updatedAt": "2026-12-28T17:44:30.569511+00:00",
+      "updatedAt": "2026-12-30T17:36:21.811498+00:00",
       "seoTitle": "Smart Tivi Hisense 65A6Q 65 inch 4K - Anh Minh Store"
     },
     {
@@ -2497,7 +2517,11 @@
       "price": "14.899.000",
       "priceValue": 14899000,
       "priceStatus": "valid",
-      "oldPrice": "",
+      "oldPrice": "17.090.000",
+      "price_reference": {
+        "kind": "list",
+        "checked": "2026-12-31"
+      },
       "description": "Màn hình 75 inch cho phòng khách rộng, với hai loa tổng công suất 30 W.",
       "features": [
         "Dùng AirPlay 2 hoặc Screen Share để chia sẻ hình từ thiết bị tương thích.",
@@ -2728,8 +2752,895 @@
       ],
       "isActive": true,
       "stockStatus": "",
-      "updatedAt": "2026-12-29T18:08:20.606305+00:00",
+      "updatedAt": "2026-12-30T17:36:21.811498+00:00",
       "seoTitle": "Smart Tivi Hisense 75A6Q 75 inch 4K - Anh Minh Store"
+    },
+    {
+      "id": "hisense-hr05db-45-lit",
+      "fullName": "Tủ lạnh Hisense 45 lít HR05DB",
+      "brand": "Hisense",
+      "model": "HR05DB",
+      "size": "45 lít",
+      "type": "Tủ lạnh",
+      "condition": "Hàng mới",
+      "conditionType": "new",
+      "category": "san-pham-gia-dinh",
+      "subcategory": "tu-lanh",
+      "price": "3.200.000",
+      "priceValue": 3200000,
+      "priceStatus": "valid",
+      "oldPrice": "3.590.000",
+      "price_reference": {
+        "kind": "list",
+        "checked": "2026-12-31"
+      },
+      "description": "Tủ lạnh Hisense 45 lít HR05DB, kiểu mini, 1 cửa. Một góc đồ uống ngay cạnh bàn làm việc.",
+      "features": [
+        "Mini, 1 cửa, dung tích sử dụng 45 lít",
+        "Làm lạnh trực tiếp",
+        "Cửa đảo chiều, núm chỉnh nhiệt, chân tủ điều chỉnh được",
+        "Khay kính chịu lực"
+      ],
+      "images": [
+        "https://urmpvtwmjsdptvhuains.supabase.co/storage/v1/object/public/product-images/imports/v1/0ef74f64-c887-4610-9566-59ce88bbadf3/1/f30ea4b15a6565f6b0657815e4f0814bec2b3eb6a4e60a5dfb22b1052c78dd26.webp",
+        "https://urmpvtwmjsdptvhuains.supabase.co/storage/v1/object/public/product-images/imports/v1/0ef74f64-c887-4610-9566-59ce88bbadf3/1/81a0888f3a98732081c962211e158bd73d4776f72a35433e1c05cfdc578b8a5c.webp"
+      ],
+      "warranty": "",
+      "specifications": [
+        {
+          "group": "Tổng quan",
+          "rows": [
+            {
+              "label": "Dung tích sử dụng",
+              "value": "45 lít"
+            },
+            {
+              "label": "Kiểu tủ",
+              "value": "Mini"
+            },
+            {
+              "label": "Số cửa",
+              "value": "1 cửa"
+            }
+          ]
+        },
+        {
+          "group": "Làm lạnh và bảo quản",
+          "rows": [
+            {
+              "label": "Inverter",
+              "value": "Không"
+            },
+            {
+              "label": "Công nghệ làm lạnh",
+              "value": "Làm lạnh trực tiếp"
+            }
+          ]
+        },
+        {
+          "group": "Thông tin lắp đặt",
+          "rows": [
+            {
+              "label": "Kích thước",
+              "value": "Cao × rộng × sâu: 50 × 46,8 × 44,5 cm"
+            },
+            {
+              "label": "Khối lượng",
+              "value": "13 kg"
+            }
+          ]
+        },
+        {
+          "group": "Tiện ích",
+          "rows": [
+            {
+              "label": "Tiện ích",
+              "value": "Khay cửa chứa chai 2 lít, núm chỉnh nhiệt, chân tủ điều chỉnh được, cửa đảo chiều"
+            }
+          ]
+        }
+      ],
+      "isActive": true,
+      "stockStatus": "",
+      "updatedAt": "2026-12-30T18:49:24.87394+00:00",
+      "seoTitle": "Tủ lạnh Hisense 45 lít HR05DB - Anh Minh Store"
+    },
+    {
+      "id": "hisense-hr09db-94-lit",
+      "fullName": "Tủ lạnh Hisense 94 lít HR09DB",
+      "brand": "Hisense",
+      "model": "HR09DB",
+      "size": "94 lít",
+      "type": "Tủ lạnh",
+      "condition": "Hàng mới",
+      "conditionType": "new",
+      "category": "san-pham-gia-dinh",
+      "subcategory": "tu-lanh",
+      "price": "3.699.000",
+      "priceValue": 3699000,
+      "priceStatus": "valid",
+      "oldPrice": "4.090.000",
+      "price_reference": {
+        "kind": "list",
+        "checked": "2026-12-31"
+      },
+      "description": "Tủ lạnh Hisense 94 lít HR09DB, kiểu mini, 1 cửa. Không gian riêng cho rau quả trong căn bếp nhỏ.",
+      "features": [
+        "Mini, 1 cửa, dung tích sử dụng 94 lít",
+        "Làm lạnh trực tiếp",
+        "Fresh Crisper, Fresh Zone, đèn LED, cửa đảo chiều",
+        "Khay kính chịu lực"
+      ],
+      "images": [
+        "https://urmpvtwmjsdptvhuains.supabase.co/storage/v1/object/public/product-images/imports/v1/3d3cf3a8-fc22-42c5-8eb6-839b378c383a/1/e76c76f9a23139bed9c7a2b6984997878f4e92efa2c4ea446ecd9d556a22f5b0.webp",
+        "https://urmpvtwmjsdptvhuains.supabase.co/storage/v1/object/public/product-images/imports/v1/3d3cf3a8-fc22-42c5-8eb6-839b378c383a/1/e95b9e7faaa8b7810ff4254a781253204db2aabf598da0a57b92f4250d75902d.webp",
+        "https://urmpvtwmjsdptvhuains.supabase.co/storage/v1/object/public/product-images/imports/v1/3d3cf3a8-fc22-42c5-8eb6-839b378c383a/1/0362418a49d2f55c66d84e819594bdb9eaa9eb2b1d97d47ad8a30752a0a4c73d.webp",
+        "https://urmpvtwmjsdptvhuains.supabase.co/storage/v1/object/public/product-images/imports/v1/3d3cf3a8-fc22-42c5-8eb6-839b378c383a/1/34e8aa0a27b004bf26c5790900b9ca77653872b27d352b398c2edbc492653db4.webp"
+      ],
+      "warranty": "",
+      "specifications": [
+        {
+          "group": "Tổng quan",
+          "rows": [
+            {
+              "label": "Dung tích sử dụng",
+              "value": "94 lít"
+            },
+            {
+              "label": "Kiểu tủ",
+              "value": "Mini"
+            },
+            {
+              "label": "Số cửa",
+              "value": "1 cửa"
+            }
+          ]
+        },
+        {
+          "group": "Làm lạnh và bảo quản",
+          "rows": [
+            {
+              "label": "Inverter",
+              "value": "Không"
+            },
+            {
+              "label": "Công nghệ làm lạnh",
+              "value": "Làm lạnh trực tiếp"
+            }
+          ]
+        },
+        {
+          "group": "Thông tin lắp đặt",
+          "rows": [
+            {
+              "label": "Kích thước",
+              "value": "Cao × rộng × sâu: 84,2 × 47,5 × 44,8 cm"
+            },
+            {
+              "label": "Khối lượng",
+              "value": "22,8 kg"
+            }
+          ]
+        },
+        {
+          "group": "Tiện ích",
+          "rows": [
+            {
+              "label": "Tiện ích",
+              "value": "Fresh Crisper, Fresh Zone, đèn LED, cửa đảo chiều"
+            }
+          ]
+        }
+      ],
+      "isActive": true,
+      "stockStatus": "",
+      "updatedAt": "2026-12-30T18:50:19.645572+00:00",
+      "seoTitle": "Tủ lạnh Hisense 94 lít HR09DB - Anh Minh Store"
+    },
+    {
+      "id": "hisense-rq559n4ebu-427-lit",
+      "fullName": "Tủ lạnh Hisense 427 lít RQ559N4EBU",
+      "brand": "Hisense",
+      "model": "RQ559N4EBU",
+      "size": "427 lít",
+      "type": "Tủ lạnh",
+      "condition": "Hàng mới",
+      "conditionType": "new",
+      "category": "san-pham-gia-dinh",
+      "subcategory": "tu-lanh",
+      "price": "12.699.000",
+      "priceValue": 12699000,
+      "priceStatus": "valid",
+      "oldPrice": "14.190.000",
+      "price_reference": {
+        "kind": "list",
+        "checked": "2026-12-31"
+      },
+      "description": "Tủ lạnh Hisense Inverter 427 lít Multi Door RQ559N4EBU, kiểu multi door, 4 cửa. Bốn cánh tủ mở ra một khoang mát rộng.",
+      "features": [
+        "Multi Door, 4 cửa, dung tích sử dụng 427 lít",
+        "Làm lạnh đa chiều",
+        "Ngăn linh hoạt, ngăn điều chỉnh độ ẩm, khay đá xoay",
+        "Khay kính chịu lực",
+        "Inverter Pro"
+      ],
+      "images": [
+        "https://urmpvtwmjsdptvhuains.supabase.co/storage/v1/object/public/product-images/imports/v1/5e68aca4-06a6-47ea-b237-9282c29abf09/1/9902ec9afc343a6ab04a2301b432566c356f7c8cc3b7ad6d1491cc1416223bd7.webp",
+        "https://urmpvtwmjsdptvhuains.supabase.co/storage/v1/object/public/product-images/imports/v1/5e68aca4-06a6-47ea-b237-9282c29abf09/1/f5b50e1a43773c24af360cad1e50a03bacb2044f86eb172536c9f4f692eb9af9.webp",
+        "https://urmpvtwmjsdptvhuains.supabase.co/storage/v1/object/public/product-images/imports/v1/5e68aca4-06a6-47ea-b237-9282c29abf09/1/aed797f06cfa145d1228fd6b3129a8279c1d9a3cc3d74634a5e99668bc2f88ce.webp",
+        "https://urmpvtwmjsdptvhuains.supabase.co/storage/v1/object/public/product-images/imports/v1/5e68aca4-06a6-47ea-b237-9282c29abf09/1/e608b310304bb96e8bc9d64bd73ee417e7204e442c7caa064fe7be24097083ae.webp",
+        "https://urmpvtwmjsdptvhuains.supabase.co/storage/v1/object/public/product-images/imports/v1/5e68aca4-06a6-47ea-b237-9282c29abf09/1/674d979930e59133bc337897688b4de46af08f649f50973886727f718a54d1d9.webp"
+      ],
+      "warranty": "",
+      "specifications": [
+        {
+          "group": "Tổng quan",
+          "rows": [
+            {
+              "label": "Dung tích sử dụng",
+              "value": "427 lít"
+            },
+            {
+              "label": "Kiểu tủ",
+              "value": "Multi Door"
+            },
+            {
+              "label": "Số cửa",
+              "value": "4 cửa"
+            }
+          ]
+        },
+        {
+          "group": "Làm lạnh và bảo quản",
+          "rows": [
+            {
+              "label": "Inverter",
+              "value": "Inverter Pro"
+            },
+            {
+              "label": "Công nghệ làm lạnh",
+              "value": "Làm lạnh đa chiều"
+            },
+            {
+              "label": "Khử mùi",
+              "value": "All Zone Active Hygiene"
+            }
+          ]
+        },
+        {
+          "group": "Thông tin lắp đặt",
+          "rows": [
+            {
+              "label": "Kích thước",
+              "value": "Cao × rộng × sâu: 181,7 × 79,4 × 64,3 cm"
+            },
+            {
+              "label": "Khối lượng",
+              "value": "86 kg"
+            }
+          ]
+        },
+        {
+          "group": "Tiện ích",
+          "rows": [
+            {
+              "label": "Tiện ích",
+              "value": "Ngăn linh hoạt, ngăn điều chỉnh độ ẩm, khay đá xoay"
+            }
+          ]
+        }
+      ],
+      "isActive": true,
+      "stockStatus": "",
+      "updatedAt": "2026-12-30T18:50:42.158836+00:00",
+      "seoTitle": "Tủ lạnh Hisense 427 lít RQ559N4EBU - Anh Minh Store"
+    },
+    {
+      "id": "hisense-rs708n4ebn-544-lit",
+      "fullName": "Tủ lạnh Hisense 544 lít RS708N4EBN",
+      "brand": "Hisense",
+      "model": "RS708N4EBN",
+      "size": "544 lít",
+      "type": "Tủ lạnh",
+      "condition": "Hàng mới",
+      "conditionType": "new",
+      "category": "san-pham-gia-dinh",
+      "subcategory": "tu-lanh",
+      "price": "11.299.000",
+      "priceValue": 11299000,
+      "priceStatus": "valid",
+      "oldPrice": "12.690.000",
+      "price_reference": {
+        "kind": "list",
+        "checked": "2026-12-31"
+      },
+      "description": "Tủ lạnh Hisense Inverter 544 lít Side by Side RS708N4EBN, kiểu side by side, 2 cửa. Hai khoang dọc cho gia đình thường trữ nhiều thực phẩm.",
+      "features": [
+        "Side by Side, 2 cửa, dung tích sử dụng 544 lít",
+        "Làm lạnh đa chiều",
+        "Bảng điều khiển cảm ứng, cảnh báo mở cửa, làm lạnh nhanh",
+        "Khay kính chịu lực",
+        "Inverter Pro"
+      ],
+      "images": [
+        "https://urmpvtwmjsdptvhuains.supabase.co/storage/v1/object/public/product-images/imports/v1/9e677bde-4821-428f-830e-2f7df372faba/1/931ec7f0e3a82e8fcd5c64d5f929aed74a9826312ccba1af98ee4e57d9a08b9b.webp",
+        "https://urmpvtwmjsdptvhuains.supabase.co/storage/v1/object/public/product-images/imports/v1/9e677bde-4821-428f-830e-2f7df372faba/1/5ad58f66e8e159ff2ab759435d15842d426521eb07c024b075a07f37f0f74f0b.webp"
+      ],
+      "warranty": "",
+      "specifications": [
+        {
+          "group": "Tổng quan",
+          "rows": [
+            {
+              "label": "Dung tích sử dụng",
+              "value": "544 lít"
+            },
+            {
+              "label": "Kiểu tủ",
+              "value": "Side by Side"
+            },
+            {
+              "label": "Số cửa",
+              "value": "2 cửa"
+            }
+          ]
+        },
+        {
+          "group": "Làm lạnh và bảo quản",
+          "rows": [
+            {
+              "label": "Inverter",
+              "value": "Inverter Pro"
+            },
+            {
+              "label": "Công nghệ làm lạnh",
+              "value": "Làm lạnh đa chiều"
+            },
+            {
+              "label": "Khử mùi",
+              "value": "All Zone Active Hygiene"
+            }
+          ]
+        },
+        {
+          "group": "Thông tin lắp đặt",
+          "rows": [
+            {
+              "label": "Kích thước",
+              "value": "Cao × rộng × sâu: 178,5 × 91 × 64,3 cm"
+            },
+            {
+              "label": "Khối lượng",
+              "value": "85 kg"
+            }
+          ]
+        },
+        {
+          "group": "Tiện ích",
+          "rows": [
+            {
+              "label": "Tiện ích",
+              "value": "Bảng điều khiển cảm ứng, cảnh báo mở cửa, làm lạnh nhanh"
+            }
+          ]
+        }
+      ],
+      "isActive": true,
+      "stockStatus": "",
+      "updatedAt": "2026-12-30T18:51:31.249906+00:00",
+      "seoTitle": "Tủ lạnh Hisense 544 lít RS708N4EBN - Anh Minh Store"
+    },
+    {
+      "id": "hisense-rs708n4ebnd-550-lit",
+      "fullName": "Tủ lạnh Hisense 550 lít RS708N4EBND",
+      "brand": "Hisense",
+      "model": "RS708N4EBND",
+      "size": "550 lít",
+      "type": "Tủ lạnh",
+      "condition": "Hàng mới",
+      "conditionType": "new",
+      "category": "san-pham-gia-dinh",
+      "subcategory": "tu-lanh",
+      "price": "11.899.000",
+      "priceValue": 11899000,
+      "priceStatus": "valid",
+      "oldPrice": "13.290.000",
+      "price_reference": {
+        "kind": "list",
+        "checked": "2026-12-31"
+      },
+      "description": "Tủ lạnh Hisense Inverter 550 lít Side by Side RS708N4EBND, kiểu side by side, 2 cửa. Khoang đông lớn cho những lần mua thực phẩm theo đợt.",
+      "features": [
+        "Side by Side, 2 cửa, dung tích sử dụng 550 lít",
+        "Làm lạnh đa chiều",
+        "Super Freeze, ngăn rau Moisture Fresh Crisper, cảm biến nhiệt độ",
+        "Khay kính chịu lực",
+        "Inverter Pro"
+      ],
+      "images": [
+        "https://urmpvtwmjsdptvhuains.supabase.co/storage/v1/object/public/product-images/imports/v1/be12ba4c-b2f2-46f8-bae9-ac048c2b27e7/1/daa4371a3284c5f92ff3d6141594c6ef167b6a8c867b23183d67761ad804b61b.webp",
+        "https://urmpvtwmjsdptvhuains.supabase.co/storage/v1/object/public/product-images/imports/v1/be12ba4c-b2f2-46f8-bae9-ac048c2b27e7/1/43653c1cf31beaf328662dfa5f8d836e92919f51a2de09b7116b298fe5b73d81.webp",
+        "https://urmpvtwmjsdptvhuains.supabase.co/storage/v1/object/public/product-images/imports/v1/be12ba4c-b2f2-46f8-bae9-ac048c2b27e7/1/7b3318f6ab52baf73d692e4ac5f5dc484bb9c6f7239aae90a6fe8845e1a7ab19.webp"
+      ],
+      "warranty": "",
+      "specifications": [
+        {
+          "group": "Tổng quan",
+          "rows": [
+            {
+              "label": "Dung tích sử dụng",
+              "value": "550 lít"
+            },
+            {
+              "label": "Kiểu tủ",
+              "value": "Side by Side"
+            },
+            {
+              "label": "Số cửa",
+              "value": "2 cửa"
+            }
+          ]
+        },
+        {
+          "group": "Làm lạnh và bảo quản",
+          "rows": [
+            {
+              "label": "Inverter",
+              "value": "Inverter Pro"
+            },
+            {
+              "label": "Công nghệ làm lạnh",
+              "value": "Làm lạnh đa chiều"
+            },
+            {
+              "label": "Khử mùi",
+              "value": "All Zone Active Hygiene"
+            }
+          ]
+        },
+        {
+          "group": "Điện năng và tiết kiệm năng lượng",
+          "rows": [
+            {
+              "label": "Điện năng tiêu thụ",
+              "value": "536 kWh/năm"
+            }
+          ]
+        },
+        {
+          "group": "Thông tin lắp đặt",
+          "rows": [
+            {
+              "label": "Kích thước",
+              "value": "Cao × rộng × sâu: 178,5 × 91 × 64,3 cm"
+            },
+            {
+              "label": "Khối lượng",
+              "value": "85 kg"
+            }
+          ]
+        },
+        {
+          "group": "Tiện ích",
+          "rows": [
+            {
+              "label": "Tiện ích",
+              "value": "Super Freeze, ngăn rau Moisture Fresh Crisper, cảm biến nhiệt độ"
+            }
+          ]
+        }
+      ],
+      "isActive": true,
+      "stockStatus": "",
+      "updatedAt": "2026-12-30T18:52:19.843628+00:00",
+      "seoTitle": "Tủ lạnh Hisense 550 lít RS708N4EBND - Anh Minh Store"
+    },
+    {
+      "id": "hisense-rt256n4ebn-205-lit",
+      "fullName": "Tủ lạnh Hisense 205 lít RT256N4EBN",
+      "brand": "Hisense",
+      "model": "RT256N4EBN",
+      "size": "205 lít",
+      "type": "Tủ lạnh",
+      "condition": "Hàng mới",
+      "conditionType": "new",
+      "category": "san-pham-gia-dinh",
+      "subcategory": "tu-lanh",
+      "price": "5.899.000",
+      "priceValue": 5899000,
+      "priceStatus": "valid",
+      "oldPrice": "6.590.000",
+      "price_reference": {
+        "kind": "list",
+        "checked": "2026-12-31"
+      },
+      "description": "Tủ lạnh Hisense Inverter 205 lít RT256N4EBN, kiểu ngăn đông trên, 2 cửa. Gọn chiều ngang, đủ hai khoang cho bữa cơm hằng ngày.",
+      "features": [
+        "Ngăn đông trên, 2 cửa, dung tích sử dụng 205 lít",
+        "Làm lạnh đa chiều",
+        "Tay nắm chìm, khay cửa lớn, không đóng tuyết",
+        "Khay kính chịu lực",
+        "Inverter Pro"
+      ],
+      "images": [
+        "https://urmpvtwmjsdptvhuains.supabase.co/storage/v1/object/public/product-images/imports/v1/dd813996-4fdd-42ec-89a9-02c76eb93631/1/59724ceef23f53a6737c1670c6675485bef02f17daac3b2883b4736cc29f0b12.webp",
+        "https://urmpvtwmjsdptvhuains.supabase.co/storage/v1/object/public/product-images/imports/v1/dd813996-4fdd-42ec-89a9-02c76eb93631/1/b936a958279ca1b8deb8881ba6095aa7d2074abc8c6ebf0f6f1ff78de3c0edff.webp",
+        "https://urmpvtwmjsdptvhuains.supabase.co/storage/v1/object/public/product-images/imports/v1/dd813996-4fdd-42ec-89a9-02c76eb93631/1/62aa15d762d5ee82512f9216d90c8f30e97da4ce0fade2f94454e645feb1fb41.webp"
+      ],
+      "warranty": "",
+      "specifications": [
+        {
+          "group": "Tổng quan",
+          "rows": [
+            {
+              "label": "Dung tích sử dụng",
+              "value": "205 lít"
+            },
+            {
+              "label": "Kiểu tủ",
+              "value": "Ngăn đông trên"
+            },
+            {
+              "label": "Số cửa",
+              "value": "2 cửa"
+            }
+          ]
+        },
+        {
+          "group": "Làm lạnh và bảo quản",
+          "rows": [
+            {
+              "label": "Inverter",
+              "value": "Inverter Pro"
+            },
+            {
+              "label": "Công nghệ làm lạnh",
+              "value": "Làm lạnh đa chiều"
+            },
+            {
+              "label": "Khử mùi",
+              "value": "All Zone Active Hygiene"
+            }
+          ]
+        },
+        {
+          "group": "Thông tin lắp đặt",
+          "rows": [
+            {
+              "label": "Kích thước",
+              "value": "Cao × rộng × sâu: 145,6 × 55 × 56,2 cm"
+            },
+            {
+              "label": "Khối lượng",
+              "value": "43 kg"
+            }
+          ]
+        },
+        {
+          "group": "Tiện ích",
+          "rows": [
+            {
+              "label": "Tiện ích",
+              "value": "Tay nắm chìm, khay cửa lớn, không đóng tuyết"
+            }
+          ]
+        }
+      ],
+      "isActive": true,
+      "stockStatus": "",
+      "updatedAt": "2026-12-30T18:52:27.168296+00:00",
+      "seoTitle": "Tủ lạnh Hisense 205 lít RT256N4EBN - Anh Minh Store"
+    },
+    {
+      "id": "hisense-rt328n4ebnd-249-lit",
+      "fullName": "Tủ lạnh Hisense 249 lít RT328N4EBND",
+      "brand": "Hisense",
+      "model": "RT328N4EBND",
+      "size": "249 lít",
+      "type": "Tủ lạnh",
+      "condition": "Hàng mới",
+      "conditionType": "new",
+      "category": "san-pham-gia-dinh",
+      "subcategory": "tu-lanh",
+      "price": "6.899.000",
+      "priceValue": 6899000,
+      "priceStatus": "valid",
+      "oldPrice": "7.690.000",
+      "price_reference": {
+        "kind": "list",
+        "checked": "2026-12-31"
+      },
+      "description": "Tủ lạnh Hisense Inverter 249 lít RT328N4EBND, kiểu ngăn đông trên, 2 cửa. Lấy nước mát mà không cần mở ngăn thực phẩm.",
+      "features": [
+        "Ngăn đông trên, 2 cửa, dung tích sử dụng 249 lít",
+        "Làm lạnh đa chiều",
+        "Lấy nước bên ngoài, cửa đảo chiều, điều khiển bên trong",
+        "Khay kính chịu lực",
+        "Inverter Pro"
+      ],
+      "images": [
+        "https://urmpvtwmjsdptvhuains.supabase.co/storage/v1/object/public/product-images/imports/v1/2f492dc7-5d4d-4217-bc09-1a3e98b37b4c/1/67176831a38dde6fdf3bf48e3520219425b0b8aaab096a1e1b22c01d9a566bb2.webp",
+        "https://urmpvtwmjsdptvhuains.supabase.co/storage/v1/object/public/product-images/imports/v1/2f492dc7-5d4d-4217-bc09-1a3e98b37b4c/1/7fa6953a59a45aa4b8d349990232353d62748187ff718606222877e81047b212.webp",
+        "https://urmpvtwmjsdptvhuains.supabase.co/storage/v1/object/public/product-images/imports/v1/2f492dc7-5d4d-4217-bc09-1a3e98b37b4c/1/83b7b3839980c92f841852d37db007638bf5e8f7391939d52abe76dff134d35c.webp"
+      ],
+      "warranty": "",
+      "specifications": [
+        {
+          "group": "Tổng quan",
+          "rows": [
+            {
+              "label": "Dung tích sử dụng",
+              "value": "249 lít"
+            },
+            {
+              "label": "Kiểu tủ",
+              "value": "Ngăn đông trên"
+            },
+            {
+              "label": "Số cửa",
+              "value": "2 cửa"
+            }
+          ]
+        },
+        {
+          "group": "Làm lạnh và bảo quản",
+          "rows": [
+            {
+              "label": "Inverter",
+              "value": "Inverter Pro"
+            },
+            {
+              "label": "Công nghệ làm lạnh",
+              "value": "Làm lạnh đa chiều"
+            },
+            {
+              "label": "Khử mùi",
+              "value": "All Zone Active Hygiene"
+            }
+          ]
+        },
+        {
+          "group": "Điện năng và tiết kiệm năng lượng",
+          "rows": [
+            {
+              "label": "Điện năng tiêu thụ",
+              "value": "395 kWh/năm"
+            }
+          ]
+        },
+        {
+          "group": "Thông tin lắp đặt",
+          "rows": [
+            {
+              "label": "Kích thước",
+              "value": "Cao × rộng × sâu: 167,6 × 55 × 56,2 cm"
+            },
+            {
+              "label": "Khối lượng",
+              "value": "47 kg"
+            }
+          ]
+        },
+        {
+          "group": "Tiện ích",
+          "rows": [
+            {
+              "label": "Tiện ích",
+              "value": "Lấy nước bên ngoài, cửa đảo chiều, điều khiển bên trong"
+            }
+          ]
+        }
+      ],
+      "isActive": true,
+      "stockStatus": "",
+      "updatedAt": "2026-12-30T18:49:41.984343+00:00",
+      "seoTitle": "Tủ lạnh Hisense 249 lít RT328N4EBND - Anh Minh Store"
+    },
+    {
+      "id": "hisense-rt469n4ebnd-324-lit",
+      "fullName": "Tủ lạnh Hisense 324 lít RT469N4EBND",
+      "brand": "Hisense",
+      "model": "RT469N4EBND",
+      "size": "324 lít",
+      "type": "Tủ lạnh",
+      "condition": "Hàng mới",
+      "conditionType": "new",
+      "category": "san-pham-gia-dinh",
+      "subcategory": "tu-lanh",
+      "price": "7.999.000",
+      "priceValue": 7999000,
+      "priceStatus": "valid",
+      "oldPrice": "8.890.000",
+      "price_reference": {
+        "kind": "list",
+        "checked": "2026-12-31"
+      },
+      "description": "Tủ lạnh Hisense Inverter 324 lít RT469N4EBND, kiểu ngăn đông trên, 2 cửa. Mặt thép xám và điểm lấy nước thuận tay.",
+      "features": [
+        "Ngăn đông trên, 2 cửa, dung tích sử dụng 324 lít",
+        "Làm lạnh đa chiều",
+        "Lấy nước bên ngoài, hộp đá xoay, cửa đảo chiều",
+        "Khay kính chịu lực",
+        "Inverter Pro"
+      ],
+      "images": [
+        "https://urmpvtwmjsdptvhuains.supabase.co/storage/v1/object/public/product-images/imports/v1/a7a92fee-1c60-472d-94b0-dacd1adc55b7/1/6f9a32b1b94a787c7249966f4dcc10462cc9d0fedf16ea779f9af42e720bbac3.webp",
+        "https://urmpvtwmjsdptvhuains.supabase.co/storage/v1/object/public/product-images/imports/v1/a7a92fee-1c60-472d-94b0-dacd1adc55b7/1/b2c6e4b25faefc9d9f668515f0f525a5db5d4db32e9e0f816764743e5046bbe4.webp",
+        "https://urmpvtwmjsdptvhuains.supabase.co/storage/v1/object/public/product-images/imports/v1/a7a92fee-1c60-472d-94b0-dacd1adc55b7/1/68aa574a8e0841b9b0d00815db12190134a6ddc10778487d2980e475a6fd87d5.webp",
+        "https://urmpvtwmjsdptvhuains.supabase.co/storage/v1/object/public/product-images/imports/v1/a7a92fee-1c60-472d-94b0-dacd1adc55b7/1/ae888ecbf48d3310bafa0afeae2883ced9a79739b348d18316fde77c432c0431.webp"
+      ],
+      "warranty": "",
+      "specifications": [
+        {
+          "group": "Tổng quan",
+          "rows": [
+            {
+              "label": "Dung tích sử dụng",
+              "value": "324 lít"
+            },
+            {
+              "label": "Kiểu tủ",
+              "value": "Ngăn đông trên"
+            },
+            {
+              "label": "Số cửa",
+              "value": "2 cửa"
+            }
+          ]
+        },
+        {
+          "group": "Làm lạnh và bảo quản",
+          "rows": [
+            {
+              "label": "Inverter",
+              "value": "Inverter Pro"
+            },
+            {
+              "label": "Công nghệ làm lạnh",
+              "value": "Làm lạnh đa chiều"
+            },
+            {
+              "label": "Khử mùi",
+              "value": "All Zone Active Hygiene"
+            }
+          ]
+        },
+        {
+          "group": "Điện năng và tiết kiệm năng lượng",
+          "rows": [
+            {
+              "label": "Điện năng tiêu thụ",
+              "value": "381 kWh/năm"
+            }
+          ]
+        },
+        {
+          "group": "Thông tin lắp đặt",
+          "rows": [
+            {
+              "label": "Kích thước",
+              "value": "Cao × rộng × sâu: 169,6 × 59,5 × 65 cm"
+            },
+            {
+              "label": "Khối lượng",
+              "value": "56 kg"
+            }
+          ]
+        },
+        {
+          "group": "Tiện ích",
+          "rows": [
+            {
+              "label": "Tiện ích",
+              "value": "Lấy nước bên ngoài, hộp đá xoay, cửa đảo chiều"
+            }
+          ]
+        }
+      ],
+      "isActive": true,
+      "stockStatus": "",
+      "updatedAt": "2026-12-30T18:52:13.13578+00:00",
+      "seoTitle": "Tủ lạnh Hisense 324 lít RT469N4EBND - Anh Minh Store"
+    },
+    {
+      "id": "hisense-rt469n4ebu-324-lit",
+      "fullName": "Tủ lạnh Hisense 324 lít RT469N4EBU",
+      "brand": "Hisense",
+      "model": "RT469N4EBU",
+      "size": "324 lít",
+      "type": "Tủ lạnh",
+      "condition": "Hàng mới",
+      "conditionType": "new",
+      "category": "san-pham-gia-dinh",
+      "subcategory": "tu-lanh",
+      "price": "8.099.000",
+      "priceValue": 8099000,
+      "priceStatus": "valid",
+      "oldPrice": "9.090.000",
+      "price_reference": {
+        "kind": "list",
+        "checked": "2026-12-31"
+      },
+      "description": "Tủ lạnh Hisense Inverter 324 lít RT469N4EBU, kiểu ngăn đông trên, 2 cửa. Mặt gương đen và ngăn riêng cho nguyên liệu sắp chế biến.",
+      "features": [
+        "Ngăn đông trên, 2 cửa, dung tích sử dụng 324 lít",
+        "Làm lạnh đa chiều",
+        "Ngăn đông mềm Fresh Zone, hộp đá xoay, cửa đảo chiều",
+        "Khay kính chịu lực",
+        "Inverter Pro"
+      ],
+      "images": [
+        "https://urmpvtwmjsdptvhuains.supabase.co/storage/v1/object/public/product-images/imports/v1/6c9c0069-8ae1-4dda-9f76-5f1687bb7b1e/1/c23bd7b7206af93008fa24871cc682a81e948b66b34f66a64051b2bdd1034e5f.webp",
+        "https://urmpvtwmjsdptvhuains.supabase.co/storage/v1/object/public/product-images/imports/v1/6c9c0069-8ae1-4dda-9f76-5f1687bb7b1e/1/191cab5496ced481e99a554ec1d74fb37e5f36e57cbafb795f831f7c67832010.webp"
+      ],
+      "warranty": "",
+      "specifications": [
+        {
+          "group": "Tổng quan",
+          "rows": [
+            {
+              "label": "Dung tích sử dụng",
+              "value": "324 lít"
+            },
+            {
+              "label": "Kiểu tủ",
+              "value": "Ngăn đông trên"
+            },
+            {
+              "label": "Số cửa",
+              "value": "2 cửa"
+            }
+          ]
+        },
+        {
+          "group": "Làm lạnh và bảo quản",
+          "rows": [
+            {
+              "label": "Inverter",
+              "value": "Inverter Pro"
+            },
+            {
+              "label": "Công nghệ làm lạnh",
+              "value": "Làm lạnh đa chiều"
+            },
+            {
+              "label": "Khử mùi",
+              "value": "All Zone Active Hygiene"
+            }
+          ]
+        },
+        {
+          "group": "Điện năng và tiết kiệm năng lượng",
+          "rows": [
+            {
+              "label": "Điện năng tiêu thụ",
+              "value": "413 kWh/năm"
+            }
+          ]
+        },
+        {
+          "group": "Thông tin lắp đặt",
+          "rows": [
+            {
+              "label": "Khối lượng",
+              "value": "56 kg"
+            }
+          ]
+        },
+        {
+          "group": "Tiện ích",
+          "rows": [
+            {
+              "label": "Tiện ích",
+              "value": "Hộp đá xoay, cửa đảo chiều"
+            }
+          ]
+        }
+      ],
+      "isActive": true,
+      "stockStatus": "",
+      "updatedAt": "2026-12-30T18:50:57.472093+00:00",
+      "seoTitle": "Tủ lạnh Hisense 324 lít RT469N4EBU - Anh Minh Store"
     },
     {
       "id": "lg-43lb6550psa-43-inch",
@@ -2745,7 +3656,11 @@
       "price": "6.599.000",
       "priceValue": 6599000,
       "priceStatus": "valid",
-      "oldPrice": "",
+      "oldPrice": "7.290.000",
+      "price_reference": {
+        "kind": "list",
+        "checked": "2026-12-31"
+      },
       "description": "Smart Tivi LG AI Full HD 43 inch 43LB6550PSA với Alpha 5 AI Gen9 và webOS 26.",
       "features": [
         "Full HD (1920 x 1080), Direct LED 60 Hz",
@@ -2896,7 +3811,7 @@
       ],
       "isActive": true,
       "stockStatus": "",
-      "updatedAt": "2026-12-29T19:05:26.404108+00:00",
+      "updatedAt": "2026-12-30T17:36:21.811498+00:00",
       "seoTitle": "Smart Tivi LG AI Full HD 43 inch 43LB6550PSA - Anh Minh Store"
     },
     {
@@ -3935,7 +4850,11 @@
       "price": "9.299.000",
       "priceValue": 9299000,
       "priceStatus": "valid",
-      "oldPrice": "",
+      "oldPrice": "10.790.000",
+      "price_reference": {
+        "kind": "list",
+        "checked": "2026-12-31"
+      },
       "description": "Smart Tivi LG NANO 4K UHD AI NU80 50 inch 50NU805BPSC với Alpha 7 AI Gen9 và webOS 26.",
       "features": [
         "4K UHD (3840 x 2160), Direct LED 60 Hz",
@@ -4117,7 +5036,7 @@
       ],
       "isActive": true,
       "stockStatus": "",
-      "updatedAt": "2026-12-29T19:05:39.963222+00:00",
+      "updatedAt": "2026-12-30T17:36:21.811498+00:00",
       "seoTitle": "LG 50NU805BPSC 50 inch - Anh Minh Store"
     },
     {
@@ -6364,6 +7283,1316 @@
       "updatedAt": "2026-07-04T04:45:26.142175+00:00",
       "seoTitle": "LG 85NU805BPSB 85 inch - Anh Minh Store",
       "seoDescription": "Smart Tivi LG AI 4K 85 inch 85NU805BPSB. Tivi mới"
+    },
+    {
+      "id": "lg-b33bg-335-lit",
+      "fullName": "Tủ lạnh LG 335 lít B33BG",
+      "brand": "LG",
+      "model": "B33BG",
+      "size": "335 lít",
+      "type": "Tủ lạnh",
+      "condition": "Hàng mới",
+      "conditionType": "new",
+      "category": "san-pham-gia-dinh",
+      "subcategory": "tu-lanh",
+      "price": "11.199.000",
+      "priceValue": 11199000,
+      "priceStatus": "valid",
+      "oldPrice": "12.590.000",
+      "price_reference": {
+        "kind": "list",
+        "checked": "2026-12-31"
+      },
+      "description": "Tủ lạnh LG Inverter 335 lít B33BG. Đưa thực phẩm thường dùng lên ngang tầm mắt.",
+      "features": [
+        "Ngăn đông dưới, 2 cửa, dung tích sử dụng 335 lít",
+        "Multi Air Flow, LINEARCooling, DoorCooling+",
+        "Fresh Converter+, cảnh báo cửa mở, điều khiển bên ngoài",
+        "Smart Inverter",
+        "Bộ lọc than hoạt tính"
+      ],
+      "images": [
+        "https://urmpvtwmjsdptvhuains.supabase.co/storage/v1/object/public/product-images/imports/v1/a07441fc-6848-4b98-a037-45c9145f6d0f/1/c9bc3ca091e5a49164f5bcc2c1fcf6f7d6b29489c488d4024cdf3fb3a4533018.webp",
+        "https://urmpvtwmjsdptvhuains.supabase.co/storage/v1/object/public/product-images/imports/v1/a07441fc-6848-4b98-a037-45c9145f6d0f/1/814099f0090c2bcc71e739181cef143790f8c59361414b63b9475e759058335f.webp",
+        "https://urmpvtwmjsdptvhuains.supabase.co/storage/v1/object/public/product-images/imports/v1/a07441fc-6848-4b98-a037-45c9145f6d0f/1/4d2e1d49409dd5a9b9cdc905d08cd2033580b5f0d4ac87ba0275f5a6a7a06d18.webp"
+      ],
+      "warranty": "",
+      "specifications": [
+        {
+          "group": "Tổng quan",
+          "rows": [
+            {
+              "label": "Dung tích tổng",
+              "value": "363 lít"
+            },
+            {
+              "label": "Dung tích sử dụng",
+              "value": "335 lít"
+            },
+            {
+              "label": "Kiểu tủ",
+              "value": "Ngăn đông dưới"
+            },
+            {
+              "label": "Số cửa",
+              "value": "2 cửa"
+            }
+          ]
+        },
+        {
+          "group": "Làm lạnh và bảo quản",
+          "rows": [
+            {
+              "label": "Inverter",
+              "value": "Smart Inverter"
+            },
+            {
+              "label": "Công nghệ làm lạnh",
+              "value": "Multi Air Flow, LINEARCooling, DoorCooling+"
+            },
+            {
+              "label": "Khử mùi",
+              "value": "Bộ lọc than hoạt tính"
+            }
+          ]
+        },
+        {
+          "group": "Điện năng và tiết kiệm năng lượng",
+          "rows": [
+            {
+              "label": "Điện năng tiêu thụ",
+              "value": "386 kWh/năm"
+            }
+          ]
+        },
+        {
+          "group": "Thông tin lắp đặt",
+          "rows": [
+            {
+              "label": "Kích thước",
+              "value": "Rộng × sâu × cao: 600 × 720 × 1720 mm"
+            },
+            {
+              "label": "Khối lượng",
+              "value": "66 kg"
+            }
+          ]
+        },
+        {
+          "group": "Tiện ích",
+          "rows": [
+            {
+              "label": "Tiện ích",
+              "value": "Fresh Converter+, cảnh báo cửa mở, điều khiển bên ngoài"
+            }
+          ]
+        }
+      ],
+      "isActive": true,
+      "stockStatus": "",
+      "updatedAt": "2026-12-30T18:51:50.624116+00:00",
+      "seoTitle": "Tủ lạnh LG 335 lít B33BG - Anh Minh Store"
+    },
+    {
+      "id": "lg-b33bga-340-lit",
+      "fullName": "Tủ lạnh LG 340 lít B33BGA",
+      "brand": "LG",
+      "model": "B33BGA",
+      "size": "340 lít",
+      "type": "Tủ lạnh",
+      "condition": "Hàng mới",
+      "conditionType": "new",
+      "category": "san-pham-gia-dinh",
+      "subcategory": "tu-lanh",
+      "price": "16.999.000",
+      "priceValue": 16999000,
+      "priceStatus": "valid",
+      "oldPrice": "19.190.000",
+      "price_reference": {
+        "kind": "list",
+        "checked": "2026-12-31"
+      },
+      "description": "Tủ lạnh LG Inverter InstaView 340 lít B33BGA. InstaView cho phép nhìn nhanh vào khoang mát.",
+      "features": [
+        "Ngăn đông dưới, 2 cửa, dung tích sử dụng 340 lít",
+        "LinearCooling, DoorCooling",
+        "InstaView, làm đá tự động, LG ThinQ, FRESHConverter",
+        "Smart Inverter",
+        "Bộ lọc than hoạt tính"
+      ],
+      "images": [
+        "https://urmpvtwmjsdptvhuains.supabase.co/storage/v1/object/public/product-images/imports/v1/25ee0ed8-5df8-464c-b88f-cc2a050fd4bd/1/154c707c75d26a8b21d2ed282bc1b77b84936b265cc2f0025e70e645c21113b4.webp",
+        "https://urmpvtwmjsdptvhuains.supabase.co/storage/v1/object/public/product-images/imports/v1/25ee0ed8-5df8-464c-b88f-cc2a050fd4bd/1/c8ca8881e9374b0b6e4f62606742408329c725b39155f627a2ef882ea611fa40.webp",
+        "https://urmpvtwmjsdptvhuains.supabase.co/storage/v1/object/public/product-images/imports/v1/25ee0ed8-5df8-464c-b88f-cc2a050fd4bd/1/a7bd6a24e6cc374069943439c4e09c7150593e0b69e44cd8605c2d12a8c5b8dc.webp",
+        "https://urmpvtwmjsdptvhuains.supabase.co/storage/v1/object/public/product-images/imports/v1/25ee0ed8-5df8-464c-b88f-cc2a050fd4bd/1/2e9d80fdf83b8706acdff4bbadbbd3d3bd160d5ead7fe522f36d324c729ab34f.webp"
+      ],
+      "warranty": "",
+      "specifications": [
+        {
+          "group": "Tổng quan",
+          "rows": [
+            {
+              "label": "Dung tích tổng",
+              "value": "368 lít"
+            },
+            {
+              "label": "Dung tích sử dụng",
+              "value": "340 lít"
+            },
+            {
+              "label": "Kiểu tủ",
+              "value": "Ngăn đông dưới"
+            },
+            {
+              "label": "Số cửa",
+              "value": "2 cửa"
+            }
+          ]
+        },
+        {
+          "group": "Làm lạnh và bảo quản",
+          "rows": [
+            {
+              "label": "Inverter",
+              "value": "Smart Inverter"
+            },
+            {
+              "label": "Công nghệ làm lạnh",
+              "value": "LinearCooling, DoorCooling"
+            },
+            {
+              "label": "Khử mùi",
+              "value": "Bộ lọc than hoạt tính"
+            }
+          ]
+        },
+        {
+          "group": "Điện năng và tiết kiệm năng lượng",
+          "rows": [
+            {
+              "label": "Điện năng tiêu thụ",
+              "value": "436 kWh/năm"
+            }
+          ]
+        },
+        {
+          "group": "Thông tin lắp đặt",
+          "rows": [
+            {
+              "label": "Kích thước",
+              "value": "Rộng × sâu × cao: 600 × 720 × 1720 mm"
+            },
+            {
+              "label": "Khối lượng",
+              "value": "83 kg"
+            }
+          ]
+        },
+        {
+          "group": "Tiện ích",
+          "rows": [
+            {
+              "label": "Tiện ích",
+              "value": "InstaView, làm đá tự động, LG ThinQ, FRESHConverter"
+            }
+          ]
+        }
+      ],
+      "isActive": true,
+      "stockStatus": "",
+      "updatedAt": "2026-12-30T18:49:35.626028+00:00",
+      "seoTitle": "Tủ lạnh LG 340 lít B33BGA - Anh Minh Store"
+    },
+    {
+      "id": "lg-f40bg-400-lit",
+      "fullName": "Tủ lạnh LG 400 lít F40BG",
+      "brand": "LG",
+      "model": "F40BG",
+      "size": "400 lít",
+      "type": "Tủ lạnh",
+      "condition": "Hàng mới",
+      "conditionType": "new",
+      "category": "san-pham-gia-dinh",
+      "subcategory": "tu-lanh",
+      "price": "12.999.000",
+      "priceValue": 12999000,
+      "priceStatus": "valid",
+      "oldPrice": "14.590.000",
+      "price_reference": {
+        "kind": "list",
+        "checked": "2026-12-31"
+      },
+      "description": "Tủ lạnh LG Inverter Multi Door 400 lít F40BG. Bốn cánh tủ cho căn bếp có chiều sâu hạn chế.",
+      "features": [
+        "Multi Door, 4 cửa, dung tích sử dụng 400 lít",
+        "Multi Air Flow",
+        "Fresh Switch, cảnh báo cửa mở, làm đông nhanh",
+        "Smart Inverter",
+        "Bộ lọc than hoạt tính"
+      ],
+      "images": [
+        "https://urmpvtwmjsdptvhuains.supabase.co/storage/v1/object/public/product-images/imports/v1/9f72095c-c35f-487e-8787-0f961c7cba5b/1/8b652e4be2b806b42398dc2c6aae66fe6b8bc1ccd43e71d287916b735d985dff.webp",
+        "https://urmpvtwmjsdptvhuains.supabase.co/storage/v1/object/public/product-images/imports/v1/9f72095c-c35f-487e-8787-0f961c7cba5b/1/e5a09e6742489e9200be9e90ad5b66f3a6c1b7fed6b71ee8adc5f11491f8287e.webp",
+        "https://urmpvtwmjsdptvhuains.supabase.co/storage/v1/object/public/product-images/imports/v1/9f72095c-c35f-487e-8787-0f961c7cba5b/1/9ee9ec5e5ca759d91f27fe400780604cfd8e7df402fc99dc79fc907c51481e37.webp",
+        "https://urmpvtwmjsdptvhuains.supabase.co/storage/v1/object/public/product-images/imports/v1/9f72095c-c35f-487e-8787-0f961c7cba5b/1/3516baef0ed697eba0a210bcf440a6def7f684ce2115ac11fc0678cd6459ddb1.webp"
+      ],
+      "warranty": "",
+      "specifications": [
+        {
+          "group": "Tổng quan",
+          "rows": [
+            {
+              "label": "Dung tích tổng",
+              "value": "434 lít"
+            },
+            {
+              "label": "Dung tích sử dụng",
+              "value": "400 lít"
+            },
+            {
+              "label": "Kiểu tủ",
+              "value": "Multi Door"
+            },
+            {
+              "label": "Số cửa",
+              "value": "4 cửa"
+            }
+          ]
+        },
+        {
+          "group": "Làm lạnh và bảo quản",
+          "rows": [
+            {
+              "label": "Inverter",
+              "value": "Smart Inverter"
+            },
+            {
+              "label": "Công nghệ làm lạnh",
+              "value": "Multi Air Flow"
+            },
+            {
+              "label": "Khử mùi",
+              "value": "Bộ lọc than hoạt tính"
+            }
+          ]
+        },
+        {
+          "group": "Điện năng và tiết kiệm năng lượng",
+          "rows": [
+            {
+              "label": "Điện năng tiêu thụ",
+              "value": "506 kWh/năm"
+            }
+          ]
+        },
+        {
+          "group": "Thông tin lắp đặt",
+          "rows": [
+            {
+              "label": "Kích thước",
+              "value": "Rộng × sâu × cao: 755 × 620 × 1835 mm"
+            },
+            {
+              "label": "Khối lượng",
+              "value": "77 kg"
+            }
+          ]
+        },
+        {
+          "group": "Tiện ích",
+          "rows": [
+            {
+              "label": "Tiện ích",
+              "value": "Fresh Switch, cảnh báo cửa mở, làm đông nhanh"
+            }
+          ]
+        }
+      ],
+      "isActive": true,
+      "stockStatus": "",
+      "updatedAt": "2026-12-30T18:51:42.909868+00:00",
+      "seoTitle": "Tủ lạnh LG 400 lít F40BG - Anh Minh Store"
+    },
+    {
+      "id": "lg-f50bg-502-lit",
+      "fullName": "Tủ lạnh LG 502 lít F50BG",
+      "brand": "LG",
+      "model": "F50BG",
+      "size": "502 lít",
+      "type": "Tủ lạnh",
+      "condition": "Hàng mới",
+      "conditionType": "new",
+      "category": "san-pham-gia-dinh",
+      "subcategory": "tu-lanh",
+      "price": "15.099.000",
+      "priceValue": 15099000,
+      "priceStatus": "valid",
+      "oldPrice": "17.090.000",
+      "price_reference": {
+        "kind": "list",
+        "checked": "2026-12-31"
+      },
+      "description": "Tủ lạnh LG Inverter Multi Door 502 lít F50BG. Khoang mát rộng cho gia đình hay đi chợ theo tuần.",
+      "features": [
+        "Multi Door, 4 cửa, dung tích sử dụng 502 lít",
+        "Multi Air Flow",
+        "Fresh Converter, khay đá di động, làm đông nhanh",
+        "Smart Inverter",
+        "Bộ lọc than hoạt tính"
+      ],
+      "images": [
+        "https://urmpvtwmjsdptvhuains.supabase.co/storage/v1/object/public/product-images/imports/v1/91b67b44-69bf-4902-b425-fc1d4f6da8e5/1/0722afc13169e5c14b6d7de413afb92da17afb6ab10611710b795eb5e0dc2572.webp",
+        "https://urmpvtwmjsdptvhuains.supabase.co/storage/v1/object/public/product-images/imports/v1/91b67b44-69bf-4902-b425-fc1d4f6da8e5/1/262547f7983d0ff65ddf384821cadfdc1d5db1cd5e552a5d72b96963d15bd059.webp",
+        "https://urmpvtwmjsdptvhuains.supabase.co/storage/v1/object/public/product-images/imports/v1/91b67b44-69bf-4902-b425-fc1d4f6da8e5/1/1f4d5bf9536dd6ecbabe7769c5e3c39c7b3adf8485d00262f86e0b84900a347e.webp"
+      ],
+      "warranty": "",
+      "specifications": [
+        {
+          "group": "Tổng quan",
+          "rows": [
+            {
+              "label": "Dung tích tổng",
+              "value": "550 lít"
+            },
+            {
+              "label": "Dung tích sử dụng",
+              "value": "502 lít"
+            },
+            {
+              "label": "Kiểu tủ",
+              "value": "Multi Door"
+            },
+            {
+              "label": "Số cửa",
+              "value": "4 cửa"
+            }
+          ]
+        },
+        {
+          "group": "Làm lạnh và bảo quản",
+          "rows": [
+            {
+              "label": "Inverter",
+              "value": "Smart Inverter"
+            },
+            {
+              "label": "Công nghệ làm lạnh",
+              "value": "Multi Air Flow"
+            },
+            {
+              "label": "Khử mùi",
+              "value": "Bộ lọc than hoạt tính"
+            }
+          ]
+        },
+        {
+          "group": "Điện năng và tiết kiệm năng lượng",
+          "rows": [
+            {
+              "label": "Điện năng tiêu thụ",
+              "value": "557 kWh/năm"
+            }
+          ]
+        },
+        {
+          "group": "Thông tin lắp đặt",
+          "rows": [
+            {
+              "label": "Kích thước",
+              "value": "Rộng × sâu × cao: 830 × 698 × 1855 mm"
+            },
+            {
+              "label": "Khối lượng",
+              "value": "94 kg"
+            }
+          ]
+        },
+        {
+          "group": "Tiện ích",
+          "rows": [
+            {
+              "label": "Tiện ích",
+              "value": "Fresh Converter, khay đá di động, làm đông nhanh"
+            }
+          ]
+        }
+      ],
+      "isActive": true,
+      "stockStatus": "",
+      "updatedAt": "2026-12-30T18:51:19.107883+00:00",
+      "seoTitle": "Tủ lạnh LG 502 lít F50BG - Anh Minh Store"
+    },
+    {
+      "id": "lg-fv1410s4m1-10-kg",
+      "fullName": "Máy giặt LG 10 kg FV1410S4M1",
+      "brand": "LG",
+      "model": "FV1410S4M1",
+      "size": "10 kg",
+      "type": "Máy giặt",
+      "condition": "Hàng mới",
+      "conditionType": "new",
+      "category": "san-pham-gia-dinh",
+      "subcategory": "may-giat",
+      "price": "8.799.000",
+      "priceValue": 8799000,
+      "priceStatus": "valid",
+      "oldPrice": "9.990.000",
+      "price_reference": {
+        "kind": "market",
+        "checked": "2026-12-30"
+      },
+      "description": "Máy giặt LG FV1410S4M1 cửa trước 10 kg. AI DD, Steam, TurboWash 59, LoadSense.",
+      "features": [
+        "Cửa trước, lồng ngang, tải giặt 10 kg",
+        "Truyền động trực tiếp Inverter Direct Drive",
+        "AI DD, Steam, TurboWash 59, LoadSense",
+        "LG ThinQ qua Wi-Fi, theo dõi năng lượng, khởi động từ xa, chẩn đoán thông minh, khóa trẻ em, thêm đồ, hẹn giờ 1–19 giờ",
+        "600 mm × 850 mm × 565 mm (rộng × cao × sâu thân); sâu tới cửa 620 mm; mở 90° cần 1100 mm"
+      ],
+      "images": [
+        "https://urmpvtwmjsdptvhuains.supabase.co/storage/v1/object/public/product-images/imports/v1/82890fc1-b6c9-4727-8021-28e55d154aa8/1/87fb3144e8eeb63166d371af73d9595b6f0845dfcbb3c09db17a6339ae8514f1.webp",
+        "https://urmpvtwmjsdptvhuains.supabase.co/storage/v1/object/public/product-images/imports/v1/82890fc1-b6c9-4727-8021-28e55d154aa8/1/2bdaf1ba176722bfa349204c2ce2d660162c156729b790812f098d6c8263227b.webp"
+      ],
+      "warranty": "",
+      "specifications": [
+        {
+          "group": "Tổng quan",
+          "rows": [
+            {
+              "label": "Khối lượng giặt",
+              "value": "10 kg"
+            },
+            {
+              "label": "Kiểu cửa",
+              "value": "Cửa trước"
+            },
+            {
+              "label": "Kiểu lồng giặt",
+              "value": "Lồng ngang"
+            }
+          ]
+        },
+        {
+          "group": "Giặt và sấy",
+          "rows": [
+            {
+              "label": "Động cơ",
+              "value": "Truyền động trực tiếp Inverter Direct Drive"
+            },
+            {
+              "label": "Inverter",
+              "value": "Inverter"
+            },
+            {
+              "label": "Tốc độ vắt",
+              "value": "Tối đa 1400 vòng/phút"
+            },
+            {
+              "label": "Chương trình giặt",
+              "value": "Vải bông, vải bông+, đồ hỗn hợp, đồ thể thao, đồ len, đồ trải giường, giặt nhẹ, đồ tinh xảo, giặt nhanh 14 phút, giặt hơi nước đồ trẻ em, chăm sóc dị ứng, TurboWash 59, vệ sinh lồng giặt, chu trình tải xuống"
+            },
+            {
+              "label": "Công nghệ giặt",
+              "value": "AI DD, Steam, TurboWash 59, LoadSense"
+            }
+          ]
+        },
+        {
+          "group": "Điện năng và tiết kiệm năng lượng",
+          "rows": [
+            {
+              "label": "Điện năng tiêu thụ",
+              "value": "20 Wh/kg"
+            }
+          ]
+        },
+        {
+          "group": "Thông tin lắp đặt",
+          "rows": [
+            {
+              "label": "Kích thước",
+              "value": "600 mm × 850 mm × 565 mm (rộng × cao × sâu thân); sâu tới cửa 620 mm; mở 90° cần 1100 mm"
+            },
+            {
+              "label": "Khối lượng",
+              "value": "70 kg"
+            }
+          ]
+        },
+        {
+          "group": "Tiện ích",
+          "rows": [
+            {
+              "label": "Tiện ích",
+              "value": "LG ThinQ qua Wi-Fi, theo dõi năng lượng, khởi động từ xa, chẩn đoán thông minh, khóa trẻ em, thêm đồ, hẹn giờ 1–19 giờ"
+            }
+          ]
+        }
+      ],
+      "isActive": true,
+      "stockStatus": "",
+      "updatedAt": "2026-12-30T17:17:09.225067+00:00",
+      "seoTitle": "Máy giặt LG 10 kg FV1410S4M1 - Anh Minh Store"
+    },
+    {
+      "id": "lg-fx1410n5g-10-kg",
+      "fullName": "Máy giặt LG 10 kg FX1410N5G",
+      "brand": "LG",
+      "model": "FX1410N5G",
+      "size": "10 kg",
+      "type": "Máy giặt",
+      "condition": "Hàng mới",
+      "conditionType": "new",
+      "category": "san-pham-gia-dinh",
+      "subcategory": "may-giat",
+      "price": "9.899.000",
+      "priceValue": 9899000,
+      "priceStatus": "valid",
+      "oldPrice": "11.390.000",
+      "price_reference": {
+        "kind": "list",
+        "checked": "2026-12-31"
+      },
+      "description": "Máy giặt LG FX1410N5G cửa trước 10 kg. AI DD, AI Wash, 6 Motion DD, hơi nước, LoadSense.",
+      "features": [
+        "Cửa trước, lồng ngang, tải giặt 10 kg",
+        "Truyền động trực tiếp Inverter Direct Drive",
+        "AI DD, AI Wash, 6 Motion DD, hơi nước, LoadSense",
+        "LG ThinQ qua Wi-Fi, theo dõi năng lượng, khởi động từ xa, chẩn đoán thông minh, khóa trẻ em, đèn trong lồng, hẹn giờ 3–19 giờ, tự khởi động lại",
+        "600 mm × 850 mm × 565 mm (rộng × cao × sâu thân); sâu tới cửa 620 mm; mở 90° cần 1100 mm"
+      ],
+      "images": [
+        "https://urmpvtwmjsdptvhuains.supabase.co/storage/v1/object/public/product-images/imports/v1/10e8f91e-b5b5-4e68-957e-c0515db0a975/1/edd6d9e6a9ac9b109a367b4b9157f665413a43e722d3980654bd601e9a8ae8b9.webp",
+        "https://urmpvtwmjsdptvhuains.supabase.co/storage/v1/object/public/product-images/imports/v1/10e8f91e-b5b5-4e68-957e-c0515db0a975/1/6f9da45da9a9d9431b628aa0f988710c152399165c92d649f8b8dc5213ed308f.webp",
+        "https://urmpvtwmjsdptvhuains.supabase.co/storage/v1/object/public/product-images/imports/v1/10e8f91e-b5b5-4e68-957e-c0515db0a975/1/a982e4c6cdd9664f7985db70750ec38cb5f1349f906e5de72096b7f6068a81af.webp",
+        "https://urmpvtwmjsdptvhuains.supabase.co/storage/v1/object/public/product-images/imports/v1/10e8f91e-b5b5-4e68-957e-c0515db0a975/1/4bdd54930e637d6fffea2d3074ac091151d7d734e577b048e85578a5d99d4c6b.webp",
+        "https://urmpvtwmjsdptvhuains.supabase.co/storage/v1/object/public/product-images/imports/v1/10e8f91e-b5b5-4e68-957e-c0515db0a975/1/9a9fc9786d9ad3fa1c7737c3d43ca61be0e44a84d8f0f2071a4dad5ae7e21015.webp",
+        "https://urmpvtwmjsdptvhuains.supabase.co/storage/v1/object/public/product-images/imports/v1/10e8f91e-b5b5-4e68-957e-c0515db0a975/1/e8322ba3f7e7ea04236d86933a00ee0443804323378d94512e4d433264a65272.webp",
+        "https://urmpvtwmjsdptvhuains.supabase.co/storage/v1/object/public/product-images/imports/v1/10e8f91e-b5b5-4e68-957e-c0515db0a975/1/780f08abcd10ddd77f1d1981918ceddf1225d17cc9a8cba85aaee5ba9cabb918.webp"
+      ],
+      "warranty": "",
+      "specifications": [
+        {
+          "group": "Tổng quan",
+          "rows": [
+            {
+              "label": "Khối lượng giặt",
+              "value": "10 kg"
+            },
+            {
+              "label": "Kiểu cửa",
+              "value": "Cửa trước"
+            },
+            {
+              "label": "Kiểu lồng giặt",
+              "value": "Lồng ngang"
+            }
+          ]
+        },
+        {
+          "group": "Giặt và sấy",
+          "rows": [
+            {
+              "label": "Động cơ",
+              "value": "Truyền động trực tiếp Inverter Direct Drive"
+            },
+            {
+              "label": "Inverter",
+              "value": "Inverter"
+            },
+            {
+              "label": "Tốc độ vắt",
+              "value": "Tối đa 1400 vòng/phút"
+            },
+            {
+              "label": "Chương trình giặt",
+              "value": "AI Wash, vải bông, vải bông+, đồ hỗn hợp, giặt nhẹ, đồ len, đồ thể thao, đồ trải giường, giặt nhanh 14 phút, chăm sóc dị ứng, chu trình tải về"
+            },
+            {
+              "label": "Công nghệ giặt",
+              "value": "AI DD, AI Wash, 6 Motion DD, hơi nước, LoadSense"
+            }
+          ]
+        },
+        {
+          "group": "Điện năng và tiết kiệm năng lượng",
+          "rows": [
+            {
+              "label": "Điện năng tiêu thụ",
+              "value": "17,1 Wh/kg"
+            }
+          ]
+        },
+        {
+          "group": "Thông tin lắp đặt",
+          "rows": [
+            {
+              "label": "Kích thước",
+              "value": "600 mm × 850 mm × 565 mm (rộng × cao × sâu thân); sâu tới cửa 620 mm; mở 90° cần 1100 mm"
+            },
+            {
+              "label": "Khối lượng",
+              "value": "68 kg"
+            }
+          ]
+        },
+        {
+          "group": "Tiện ích",
+          "rows": [
+            {
+              "label": "Tiện ích",
+              "value": "LG ThinQ qua Wi-Fi, theo dõi năng lượng, khởi động từ xa, chẩn đoán thông minh, khóa trẻ em, đèn trong lồng, hẹn giờ 3–19 giờ, tự khởi động lại"
+            }
+          ]
+        }
+      ],
+      "isActive": true,
+      "stockStatus": "",
+      "updatedAt": "2026-12-30T17:36:21.811498+00:00",
+      "seoTitle": "Máy giặt LG 10 kg FX1410N5G - Anh Minh Store"
+    },
+    {
+      "id": "lg-fx1412n5g-12-kg",
+      "fullName": "Máy giặt LG 12 kg FX1412N5G",
+      "brand": "LG",
+      "model": "FX1412N5G",
+      "size": "12 kg",
+      "type": "Máy giặt",
+      "condition": "Hàng mới",
+      "conditionType": "new",
+      "category": "san-pham-gia-dinh",
+      "subcategory": "may-giat",
+      "price": "11.199.000",
+      "priceValue": 11199000,
+      "priceStatus": "valid",
+      "oldPrice": "12.890.000",
+      "price_reference": {
+        "kind": "list",
+        "checked": "2026-12-31"
+      },
+      "description": "Máy giặt LG FX1412N5G cửa trước 12 kg. AI DD, AI Wash, 6 Motion DD, hơi nước, LoadSense.",
+      "features": [
+        "Cửa trước, lồng ngang, tải giặt 12 kg",
+        "Truyền động trực tiếp Inverter Direct Drive",
+        "AI DD, AI Wash, 6 Motion DD, hơi nước, LoadSense",
+        "LG ThinQ qua Wi-Fi, theo dõi năng lượng, khởi động từ xa, chẩn đoán thông minh, khóa trẻ em, đèn trong lồng, hẹn giờ 3–19 giờ, tự khởi động lại",
+        "600 mm × 850 mm × 565 mm (rộng × cao × sâu thân); sâu tới cửa 620 mm; mở 90° cần 1100 mm"
+      ],
+      "images": [
+        "https://urmpvtwmjsdptvhuains.supabase.co/storage/v1/object/public/product-images/imports/v1/17146ed4-259c-43e2-aeee-ae17d141b9f5/1/edd6d9e6a9ac9b109a367b4b9157f665413a43e722d3980654bd601e9a8ae8b9.webp",
+        "https://urmpvtwmjsdptvhuains.supabase.co/storage/v1/object/public/product-images/imports/v1/17146ed4-259c-43e2-aeee-ae17d141b9f5/1/7a3d24b581f7dc220a675a6f42b24efee8356e7491de0f79a9e1010765366478.webp",
+        "https://urmpvtwmjsdptvhuains.supabase.co/storage/v1/object/public/product-images/imports/v1/17146ed4-259c-43e2-aeee-ae17d141b9f5/1/92d6cdd7fea1bc9df164757568450fa1869f15d6342ac3547d8d8cee9d1a06f2.webp",
+        "https://urmpvtwmjsdptvhuains.supabase.co/storage/v1/object/public/product-images/imports/v1/17146ed4-259c-43e2-aeee-ae17d141b9f5/1/57030903d4ad71caf401e6f1ae4fc5909eb40d2855afbd1de88d0d74702a6d03.webp",
+        "https://urmpvtwmjsdptvhuains.supabase.co/storage/v1/object/public/product-images/imports/v1/17146ed4-259c-43e2-aeee-ae17d141b9f5/1/8090b67bcf8cd4b6a45584ae92c791cd2cf3ed31952865708a5309113f2e36c9.webp",
+        "https://urmpvtwmjsdptvhuains.supabase.co/storage/v1/object/public/product-images/imports/v1/17146ed4-259c-43e2-aeee-ae17d141b9f5/1/934f36c31296c1a6416bc0f65a055dd882053ca39aa4ce03a44ddc52d42065ea.webp"
+      ],
+      "warranty": "",
+      "specifications": [
+        {
+          "group": "Tổng quan",
+          "rows": [
+            {
+              "label": "Khối lượng giặt",
+              "value": "12 kg"
+            },
+            {
+              "label": "Kiểu cửa",
+              "value": "Cửa trước"
+            },
+            {
+              "label": "Kiểu lồng giặt",
+              "value": "Lồng ngang"
+            }
+          ]
+        },
+        {
+          "group": "Giặt và sấy",
+          "rows": [
+            {
+              "label": "Động cơ",
+              "value": "Truyền động trực tiếp Inverter Direct Drive"
+            },
+            {
+              "label": "Inverter",
+              "value": "Inverter"
+            },
+            {
+              "label": "Tốc độ vắt",
+              "value": "Tối đa 1400 vòng/phút"
+            },
+            {
+              "label": "Chương trình giặt",
+              "value": "AI Wash, vải bông, vải bông+, đồ hỗn hợp, giặt nhẹ, đồ len, đồ thể thao, đồ trải giường, giặt nhanh 14 phút, chăm sóc dị ứng, chu trình tải về"
+            },
+            {
+              "label": "Công nghệ giặt",
+              "value": "AI DD, AI Wash, 6 Motion DD, hơi nước, LoadSense"
+            }
+          ]
+        },
+        {
+          "group": "Điện năng và tiết kiệm năng lượng",
+          "rows": [
+            {
+              "label": "Điện năng tiêu thụ",
+              "value": "14,6 Wh/kg"
+            }
+          ]
+        },
+        {
+          "group": "Thông tin lắp đặt",
+          "rows": [
+            {
+              "label": "Kích thước",
+              "value": "600 mm × 850 mm × 565 mm (rộng × cao × sâu thân); sâu tới cửa 620 mm; mở 90° cần 1100 mm"
+            },
+            {
+              "label": "Khối lượng",
+              "value": "68 kg"
+            }
+          ]
+        },
+        {
+          "group": "Tiện ích",
+          "rows": [
+            {
+              "label": "Tiện ích",
+              "value": "LG ThinQ qua Wi-Fi, theo dõi năng lượng, khởi động từ xa, chẩn đoán thông minh, khóa trẻ em, đèn trong lồng, hẹn giờ 3–19 giờ, tự khởi động lại"
+            }
+          ]
+        }
+      ],
+      "isActive": true,
+      "stockStatus": "",
+      "updatedAt": "2026-12-30T17:36:21.811498+00:00",
+      "seoTitle": "Máy giặt LG 12 kg FX1412N5G - Anh Minh Store"
+    },
+    {
+      "id": "lg-ltd37blm-374-lit",
+      "fullName": "Tủ lạnh LG 374 lít LTD37BLM",
+      "brand": "LG",
+      "model": "LTD37BLM",
+      "size": "374 lít",
+      "type": "Tủ lạnh",
+      "condition": "Hàng mới",
+      "conditionType": "new",
+      "category": "san-pham-gia-dinh",
+      "subcategory": "tu-lanh",
+      "price": "9.899.000",
+      "priceValue": 9899000,
+      "priceStatus": "valid",
+      "oldPrice": "11.090.000",
+      "price_reference": {
+        "kind": "list",
+        "checked": "2026-12-31"
+      },
+      "description": "Tủ lạnh LG Inverter 374 lít LTD37BLM. Rót nước ngay tại mặt cửa.",
+      "features": [
+        "Ngăn đông trên, 2 cửa, dung tích sử dụng 374 lít",
+        "Multi Air Flow, LINEARCooling, DoorCooling+",
+        "Lấy nước bên ngoài, DoorCooling+",
+        "Smart Inverter",
+        "Bộ lọc than hoạt tính"
+      ],
+      "images": [
+        "https://urmpvtwmjsdptvhuains.supabase.co/storage/v1/object/public/product-images/imports/v1/62e1e8d3-6769-46af-b13e-874eab4bbbed/1/afe19dd691b4854223f4f8e592c7e73ea128444fdc4a4392309983cd0241446f.webp",
+        "https://urmpvtwmjsdptvhuains.supabase.co/storage/v1/object/public/product-images/imports/v1/62e1e8d3-6769-46af-b13e-874eab4bbbed/1/21ac2d1168b07825a69ab9d47029338a4db0d0993ff553115140431f31a2474b.webp",
+        "https://urmpvtwmjsdptvhuains.supabase.co/storage/v1/object/public/product-images/imports/v1/62e1e8d3-6769-46af-b13e-874eab4bbbed/1/15ad1dea043995fcbd48d17558bd9176960e5fe21558c0828e6e8cf5f617e59b.webp",
+        "https://urmpvtwmjsdptvhuains.supabase.co/storage/v1/object/public/product-images/imports/v1/62e1e8d3-6769-46af-b13e-874eab4bbbed/1/e75a3da5f3fb1dea803c30ee6a611675781bb18ebe662c83cb381bc60948f384.webp",
+        "https://urmpvtwmjsdptvhuains.supabase.co/storage/v1/object/public/product-images/imports/v1/62e1e8d3-6769-46af-b13e-874eab4bbbed/1/cf0ed8243e38bf6962e0328eca5d92b57bc2cd7fccd3638549ad2b920e392f3c.webp"
+      ],
+      "warranty": "",
+      "specifications": [
+        {
+          "group": "Tổng quan",
+          "rows": [
+            {
+              "label": "Dung tích tổng",
+              "value": "410 lít"
+            },
+            {
+              "label": "Dung tích sử dụng",
+              "value": "374 lít"
+            },
+            {
+              "label": "Kiểu tủ",
+              "value": "Ngăn đông trên"
+            },
+            {
+              "label": "Số cửa",
+              "value": "2 cửa"
+            }
+          ]
+        },
+        {
+          "group": "Làm lạnh và bảo quản",
+          "rows": [
+            {
+              "label": "Inverter",
+              "value": "Smart Inverter"
+            },
+            {
+              "label": "Công nghệ làm lạnh",
+              "value": "Multi Air Flow, LINEARCooling, DoorCooling+"
+            },
+            {
+              "label": "Khử mùi",
+              "value": "Bộ lọc than hoạt tính"
+            }
+          ]
+        },
+        {
+          "group": "Thông tin lắp đặt",
+          "rows": [
+            {
+              "label": "Kích thước",
+              "value": "Rộng × sâu × cao: 700 × 680 × 1720 mm"
+            },
+            {
+              "label": "Khối lượng",
+              "value": "64 kg"
+            }
+          ]
+        },
+        {
+          "group": "Tiện ích",
+          "rows": [
+            {
+              "label": "Tiện ích",
+              "value": "Lấy nước bên ngoài, DoorCooling+"
+            }
+          ]
+        }
+      ],
+      "isActive": true,
+      "stockStatus": "",
+      "updatedAt": "2026-12-30T18:50:53.08168+00:00",
+      "seoTitle": "Tủ lạnh LG 374 lít LTD37BLM - Anh Minh Store"
+    },
+    {
+      "id": "lg-t21bg-217-lit",
+      "fullName": "Tủ lạnh LG 217 lít T21BG",
+      "brand": "LG",
+      "model": "T21BG",
+      "size": "217 lít",
+      "type": "Tủ lạnh",
+      "condition": "Hàng mới",
+      "conditionType": "new",
+      "category": "san-pham-gia-dinh",
+      "subcategory": "tu-lanh",
+      "price": "6.499.000",
+      "priceValue": 6499000,
+      "priceStatus": "valid",
+      "oldPrice": "7.190.000",
+      "price_reference": {
+        "kind": "list",
+        "checked": "2026-12-31"
+      },
+      "description": "Tủ lạnh LG Inverter 217 lít T21BG. Gọn bề ngang, dễ chia đồ tươi và đồ đông.",
+      "features": [
+        "Ngăn đông trên, 2 cửa, dung tích sử dụng 217 lít",
+        "Multi Air Flow, LINEARCooling",
+        "Fresh Zone, khay đá di động, cảnh báo cửa mở",
+        "Smart Inverter",
+        "Bộ lọc than hoạt tính"
+      ],
+      "images": [
+        "https://urmpvtwmjsdptvhuains.supabase.co/storage/v1/object/public/product-images/imports/v1/41d110f8-d99b-420e-92f2-c1d5aaaa4362/1/a5888b205ccc484be63d5d2987da1d526850e8e5a34831508e52e3954038edaa.webp",
+        "https://urmpvtwmjsdptvhuains.supabase.co/storage/v1/object/public/product-images/imports/v1/41d110f8-d99b-420e-92f2-c1d5aaaa4362/1/e59dc0a6efe3a00671fa7d363cbae80a711f412fd97a8695a1029521e9c3915c.webp"
+      ],
+      "warranty": "",
+      "specifications": [
+        {
+          "group": "Tổng quan",
+          "rows": [
+            {
+              "label": "Dung tích tổng",
+              "value": "235 lít"
+            },
+            {
+              "label": "Dung tích sử dụng",
+              "value": "217 lít"
+            },
+            {
+              "label": "Kiểu tủ",
+              "value": "Ngăn đông trên"
+            },
+            {
+              "label": "Số cửa",
+              "value": "2 cửa"
+            }
+          ]
+        },
+        {
+          "group": "Làm lạnh và bảo quản",
+          "rows": [
+            {
+              "label": "Inverter",
+              "value": "Smart Inverter"
+            },
+            {
+              "label": "Công nghệ làm lạnh",
+              "value": "Multi Air Flow, LINEARCooling"
+            },
+            {
+              "label": "Khử mùi",
+              "value": "Bộ lọc than hoạt tính"
+            }
+          ]
+        },
+        {
+          "group": "Điện năng và tiết kiệm năng lượng",
+          "rows": [
+            {
+              "label": "Điện năng tiêu thụ",
+              "value": "335 kWh/năm"
+            }
+          ]
+        },
+        {
+          "group": "Thông tin lắp đặt",
+          "rows": [
+            {
+              "label": "Kích thước",
+              "value": "Rộng × sâu × cao: 555 × 637 × 1445 mm"
+            },
+            {
+              "label": "Khối lượng",
+              "value": "43 kg"
+            }
+          ]
+        },
+        {
+          "group": "Tiện ích",
+          "rows": [
+            {
+              "label": "Tiện ích",
+              "value": "Fresh Zone, khay đá di động, cảnh báo cửa mở"
+            }
+          ]
+        }
+      ],
+      "isActive": true,
+      "stockStatus": "",
+      "updatedAt": "2026-12-30T18:50:24.619304+00:00",
+      "seoTitle": "Tủ lạnh LG 217 lít T21BG - Anh Minh Store"
+    },
+    {
+      "id": "lg-t26bg-266-lit",
+      "fullName": "Tủ lạnh LG 266 lít T26BG",
+      "brand": "LG",
+      "model": "T26BG",
+      "size": "266 lít",
+      "type": "Tủ lạnh",
+      "condition": "Hàng mới",
+      "conditionType": "new",
+      "category": "san-pham-gia-dinh",
+      "subcategory": "tu-lanh",
+      "price": "7.199.000",
+      "priceValue": 7199000,
+      "priceStatus": "valid",
+      "oldPrice": "7.990.000",
+      "price_reference": {
+        "kind": "list",
+        "checked": "2026-12-31"
+      },
+      "description": "Tủ lạnh LG Inverter 266 lít T26BG. Khoang mát lớn cho thói quen nấu ăn tại nhà.",
+      "features": [
+        "Ngăn đông trên, 2 cửa, dung tích sử dụng 266 lít",
+        "Multi Air Flow, LINEARCooling",
+        "Làm đông nhanh, khay đá di động, cảnh báo cửa mở",
+        "Smart Inverter",
+        "Bộ lọc than hoạt tính"
+      ],
+      "images": [
+        "https://urmpvtwmjsdptvhuains.supabase.co/storage/v1/object/public/product-images/imports/v1/523e07f5-eadc-4345-af9e-a135bbed96dd/1/091c69b3d80cd469225b237a17ac6035a10521fbb3f69ad1f1eafcb13d743b97.webp",
+        "https://urmpvtwmjsdptvhuains.supabase.co/storage/v1/object/public/product-images/imports/v1/523e07f5-eadc-4345-af9e-a135bbed96dd/1/f77bf0a5956f8593aa82b90f4d14661d87ab6e4e167e725cc0cedb9a50bccdf1.webp",
+        "https://urmpvtwmjsdptvhuains.supabase.co/storage/v1/object/public/product-images/imports/v1/523e07f5-eadc-4345-af9e-a135bbed96dd/1/17625ac78928ef5691347824468b5a217a9c1c0010ac54cd554597923314ccc9.webp"
+      ],
+      "warranty": "",
+      "specifications": [
+        {
+          "group": "Tổng quan",
+          "rows": [
+            {
+              "label": "Dung tích tổng",
+              "value": "287 lít"
+            },
+            {
+              "label": "Dung tích sử dụng",
+              "value": "266 lít"
+            },
+            {
+              "label": "Kiểu tủ",
+              "value": "Ngăn đông trên"
+            },
+            {
+              "label": "Số cửa",
+              "value": "2 cửa"
+            }
+          ]
+        },
+        {
+          "group": "Làm lạnh và bảo quản",
+          "rows": [
+            {
+              "label": "Inverter",
+              "value": "Smart Inverter"
+            },
+            {
+              "label": "Công nghệ làm lạnh",
+              "value": "Multi Air Flow, LINEARCooling"
+            },
+            {
+              "label": "Khử mùi",
+              "value": "Bộ lọc than hoạt tính"
+            }
+          ]
+        },
+        {
+          "group": "Điện năng và tiết kiệm năng lượng",
+          "rows": [
+            {
+              "label": "Điện năng tiêu thụ",
+              "value": "355 kWh/năm"
+            }
+          ]
+        },
+        {
+          "group": "Thông tin lắp đặt",
+          "rows": [
+            {
+              "label": "Kích thước",
+              "value": "Rộng × sâu × cao: 555 × 637 × 1680 mm"
+            },
+            {
+              "label": "Khối lượng",
+              "value": "48 kg"
+            }
+          ]
+        },
+        {
+          "group": "Tiện ích",
+          "rows": [
+            {
+              "label": "Tiện ích",
+              "value": "Làm đông nhanh, khay đá di động, cảnh báo cửa mở"
+            }
+          ]
+        }
+      ],
+      "isActive": true,
+      "stockStatus": "",
+      "updatedAt": "2026-12-30T18:50:31.143905+00:00",
+      "seoTitle": "Tủ lạnh LG 266 lít T26BG - Anh Minh Store"
+    },
+    {
+      "id": "lg-tx2312dt3o-12-kg",
+      "fullName": "Máy giặt LG 12 kg TX2312DT3O",
+      "brand": "LG",
+      "model": "TX2312DT3O",
+      "size": "12 kg",
+      "type": "Máy giặt",
+      "condition": "Hàng mới",
+      "conditionType": "new",
+      "category": "san-pham-gia-dinh",
+      "subcategory": "may-giat",
+      "price": "7.799.000",
+      "priceValue": 7799000,
+      "priceStatus": "valid",
+      "oldPrice": "8.690.000",
+      "price_reference": {
+        "kind": "list",
+        "checked": "2026-12-31"
+      },
+      "description": "Máy giặt LG TX2312DT3O cửa trên 12 kg. AI DD, 6 Motion.",
+      "features": [
+        "Cửa trên, lồng đứng, tải giặt 12 kg",
+        "Truyền động trực tiếp Inverter Direct Drive",
+        "AI DD, 6 Motion",
+        "EasyUnload, bộ lọc xơ vải, vệ sinh lồng giặt, LG ThinQ",
+        "590 mm × 1043 mm × 645 mm (rộng × cao × sâu)"
+      ],
+      "images": [
+        "https://urmpvtwmjsdptvhuains.supabase.co/storage/v1/object/public/product-images/imports/v1/993ee8b4-273c-4ed8-8778-2069f2cad792/1/5ce6923a4c42bc3e60fa97db5d16563aa8a73b28e5cec1e222f55b549f25d568.webp"
+      ],
+      "warranty": "",
+      "specifications": [
+        {
+          "group": "Tổng quan",
+          "rows": [
+            {
+              "label": "Khối lượng giặt",
+              "value": "12 kg"
+            },
+            {
+              "label": "Kiểu cửa",
+              "value": "Cửa trên"
+            },
+            {
+              "label": "Kiểu lồng giặt",
+              "value": "Lồng đứng"
+            }
+          ]
+        },
+        {
+          "group": "Giặt và sấy",
+          "rows": [
+            {
+              "label": "Động cơ",
+              "value": "Truyền động trực tiếp Inverter Direct Drive"
+            },
+            {
+              "label": "Inverter",
+              "value": "Inverter"
+            },
+            {
+              "label": "Tốc độ vắt",
+              "value": "740 vòng/phút"
+            },
+            {
+              "label": "Chương trình giặt",
+              "value": "Giặt AI, giặt nhanh, vệ sinh lồng giặt"
+            },
+            {
+              "label": "Công nghệ giặt",
+              "value": "AI DD, 6 Motion"
+            }
+          ]
+        },
+        {
+          "group": "Thông tin lắp đặt",
+          "rows": [
+            {
+              "label": "Kích thước",
+              "value": "590 mm × 1043 mm × 645 mm (rộng × cao × sâu)"
+            },
+            {
+              "label": "Khối lượng",
+              "value": "40 kg"
+            }
+          ]
+        },
+        {
+          "group": "Tiện ích",
+          "rows": [
+            {
+              "label": "Tiện ích",
+              "value": "EasyUnload, bộ lọc xơ vải, vệ sinh lồng giặt, LG ThinQ"
+            }
+          ]
+        }
+      ],
+      "isActive": true,
+      "stockStatus": "",
+      "updatedAt": "2026-12-30T17:36:21.811498+00:00",
+      "seoTitle": "Máy giặt LG 12 kg TX2312DT3O - Anh Minh Store"
+    },
+    {
+      "id": "lg-tx2516dt3o-16-kg",
+      "fullName": "Máy giặt LG 16 kg TX2516DT3O",
+      "brand": "LG",
+      "model": "TX2516DT3O",
+      "size": "16 kg",
+      "type": "Máy giặt",
+      "condition": "Hàng mới",
+      "conditionType": "new",
+      "category": "san-pham-gia-dinh",
+      "subcategory": "may-giat",
+      "price": "9.999.000",
+      "priceValue": 9999000,
+      "priceStatus": "valid",
+      "oldPrice": "11.390.000",
+      "price_reference": {
+        "kind": "list",
+        "checked": "2026-12-31"
+      },
+      "description": "Máy giặt LG TX2516DT3O cửa trên 16 kg. AI DD, 6 Motion DD, TurboWash, JetSpray, TurboDrum.",
+      "features": [
+        "Cửa trên, lồng đứng, tải giặt 16 kg",
+        "Truyền động trực tiếp Inverter Direct Drive",
+        "AI DD, 6 Motion DD, TurboWash, JetSpray, TurboDrum",
+        "LG ThinQ qua Wi-Fi, theo dõi năng lượng, khởi động từ xa, chẩn đoán thông minh, khóa trẻ em, nắp đóng nhẹ, 10 mức nước, lọc xơ vải, hẹn giờ 3–19 giờ",
+        "651 mm × 1060 mm × 680 mm (rộng × cao × sâu); cao 1380 mm khi mở nắp"
+      ],
+      "images": [
+        "https://urmpvtwmjsdptvhuains.supabase.co/storage/v1/object/public/product-images/imports/v1/1926bb40-a085-4e3d-933c-db478ecd67a3/1/1b3afeac5aebe995596738a263ade4b71215672eca3eff9ea110c47510dec69f.webp",
+        "https://urmpvtwmjsdptvhuains.supabase.co/storage/v1/object/public/product-images/imports/v1/1926bb40-a085-4e3d-933c-db478ecd67a3/1/ceb2b15d95e24249b119eb66247d1a37f7087f92fa6f4bffe259bbb82c1b7158.webp",
+        "https://urmpvtwmjsdptvhuains.supabase.co/storage/v1/object/public/product-images/imports/v1/1926bb40-a085-4e3d-933c-db478ecd67a3/1/4b474fc91f8e6f56afe0559fa873f1a1a55dc80e4a572ae868a987e9dc86f333.webp",
+        "https://urmpvtwmjsdptvhuains.supabase.co/storage/v1/object/public/product-images/imports/v1/1926bb40-a085-4e3d-933c-db478ecd67a3/1/5a40fdde891f88c62a3216cb18dd5559b98aea561d8ae3cbe30ce256b968fed0.webp",
+        "https://urmpvtwmjsdptvhuains.supabase.co/storage/v1/object/public/product-images/imports/v1/1926bb40-a085-4e3d-933c-db478ecd67a3/1/496c34a541ec63825712b3ad11d1d293cd1508350f420a260f4a3c8dced6e6f2.webp"
+      ],
+      "warranty": "",
+      "specifications": [
+        {
+          "group": "Tổng quan",
+          "rows": [
+            {
+              "label": "Khối lượng giặt",
+              "value": "16 kg"
+            },
+            {
+              "label": "Kiểu cửa",
+              "value": "Cửa trên"
+            },
+            {
+              "label": "Kiểu lồng giặt",
+              "value": "Lồng đứng"
+            }
+          ]
+        },
+        {
+          "group": "Giặt và sấy",
+          "rows": [
+            {
+              "label": "Động cơ",
+              "value": "Truyền động trực tiếp Inverter Direct Drive"
+            },
+            {
+              "label": "Inverter",
+              "value": "Inverter"
+            },
+            {
+              "label": "Tốc độ vắt",
+              "value": "740 vòng/phút"
+            },
+            {
+              "label": "Chương trình giặt",
+              "value": "Giặt tự động, sợi tinh xảo, chu trình tải về, đồ trải giường, thông thường, giặt sơ + thông thường, giặt nhanh, giũ + vắt"
+            },
+            {
+              "label": "Công nghệ giặt",
+              "value": "AI DD, 6 Motion DD, TurboWash, JetSpray, TurboDrum"
+            }
+          ]
+        },
+        {
+          "group": "Thông tin lắp đặt",
+          "rows": [
+            {
+              "label": "Kích thước",
+              "value": "651 mm × 1060 mm × 680 mm (rộng × cao × sâu); cao 1380 mm khi mở nắp"
+            },
+            {
+              "label": "Khối lượng",
+              "value": "46 kg"
+            }
+          ]
+        },
+        {
+          "group": "Tiện ích",
+          "rows": [
+            {
+              "label": "Tiện ích",
+              "value": "LG ThinQ qua Wi-Fi, theo dõi năng lượng, khởi động từ xa, chẩn đoán thông minh, khóa trẻ em, nắp đóng nhẹ, 10 mức nước, lọc xơ vải, hẹn giờ 3–19 giờ"
+            }
+          ]
+        }
+      ],
+      "isActive": true,
+      "stockStatus": "",
+      "updatedAt": "2026-12-30T17:36:21.811498+00:00",
+      "seoTitle": "Máy giặt LG 16 kg TX2516DT3O - Anh Minh Store"
     },
     {
       "id": "samsung-49q65rak-49-inch",
@@ -9136,7 +11365,11 @@
       "price": "24.500.000",
       "priceValue": 24500000,
       "priceStatus": "valid",
-      "oldPrice": "",
+      "oldPrice": "28.890.000",
+      "price_reference": {
+        "kind": "list",
+        "checked": "2026-12-31"
+      },
       "description": "Tivi Samsung QA75QN70F thuộc dòng Smart Tivi Neo QLED 4K 75 inch, mang đến trải nghiệm giải trí ấn tượng với công nghệ đèn nền Mini LED cho độ sáng cao và độ tương phản vượt trội. Kết hợp bộ xử lý thông minh cùng hệ điều hành Tizen, sản phẩm tái hiện hình ảnh sắc nét, màu sắc sống động và đáp ứng tốt nhu cầu xem phim, thể thao hay chơi game trong không gian hiện đại.",
       "features": [
         "- SmartThings còn hỗ trợ Universal Gestures để điều khiển TV bằng đồng hồ Galaxy Watch (từ Galaxy Watch 4 hoặc Wear OS 5 trở lên) – chỉ cần giơ tay lên, xoay cổ tay hoặc chạm nhẹ là bạn có thể chuyển kênh, tăng giảm âm lượng mà không cần remote.",
@@ -9327,7 +11560,7 @@
       ],
       "isActive": true,
       "stockStatus": "",
-      "updatedAt": "2026-08-28T03:12:41.118662+00:00",
+      "updatedAt": "2026-12-30T17:36:21.811498+00:00",
       "seoTitle": "Samsung QA75QN70F 75 inch - Anh Minh Store"
     },
     {
@@ -11492,6 +13725,411 @@
       "stockStatus": "",
       "updatedAt": "2026-07-04T04:45:26.142175+00:00",
       "seoTitle": "Samsung UA85BU8000 85 inch - Anh Minh Store"
+    },
+    {
+      "id": "sharp-sj-x198v-dg-181-lit",
+      "fullName": "Tủ lạnh Sharp 181 lít SJ-X198V-DG",
+      "brand": "Sharp",
+      "model": "SJ-X198V-DG",
+      "size": "181 lít",
+      "type": "Tủ lạnh",
+      "condition": "Hàng mới",
+      "conditionType": "new",
+      "category": "san-pham-gia-dinh",
+      "subcategory": "tu-lanh",
+      "price": "5.599.000",
+      "priceValue": 5599000,
+      "priceStatus": "valid",
+      "oldPrice": "6.190.000",
+      "price_reference": {
+        "kind": "list",
+        "checked": "2026-12-31"
+      },
+      "description": "Tủ lạnh Sharp Inverter 181 lít SJ-X198V-DG, kiểu ngăn đông trên, 2 cửa. Mặt tủ tối màu, ngăn đá vừa tầm với.",
+      "features": [
+        "Ngăn đông trên, 2 cửa, dung tích sử dụng 181 lít",
+        "Làm lạnh đa chiều",
+        "Khay đá di động, đèn LED, ngăn chai lọ",
+        "Khay kính chịu lực",
+        "Inverter"
+      ],
+      "images": [
+        "https://urmpvtwmjsdptvhuains.supabase.co/storage/v1/object/public/product-images/imports/v1/a2ddaf06-7fb7-4417-b1a2-743c66a0fcb7/1/45cb39b300433f2da27f1f8990a8d107c10df989e539f4749b88879b52131f38.webp",
+        "https://urmpvtwmjsdptvhuains.supabase.co/storage/v1/object/public/product-images/imports/v1/a2ddaf06-7fb7-4417-b1a2-743c66a0fcb7/1/b0fd14aeaf465ad5760155b3ae77e4a0d661c1e1217f5f0b593bf3aad7a41a3a.webp",
+        "https://urmpvtwmjsdptvhuains.supabase.co/storage/v1/object/public/product-images/imports/v1/a2ddaf06-7fb7-4417-b1a2-743c66a0fcb7/1/a0673e08e14403fe3cd07ff4da7bb290a7299c92594f733f7adc6b9e6ca9ed31.webp",
+        "https://urmpvtwmjsdptvhuains.supabase.co/storage/v1/object/public/product-images/imports/v1/a2ddaf06-7fb7-4417-b1a2-743c66a0fcb7/1/757b0cd65e48844dff326f712862e0b305d009aa3a02b2e4f68d65d6b329861c.webp"
+      ],
+      "warranty": "",
+      "specifications": [
+        {
+          "group": "Tổng quan",
+          "rows": [
+            {
+              "label": "Dung tích tổng",
+              "value": "198 lít"
+            },
+            {
+              "label": "Dung tích sử dụng",
+              "value": "181 lít"
+            },
+            {
+              "label": "Kiểu tủ",
+              "value": "Ngăn đông trên"
+            },
+            {
+              "label": "Số cửa",
+              "value": "2 cửa"
+            }
+          ]
+        },
+        {
+          "group": "Làm lạnh và bảo quản",
+          "rows": [
+            {
+              "label": "Inverter",
+              "value": "Inverter"
+            },
+            {
+              "label": "Công nghệ làm lạnh",
+              "value": "Làm lạnh đa chiều"
+            },
+            {
+              "label": "Khử mùi",
+              "value": "Bộ lọc than hoạt tính Nano Ag+"
+            }
+          ]
+        },
+        {
+          "group": "Điện năng và tiết kiệm năng lượng",
+          "rows": [
+            {
+              "label": "Điện năng tiêu thụ",
+              "value": "249 kWh/năm"
+            }
+          ]
+        },
+        {
+          "group": "Thông tin lắp đặt",
+          "rows": [
+            {
+              "label": "Kích thước",
+              "value": "Cao × rộng × sâu: 134 × 54,5 × 55,5 cm"
+            },
+            {
+              "label": "Khối lượng",
+              "value": "39 kg"
+            }
+          ]
+        },
+        {
+          "group": "Tiện ích",
+          "rows": [
+            {
+              "label": "Tiện ích",
+              "value": "Khay đá di động, ngăn chai lọ"
+            }
+          ]
+        }
+      ],
+      "isActive": true,
+      "stockStatus": "",
+      "updatedAt": "2026-12-30T18:52:01.886056+00:00",
+      "seoTitle": "Tủ lạnh Sharp 181 lít SJ-X198V-DG - Anh Minh Store"
+    },
+    {
+      "id": "sharp-sj-x198v-sl-181-lit",
+      "fullName": "Tủ lạnh Sharp 181 lít SJ-X198V-SL",
+      "brand": "Sharp",
+      "model": "SJ-X198V-SL",
+      "size": "181 lít",
+      "type": "Tủ lạnh",
+      "condition": "Hàng mới",
+      "conditionType": "new",
+      "category": "san-pham-gia-dinh",
+      "subcategory": "tu-lanh",
+      "price": "5.499.000",
+      "priceValue": 5499000,
+      "priceStatus": "valid",
+      "oldPrice": "6.090.000",
+      "price_reference": {
+        "kind": "list",
+        "checked": "2026-12-31"
+      },
+      "description": "Tủ lạnh Sharp Inverter 181 lít SJ-X198V-SL, kiểu ngăn đông trên, 2 cửa. Sắc bạc sáng cho gian bếp đầu tiên.",
+      "features": [
+        "Ngăn đông trên, 2 cửa, dung tích sử dụng 181 lít",
+        "Làm lạnh đa chiều",
+        "Khay đá di động, đèn LED, ngăn chai lọ",
+        "Khay kính chịu lực",
+        "Inverter"
+      ],
+      "images": [
+        "https://urmpvtwmjsdptvhuains.supabase.co/storage/v1/object/public/product-images/imports/v1/37acf51f-8f4f-4fe0-9a89-0b26b3ef5f10/1/13ebf81eb4df45ea7c32927e318a22652434b37e44216501d01c13487086fb5d.webp",
+        "https://urmpvtwmjsdptvhuains.supabase.co/storage/v1/object/public/product-images/imports/v1/37acf51f-8f4f-4fe0-9a89-0b26b3ef5f10/1/15075c91438800bfc08e6148d27eb7b057a2337c4fbeff85fe71f601bfbfe576.webp",
+        "https://urmpvtwmjsdptvhuains.supabase.co/storage/v1/object/public/product-images/imports/v1/37acf51f-8f4f-4fe0-9a89-0b26b3ef5f10/1/523795c47225ffb239f115d6aa3651f31f7ea5d41a105ee1f9a0390e1f341eb7.webp",
+        "https://urmpvtwmjsdptvhuains.supabase.co/storage/v1/object/public/product-images/imports/v1/37acf51f-8f4f-4fe0-9a89-0b26b3ef5f10/1/3a968bd1488c900ae06e0057f4636a892d499285f08c2175bff08a1482c5f88c.webp"
+      ],
+      "warranty": "",
+      "specifications": [
+        {
+          "group": "Tổng quan",
+          "rows": [
+            {
+              "label": "Dung tích tổng",
+              "value": "198 lít"
+            },
+            {
+              "label": "Dung tích sử dụng",
+              "value": "181 lít"
+            },
+            {
+              "label": "Kiểu tủ",
+              "value": "Ngăn đông trên"
+            },
+            {
+              "label": "Số cửa",
+              "value": "2 cửa"
+            }
+          ]
+        },
+        {
+          "group": "Làm lạnh và bảo quản",
+          "rows": [
+            {
+              "label": "Inverter",
+              "value": "Inverter"
+            },
+            {
+              "label": "Công nghệ làm lạnh",
+              "value": "Làm lạnh đa chiều"
+            },
+            {
+              "label": "Khử mùi",
+              "value": "Bộ lọc than hoạt tính Nano Ag+"
+            }
+          ]
+        },
+        {
+          "group": "Điện năng và tiết kiệm năng lượng",
+          "rows": [
+            {
+              "label": "Điện năng tiêu thụ",
+              "value": "249 kWh/năm"
+            }
+          ]
+        },
+        {
+          "group": "Thông tin lắp đặt",
+          "rows": [
+            {
+              "label": "Kích thước",
+              "value": "Cao × rộng × sâu: 134 × 54,5 × 55,5 cm"
+            },
+            {
+              "label": "Khối lượng",
+              "value": "39 kg"
+            }
+          ]
+        },
+        {
+          "group": "Tiện ích",
+          "rows": [
+            {
+              "label": "Tiện ích",
+              "value": "Khay đá di động, đèn LED, ngăn chai lọ"
+            }
+          ]
+        }
+      ],
+      "isActive": true,
+      "stockStatus": "",
+      "updatedAt": "2026-12-30T18:49:55.196118+00:00",
+      "seoTitle": "Tủ lạnh Sharp 181 lít SJ-X198V-SL - Anh Minh Store"
+    },
+    {
+      "id": "sharp-sj-x215v-dg-197-lit",
+      "fullName": "Tủ lạnh Sharp 197 lít SJ-X215V-DG",
+      "brand": "Sharp",
+      "model": "SJ-X215V-DG",
+      "size": "197 lít",
+      "type": "Tủ lạnh",
+      "condition": "Hàng mới",
+      "conditionType": "new",
+      "category": "san-pham-gia-dinh",
+      "subcategory": "tu-lanh",
+      "price": "5.899.000",
+      "priceValue": 5899000,
+      "priceStatus": "valid",
+      "oldPrice": "6.590.000",
+      "price_reference": {
+        "kind": "list",
+        "checked": "2026-12-31"
+      },
+      "description": "Tủ lạnh Sharp Inverter 197 lít SJ-X215V-DG, kiểu ngăn đông trên, 2 cửa. Hai vùng lưu trữ cho bữa ăn của gia đình nhỏ.",
+      "features": [
+        "Ngăn đông trên, 2 cửa, dung tích sử dụng 197 lít",
+        "Làm lạnh đa chiều",
+        "Ngăn giữ tươi linh hoạt, khay đá di động, đèn LED",
+        "Khay kính chịu lực",
+        "J-Tech Inverter"
+      ],
+      "images": [
+        "https://urmpvtwmjsdptvhuains.supabase.co/storage/v1/object/public/product-images/imports/v1/38318569-de24-4f94-b6db-2a40a3487350/1/14f73b83297912e882c5880e9d4d401e162a783640382f855253ef30997249e3.webp",
+        "https://urmpvtwmjsdptvhuains.supabase.co/storage/v1/object/public/product-images/imports/v1/38318569-de24-4f94-b6db-2a40a3487350/1/c9389846e10611c314318b9e6320aae12ea322f8a8b3e34ba0f43826585d219d.webp",
+        "https://urmpvtwmjsdptvhuains.supabase.co/storage/v1/object/public/product-images/imports/v1/38318569-de24-4f94-b6db-2a40a3487350/1/98cd85a24137a13ce3933bd80d3add6cac15dcad95a1e6c59ff493fcf24f9d8c.webp",
+        "https://urmpvtwmjsdptvhuains.supabase.co/storage/v1/object/public/product-images/imports/v1/38318569-de24-4f94-b6db-2a40a3487350/1/07c13ab5c572573fb77054e00adf7d4b36be830e18545097db46ef65ac56908c.webp"
+      ],
+      "warranty": "",
+      "specifications": [
+        {
+          "group": "Tổng quan",
+          "rows": [
+            {
+              "label": "Dung tích tổng",
+              "value": "215 lít"
+            },
+            {
+              "label": "Dung tích sử dụng",
+              "value": "197 lít"
+            },
+            {
+              "label": "Kiểu tủ",
+              "value": "Ngăn đông trên"
+            },
+            {
+              "label": "Số cửa",
+              "value": "2 cửa"
+            }
+          ]
+        },
+        {
+          "group": "Làm lạnh và bảo quản",
+          "rows": [
+            {
+              "label": "Inverter",
+              "value": "J-Tech Inverter"
+            },
+            {
+              "label": "Công nghệ làm lạnh",
+              "value": "Làm lạnh đa chiều"
+            },
+            {
+              "label": "Khử mùi",
+              "value": "Bộ lọc than hoạt tính Nano Ag+"
+            }
+          ]
+        },
+        {
+          "group": "Tiện ích",
+          "rows": [
+            {
+              "label": "Tiện ích",
+              "value": "Ngăn giữ tươi linh hoạt, khay đá di động"
+            }
+          ]
+        }
+      ],
+      "isActive": true,
+      "stockStatus": "",
+      "updatedAt": "2026-12-30T18:50:07.341902+00:00",
+      "seoTitle": "Tủ lạnh Sharp 197 lít SJ-X215V-DG - Anh Minh Store"
+    },
+    {
+      "id": "sharp-sj-x215v-sl-197-lit",
+      "fullName": "Tủ lạnh Sharp 197 lít SJ-X215V-SL",
+      "brand": "Sharp",
+      "model": "SJ-X215V-SL",
+      "size": "197 lít",
+      "type": "Tủ lạnh",
+      "condition": "Hàng mới",
+      "conditionType": "new",
+      "category": "san-pham-gia-dinh",
+      "subcategory": "tu-lanh",
+      "price": "5.799.000",
+      "priceValue": 5799000,
+      "priceStatus": "valid",
+      "oldPrice": "6.390.000",
+      "price_reference": {
+        "kind": "list",
+        "checked": "2026-12-31"
+      },
+      "description": "Tủ lạnh Sharp Inverter 197 lít SJ-X215V-SL, kiểu ngăn đông trên, 2 cửa. Một ngăn riêng cho rau lá và trái cây.",
+      "features": [
+        "Ngăn đông trên, 2 cửa, dung tích sử dụng 197 lít",
+        "Làm lạnh đa chiều",
+        "Ngăn giữ tươi cân bằng độ ẩm, đèn LED, khay đá di động",
+        "Khay kính chịu lực",
+        "Inverter"
+      ],
+      "images": [
+        "https://urmpvtwmjsdptvhuains.supabase.co/storage/v1/object/public/product-images/imports/v1/80bb77bb-78b8-451d-8dda-d76621011c7e/1/cc14e87a65eaf8c635f4cf258c1578f3b78381b6d943383ccc8790dc88b3f1eb.webp",
+        "https://urmpvtwmjsdptvhuains.supabase.co/storage/v1/object/public/product-images/imports/v1/80bb77bb-78b8-451d-8dda-d76621011c7e/1/0e79a2dd9c357a14d7947b28ad254be5341de012e9eb434d607c63864f35c1cb.webp",
+        "https://urmpvtwmjsdptvhuains.supabase.co/storage/v1/object/public/product-images/imports/v1/80bb77bb-78b8-451d-8dda-d76621011c7e/1/38b8ea457340c8aa07be95b86c6df917816c2bcadadeac7313bb036298b1c7cc.webp",
+        "https://urmpvtwmjsdptvhuains.supabase.co/storage/v1/object/public/product-images/imports/v1/80bb77bb-78b8-451d-8dda-d76621011c7e/1/1411434d0d19bd7fa02b9dfaa43f465ff96cb4c0f91838268e89eefa3e916be8.webp"
+      ],
+      "warranty": "",
+      "specifications": [
+        {
+          "group": "Tổng quan",
+          "rows": [
+            {
+              "label": "Dung tích tổng",
+              "value": "215 lít"
+            },
+            {
+              "label": "Dung tích sử dụng",
+              "value": "197 lít"
+            },
+            {
+              "label": "Kiểu tủ",
+              "value": "Ngăn đông trên"
+            },
+            {
+              "label": "Số cửa",
+              "value": "2 cửa"
+            }
+          ]
+        },
+        {
+          "group": "Làm lạnh và bảo quản",
+          "rows": [
+            {
+              "label": "Inverter",
+              "value": "Inverter"
+            },
+            {
+              "label": "Công nghệ làm lạnh",
+              "value": "Làm lạnh đa chiều"
+            },
+            {
+              "label": "Khử mùi",
+              "value": "Bộ lọc than hoạt tính Nano Ag+"
+            }
+          ]
+        },
+        {
+          "group": "Điện năng và tiết kiệm năng lượng",
+          "rows": [
+            {
+              "label": "Điện năng tiêu thụ",
+              "value": "294 kWh/năm"
+            }
+          ]
+        },
+        {
+          "group": "Tiện ích",
+          "rows": [
+            {
+              "label": "Tiện ích",
+              "value": "Ngăn giữ tươi cân bằng độ ẩm, đèn LED, khay đá di động"
+            }
+          ]
+        }
+      ],
+      "isActive": true,
+      "stockStatus": "",
+      "updatedAt": "2026-12-30T18:51:11.396665+00:00",
+      "seoTitle": "Tủ lạnh Sharp 197 lít SJ-X215V-SL - Anh Minh Store"
     },
     {
       "id": "sony-32w830k-32-inch",
@@ -19130,6 +21768,830 @@
       "stockStatus": "",
       "updatedAt": "2026-07-04T04:45:26.142175+00:00",
       "seoTitle": "Toshiba 75C350LP 75 inch - Anh Minh Store"
+    },
+    {
+      "id": "toshiba-aw-dm1100jvmk-10-kg",
+      "fullName": "Máy giặt Toshiba 10 kg AW-DM1100JV(MK)",
+      "brand": "Toshiba",
+      "model": "AW-DM1100JV(MK)",
+      "size": "10 kg",
+      "type": "Máy giặt",
+      "condition": "Hàng mới",
+      "conditionType": "new",
+      "category": "san-pham-gia-dinh",
+      "subcategory": "may-giat",
+      "price": "6.299.000",
+      "priceValue": 6299000,
+      "priceStatus": "valid",
+      "oldPrice": "6.990.000",
+      "price_reference": {
+        "kind": "list",
+        "checked": "2026-12-31"
+      },
+      "description": "Máy giặt Toshiba AW-DM1100JV(MK) cửa trên 10 kg dùng động cơ truyền động trực tiếp Origin Inverter, có 8 chương trình giặt và hẹn giờ hoàn tất.",
+      "features": [
+        "Cửa trên, lồng đứng, tải giặt 10 kg",
+        "Truyền động trực tiếp Origin Inverter",
+        "GreatWaves, Fuzzy Logic, I-Clean, lồng giặt ngôi sao pha lê",
+        "Khóa trẻ em, hẹn giờ hoàn tất, phục hồi chương trình dang dở, lọc xơ vải, chu trình tiêu chuẩn 59 phút",
+        "550 mm × 565 mm × 960 mm (rộng × sâu × cao)"
+      ],
+      "images": [
+        "https://urmpvtwmjsdptvhuains.supabase.co/storage/v1/object/public/product-images/imports/v1/923580f8-dc22-486f-8892-cdb436c1a1b8/1/93da458d27a8fda840ea72a06c8ddacb3376bbbab59ebdf27aea16f1441c73bf.webp"
+      ],
+      "warranty": "",
+      "specifications": [
+        {
+          "group": "Tổng quan",
+          "rows": [
+            {
+              "label": "Khối lượng giặt",
+              "value": "10 kg"
+            },
+            {
+              "label": "Kiểu cửa",
+              "value": "Cửa trên"
+            },
+            {
+              "label": "Kiểu lồng giặt",
+              "value": "Lồng đứng"
+            }
+          ]
+        },
+        {
+          "group": "Giặt và sấy",
+          "rows": [
+            {
+              "label": "Động cơ",
+              "value": "Truyền động trực tiếp Origin Inverter"
+            },
+            {
+              "label": "Inverter",
+              "value": "Origin Inverter"
+            },
+            {
+              "label": "Tốc độ vắt",
+              "value": "700 vòng/phút"
+            },
+            {
+              "label": "Chương trình giặt",
+              "value": "Giặt nhanh, vệ sinh lồng giặt, chăn mền, đồ dày, đồ mỏng, chương trình đã nhớ, đồ Jeans, tiêu chuẩn"
+            },
+            {
+              "label": "Công nghệ giặt",
+              "value": "GreatWaves, Fuzzy Logic, I-Clean, lồng giặt ngôi sao pha lê"
+            }
+          ]
+        },
+        {
+          "group": "Điện năng và tiết kiệm năng lượng",
+          "rows": [
+            {
+              "label": "Điện năng tiêu thụ",
+              "value": "2,46 Wh/kg"
+            }
+          ]
+        },
+        {
+          "group": "Thông tin lắp đặt",
+          "rows": [
+            {
+              "label": "Kích thước",
+              "value": "550 mm × 565 mm × 960 mm (rộng × sâu × cao)"
+            },
+            {
+              "label": "Khối lượng",
+              "value": "37 kg"
+            }
+          ]
+        },
+        {
+          "group": "Tiện ích",
+          "rows": [
+            {
+              "label": "Tiện ích",
+              "value": "Khóa trẻ em, hẹn giờ hoàn tất, phục hồi chương trình dang dở, lọc xơ vải, chu trình tiêu chuẩn 59 phút"
+            }
+          ]
+        }
+      ],
+      "isActive": true,
+      "stockStatus": "",
+      "updatedAt": "2026-12-30T17:36:21.811498+00:00",
+      "seoTitle": "Máy giặt Toshiba 10 kg AW-DM1100JV(MK) - Anh Minh Store"
+    },
+    {
+      "id": "toshiba-aw-dm1400lvmk-13-kg",
+      "fullName": "Máy giặt Toshiba 13 kg AW-DM1400LV(MK)",
+      "brand": "Toshiba",
+      "model": "AW-DM1400LV(MK)",
+      "size": "13 kg",
+      "type": "Máy giặt",
+      "condition": "Hàng mới",
+      "conditionType": "new",
+      "category": "san-pham-gia-dinh",
+      "subcategory": "may-giat",
+      "price": "7.499.000",
+      "priceValue": 7499000,
+      "priceStatus": "valid",
+      "oldPrice": "8.390.000",
+      "price_reference": {
+        "kind": "list",
+        "checked": "2026-12-31"
+      },
+      "description": "Máy giặt Toshiba AW-DM1400LV(MK) cửa trên 13 kg. GreatWaves.",
+      "features": [
+        "Cửa trên, lồng đứng, tải giặt 13 kg",
+        "Truyền động trực tiếp Origin Inverter",
+        "GreatWaves",
+        "Hẹn giờ",
+        "601 mm × 630 mm × 1020 mm (rộng × sâu × cao)"
+      ],
+      "images": [
+        "https://urmpvtwmjsdptvhuains.supabase.co/storage/v1/object/public/product-images/imports/v1/42f4239f-0211-4b5f-b71d-b5a2cad6b38a/1/42256c7d532a0ba5f6fd4e6a9173bffd124aa88e7fe8cf311086011e3c186562.webp",
+        "https://urmpvtwmjsdptvhuains.supabase.co/storage/v1/object/public/product-images/imports/v1/42f4239f-0211-4b5f-b71d-b5a2cad6b38a/1/2185b3042e7633058de7a4bba52e49c4f5725b89e9882844c0adff8a06105af8.webp",
+        "https://urmpvtwmjsdptvhuains.supabase.co/storage/v1/object/public/product-images/imports/v1/42f4239f-0211-4b5f-b71d-b5a2cad6b38a/1/04cd8181caf3742f67544198628d93c8e4cf5c04105a5c849dbf234a8d072d5f.webp",
+        "https://urmpvtwmjsdptvhuains.supabase.co/storage/v1/object/public/product-images/imports/v1/42f4239f-0211-4b5f-b71d-b5a2cad6b38a/1/3ad4bddc27898bb1ee9b4ed5096cbac3e1688cb0830c97c51415f2347219a182.webp"
+      ],
+      "warranty": "",
+      "specifications": [
+        {
+          "group": "Tổng quan",
+          "rows": [
+            {
+              "label": "Khối lượng giặt",
+              "value": "13 kg"
+            },
+            {
+              "label": "Kiểu cửa",
+              "value": "Cửa trên"
+            },
+            {
+              "label": "Kiểu lồng giặt",
+              "value": "Lồng đứng"
+            }
+          ]
+        },
+        {
+          "group": "Giặt và sấy",
+          "rows": [
+            {
+              "label": "Động cơ",
+              "value": "Truyền động trực tiếp Origin Inverter"
+            },
+            {
+              "label": "Inverter",
+              "value": "Origin Inverter"
+            },
+            {
+              "label": "Tốc độ vắt",
+              "value": "700 vòng/phút"
+            },
+            {
+              "label": "Chương trình giặt",
+              "value": "8 chương trình, gồm giặt nhanh"
+            },
+            {
+              "label": "Công nghệ giặt",
+              "value": "GreatWaves"
+            }
+          ]
+        },
+        {
+          "group": "Thông tin lắp đặt",
+          "rows": [
+            {
+              "label": "Kích thước",
+              "value": "601 mm × 630 mm × 1020 mm (rộng × sâu × cao)"
+            }
+          ]
+        },
+        {
+          "group": "Tiện ích",
+          "rows": [
+            {
+              "label": "Tiện ích",
+              "value": "Hẹn giờ"
+            }
+          ]
+        }
+      ],
+      "isActive": true,
+      "stockStatus": "",
+      "updatedAt": "2026-12-30T17:36:21.811498+00:00",
+      "seoTitle": "Máy giặt Toshiba 13 kg AW-DM1400LV(MK) - Anh Minh Store"
+    },
+    {
+      "id": "toshiba-aw-dun1800mvsg-17-kg",
+      "fullName": "Máy giặt Toshiba 17 kg AW-DUN1800MV(SG)",
+      "brand": "Toshiba",
+      "model": "AW-DUN1800MV(SG)",
+      "size": "17 kg",
+      "type": "Máy giặt",
+      "condition": "Hàng mới",
+      "conditionType": "new",
+      "category": "san-pham-gia-dinh",
+      "subcategory": "may-giat",
+      "price": "9.499.000",
+      "priceValue": 9499000,
+      "priceStatus": "valid",
+      "oldPrice": "10.790.000",
+      "price_reference": {
+        "kind": "list",
+        "checked": "2026-12-31"
+      },
+      "description": "Máy giặt Toshiba AW-DUN1800MV(SG) cửa trên 17 kg. GreatWaves, siêu bọt khí Nano, 3 thác nước kết hợp 3 luồng nước, lồng giặt ngôi sao pha lê.",
+      "features": [
+        "Cửa trên, lồng đứng, tải giặt 17 kg",
+        "Truyền động trực tiếp Origin Inverter",
+        "GreatWaves, siêu bọt khí Nano, 3 thác nước kết hợp 3 luồng nước, lồng giặt ngôi sao pha lê",
+        "Khóa trẻ em, tự khởi động lại, hẹn giờ, 8 mức nước, nắp trợ lực, ngăn bột giặt và nước xả",
+        "640 mm × 677 mm × 1025 mm (rộng × sâu × cao)"
+      ],
+      "images": [
+        "https://urmpvtwmjsdptvhuains.supabase.co/storage/v1/object/public/product-images/imports/v1/91079303-8c17-4cc7-9801-f8f1ee3dd4ef/1/ce44f426e44cb345c421cf4bd9af6f6c26df548f263f6b793a3febf0df937c32.webp",
+        "https://urmpvtwmjsdptvhuains.supabase.co/storage/v1/object/public/product-images/imports/v1/91079303-8c17-4cc7-9801-f8f1ee3dd4ef/1/64dfaccd3720fed5a3bfa903cdef8d2b611b28debf7d56e23f151c6092b35585.webp",
+        "https://urmpvtwmjsdptvhuains.supabase.co/storage/v1/object/public/product-images/imports/v1/91079303-8c17-4cc7-9801-f8f1ee3dd4ef/1/d255b4c0e64463b99f47eda4f8066bfaaa538dc053ef891f4a13603eabb07ef8.webp",
+        "https://urmpvtwmjsdptvhuains.supabase.co/storage/v1/object/public/product-images/imports/v1/91079303-8c17-4cc7-9801-f8f1ee3dd4ef/1/9ef7ff5af08f84fdf1591e8a71e2e11c0eb8932de1119745f9ed1b32f3b3c324.webp",
+        "https://urmpvtwmjsdptvhuains.supabase.co/storage/v1/object/public/product-images/imports/v1/91079303-8c17-4cc7-9801-f8f1ee3dd4ef/1/26a9001003c498fb42115a6a2bae933023f69d2652c8fe4fc8cb12138118c11c.webp"
+      ],
+      "warranty": "",
+      "specifications": [
+        {
+          "group": "Tổng quan",
+          "rows": [
+            {
+              "label": "Khối lượng giặt",
+              "value": "17 kg"
+            },
+            {
+              "label": "Kiểu cửa",
+              "value": "Cửa trên"
+            },
+            {
+              "label": "Kiểu lồng giặt",
+              "value": "Lồng đứng"
+            }
+          ]
+        },
+        {
+          "group": "Giặt và sấy",
+          "rows": [
+            {
+              "label": "Động cơ",
+              "value": "Truyền động trực tiếp Origin Inverter"
+            },
+            {
+              "label": "Inverter",
+              "value": "Origin Inverter"
+            },
+            {
+              "label": "Chương trình giặt",
+              "value": "Giặt nhanh, vệ sinh lồng giặt, chăn mền, đồ dày, đồ mỏng, chương trình đã nhớ, đồ Jeans, giặt thường"
+            },
+            {
+              "label": "Công nghệ giặt",
+              "value": "GreatWaves, siêu bọt khí Nano, 3 thác nước kết hợp 3 luồng nước, lồng giặt ngôi sao pha lê"
+            }
+          ]
+        },
+        {
+          "group": "Thông tin lắp đặt",
+          "rows": [
+            {
+              "label": "Kích thước",
+              "value": "640 mm × 677 mm × 1025 mm (rộng × sâu × cao)"
+            },
+            {
+              "label": "Khối lượng",
+              "value": "54 kg"
+            }
+          ]
+        },
+        {
+          "group": "Tiện ích",
+          "rows": [
+            {
+              "label": "Tiện ích",
+              "value": "Khóa trẻ em, tự khởi động lại, hẹn giờ, 8 mức nước, nắp trợ lực, ngăn bột giặt và nước xả"
+            }
+          ]
+        }
+      ],
+      "isActive": true,
+      "stockStatus": "",
+      "updatedAt": "2026-12-30T17:36:21.811498+00:00",
+      "seoTitle": "Máy giặt Toshiba 17 kg AW-DUN1800MV(SG) - Anh Minh Store"
+    },
+    {
+      "id": "toshiba-aw-m1000fvmk-9-kg",
+      "fullName": "Máy giặt Toshiba 9 kg AW-M1000FV(MK)",
+      "brand": "Toshiba",
+      "model": "AW-M1000FV(MK)",
+      "size": "9 kg",
+      "type": "Máy giặt",
+      "condition": "Hàng mới",
+      "conditionType": "new",
+      "category": "san-pham-gia-dinh",
+      "subcategory": "may-giat",
+      "price": "5.699.000",
+      "priceValue": 5699000,
+      "priceStatus": "valid",
+      "oldPrice": "6.544.000",
+      "price_reference": {
+        "kind": "market",
+        "checked": "2026-12-30"
+      },
+      "description": "Máy giặt Toshiba AW-M1000FV(MK) cửa trên 9 kg. GreatWaves, Fuzzy Logic, I-Clean, lồng giặt ngôi sao pha lê.",
+      "features": [
+        "Cửa trên, lồng đứng, tải giặt 9 kg",
+        "Truyền động dây curoa",
+        "GreatWaves, Fuzzy Logic, I-Clean, lồng giặt ngôi sao pha lê",
+        "Khóa trẻ em, hẹn giờ hoàn tất, phục hồi chương trình dang dở, lọc xơ vải, chu trình tiêu chuẩn 52 phút",
+        "550 mm × 565 mm × 960 mm (rộng × sâu × cao)"
+      ],
+      "images": [
+        "https://urmpvtwmjsdptvhuains.supabase.co/storage/v1/object/public/product-images/imports/v1/c10bde9f-725c-460b-aaa7-f21973640d16/1/264501064c9f755c03d4611647ba0687ecb404feba565f1e861797f735aea24a.webp",
+        "https://urmpvtwmjsdptvhuains.supabase.co/storage/v1/object/public/product-images/imports/v1/c10bde9f-725c-460b-aaa7-f21973640d16/1/189f14f843f7233a3cf523b3ff7fadb9b821193b666d687969370f92e828f67c.webp",
+        "https://urmpvtwmjsdptvhuains.supabase.co/storage/v1/object/public/product-images/imports/v1/c10bde9f-725c-460b-aaa7-f21973640d16/1/8fd9b9f3d003b81d99997f56f6e415404b8fa2a3ffdcf32b85ce2f45c27de891.webp"
+      ],
+      "warranty": "",
+      "specifications": [
+        {
+          "group": "Tổng quan",
+          "rows": [
+            {
+              "label": "Khối lượng giặt",
+              "value": "9 kg"
+            },
+            {
+              "label": "Kiểu cửa",
+              "value": "Cửa trên"
+            },
+            {
+              "label": "Kiểu lồng giặt",
+              "value": "Lồng đứng"
+            }
+          ]
+        },
+        {
+          "group": "Giặt và sấy",
+          "rows": [
+            {
+              "label": "Động cơ",
+              "value": "Truyền động dây curoa"
+            },
+            {
+              "label": "Tốc độ vắt",
+              "value": "700 vòng/phút"
+            },
+            {
+              "label": "Chương trình giặt",
+              "value": "Giặt nhanh, vệ sinh lồng giặt, chăn mền, đồ dày, đồ mỏng, chương trình đã nhớ, đồ Jeans, tiêu chuẩn"
+            },
+            {
+              "label": "Công nghệ giặt",
+              "value": "GreatWaves, Fuzzy Logic, I-Clean, lồng giặt ngôi sao pha lê"
+            }
+          ]
+        },
+        {
+          "group": "Điện năng và tiết kiệm năng lượng",
+          "rows": [
+            {
+              "label": "Điện năng tiêu thụ",
+              "value": "5,12 Wh/kg"
+            }
+          ]
+        },
+        {
+          "group": "Thông tin lắp đặt",
+          "rows": [
+            {
+              "label": "Kích thước",
+              "value": "550 mm × 565 mm × 960 mm (rộng × sâu × cao)"
+            },
+            {
+              "label": "Khối lượng",
+              "value": "40 kg"
+            }
+          ]
+        },
+        {
+          "group": "Tiện ích",
+          "rows": [
+            {
+              "label": "Tiện ích",
+              "value": "Khóa trẻ em, hẹn giờ hoàn tất, phục hồi chương trình dang dở, lọc xơ vải, chu trình tiêu chuẩn 52 phút"
+            }
+          ]
+        }
+      ],
+      "isActive": true,
+      "stockStatus": "",
+      "updatedAt": "2026-12-30T17:17:09.225067+00:00",
+      "seoTitle": "Máy giặt Toshiba 9 kg AW-M1000FV(MK) - Anh Minh Store"
+    },
+    {
+      "id": "toshiba-aw-m1100jvmk-10-kg",
+      "fullName": "Máy giặt Toshiba 10 kg AW-M1100JV(MK)",
+      "brand": "Toshiba",
+      "model": "AW-M1100JV(MK)",
+      "size": "10 kg",
+      "type": "Máy giặt",
+      "condition": "Hàng mới",
+      "conditionType": "new",
+      "category": "san-pham-gia-dinh",
+      "subcategory": "may-giat",
+      "price": "5.999.000",
+      "priceValue": 5999000,
+      "priceStatus": "valid",
+      "oldPrice": "6.800.000",
+      "price_reference": {
+        "kind": "market",
+        "checked": "2026-12-30"
+      },
+      "description": "Máy giặt Toshiba AW-M1100JV(MK) cửa trên 10 kg. GreatWaves, Fuzzy Logic, I-Clean, lồng giặt ngôi sao pha lê.",
+      "features": [
+        "Cửa trên, lồng đứng, tải giặt 10 kg",
+        "Truyền động dây curoa",
+        "GreatWaves, Fuzzy Logic, I-Clean, lồng giặt ngôi sao pha lê",
+        "Khóa trẻ em, hẹn giờ hoàn tất, phục hồi chương trình dang dở, lọc xơ vải, chu trình tiêu chuẩn 59 phút",
+        "550 mm × 565 mm × 960 mm (rộng × sâu × cao)"
+      ],
+      "images": [
+        "https://urmpvtwmjsdptvhuains.supabase.co/storage/v1/object/public/product-images/imports/v1/fe44d41b-31e6-4744-99af-b9467b8fb9f0/1/edbf32a44ec1e17dc1fb34c698f79961f634a909ea3151afa7bcce8cf4d16f6e.webp",
+        "https://urmpvtwmjsdptvhuains.supabase.co/storage/v1/object/public/product-images/imports/v1/fe44d41b-31e6-4744-99af-b9467b8fb9f0/1/d33ddd43fd82a4ba6b7723a4959cba14238b5ef4cb18b337679a5bba68a2c5dd.webp"
+      ],
+      "warranty": "",
+      "specifications": [
+        {
+          "group": "Tổng quan",
+          "rows": [
+            {
+              "label": "Khối lượng giặt",
+              "value": "10 kg"
+            },
+            {
+              "label": "Kiểu cửa",
+              "value": "Cửa trên"
+            },
+            {
+              "label": "Kiểu lồng giặt",
+              "value": "Lồng đứng"
+            }
+          ]
+        },
+        {
+          "group": "Giặt và sấy",
+          "rows": [
+            {
+              "label": "Động cơ",
+              "value": "Truyền động dây curoa"
+            },
+            {
+              "label": "Inverter",
+              "value": "Không"
+            },
+            {
+              "label": "Tốc độ vắt",
+              "value": "700 vòng/phút"
+            },
+            {
+              "label": "Chương trình giặt",
+              "value": "Giặt nhanh, vệ sinh lồng giặt, chăn mền, đồ dày, đồ mỏng, chương trình đã nhớ, đồ Jeans, tiêu chuẩn"
+            },
+            {
+              "label": "Công nghệ giặt",
+              "value": "GreatWaves, Fuzzy Logic, I-Clean, lồng giặt ngôi sao pha lê"
+            }
+          ]
+        },
+        {
+          "group": "Điện năng và tiết kiệm năng lượng",
+          "rows": [
+            {
+              "label": "Điện năng tiêu thụ",
+              "value": "5,12 Wh/kg"
+            }
+          ]
+        },
+        {
+          "group": "Thông tin lắp đặt",
+          "rows": [
+            {
+              "label": "Kích thước",
+              "value": "550 mm × 565 mm × 960 mm (rộng × sâu × cao)"
+            },
+            {
+              "label": "Khối lượng",
+              "value": "41 kg"
+            }
+          ]
+        },
+        {
+          "group": "Tiện ích",
+          "rows": [
+            {
+              "label": "Tiện ích",
+              "value": "Khóa trẻ em, hẹn giờ hoàn tất, phục hồi chương trình dang dở, lọc xơ vải, chu trình tiêu chuẩn 59 phút"
+            }
+          ]
+        }
+      ],
+      "isActive": true,
+      "stockStatus": "",
+      "updatedAt": "2026-12-30T17:17:09.225067+00:00",
+      "seoTitle": "Máy giặt Toshiba 10 kg AW-M1100JV(MK) - Anh Minh Store"
+    },
+    {
+      "id": "toshiba-gr-rt234we-pmv52-180-lit",
+      "fullName": "Tủ lạnh Toshiba 180 lít GR-RT234WE-PMV(52)",
+      "brand": "Toshiba",
+      "model": "GR-RT234WE-PMV(52)",
+      "size": "180 lít",
+      "type": "Tủ lạnh",
+      "condition": "Hàng mới",
+      "conditionType": "new",
+      "category": "san-pham-gia-dinh",
+      "subcategory": "tu-lanh",
+      "price": "5.699.000",
+      "priceValue": 5699000,
+      "priceStatus": "valid",
+      "oldPrice": "6.290.000",
+      "price_reference": {
+        "kind": "list",
+        "checked": "2026-12-31"
+      },
+      "description": "Tủ lạnh Toshiba Inverter 180 lít GR-RT234WE-PMV(52). Ngăn đông rộng trong một thân tủ thấp.",
+      "features": [
+        "Ngăn đông trên, 2 cửa, dung tích sử dụng 180 lít",
+        "Làm lạnh đa chiều",
+        "Đèn LED, ngăn đông mềm",
+        "Origin Inverter",
+        "Pure BIO"
+      ],
+      "images": [
+        "https://urmpvtwmjsdptvhuains.supabase.co/storage/v1/object/public/product-images/imports/v1/de1508f8-2a1c-4b20-bf44-b6d84e849ded/1/aed0879ca88416aee5e7025706ea0c59deecb82645fc73565400b6e113688dd3.webp",
+        "https://urmpvtwmjsdptvhuains.supabase.co/storage/v1/object/public/product-images/imports/v1/de1508f8-2a1c-4b20-bf44-b6d84e849ded/1/c61f6f67bd3f6e7c807f1591ded26620d480cd6d6e37a4d52f67138bcaf8cd08.webp",
+        "https://urmpvtwmjsdptvhuains.supabase.co/storage/v1/object/public/product-images/imports/v1/de1508f8-2a1c-4b20-bf44-b6d84e849ded/1/5dba043935e6ef66db080e3fd2b8b9b3afd95966e3a3df986f37a80d3992133f.webp",
+        "https://urmpvtwmjsdptvhuains.supabase.co/storage/v1/object/public/product-images/imports/v1/de1508f8-2a1c-4b20-bf44-b6d84e849ded/1/911ba3b74741ec59da9f7be3a8700b99e02dace005036c37b29edc5c3ca14f79.webp"
+      ],
+      "warranty": "",
+      "specifications": [
+        {
+          "group": "Tổng quan",
+          "rows": [
+            {
+              "label": "Dung tích sử dụng",
+              "value": "180 lít"
+            },
+            {
+              "label": "Kiểu tủ",
+              "value": "Ngăn đông trên"
+            },
+            {
+              "label": "Số cửa",
+              "value": "2 cửa"
+            }
+          ]
+        },
+        {
+          "group": "Làm lạnh và bảo quản",
+          "rows": [
+            {
+              "label": "Inverter",
+              "value": "Origin Inverter"
+            },
+            {
+              "label": "Công nghệ làm lạnh",
+              "value": "Làm lạnh đa chiều"
+            },
+            {
+              "label": "Khử mùi",
+              "value": "Pure BIO"
+            }
+          ]
+        },
+        {
+          "group": "Thông tin lắp đặt",
+          "rows": [
+            {
+              "label": "Kích thước",
+              "value": "Rộng × sâu × cao: 545 × 623 × 1275 mm"
+            },
+            {
+              "label": "Khối lượng",
+              "value": "36 kg"
+            }
+          ]
+        },
+        {
+          "group": "Tiện ích",
+          "rows": [
+            {
+              "label": "Tiện ích",
+              "value": "Đèn LED, ngăn đông mềm"
+            }
+          ]
+        }
+      ],
+      "isActive": true,
+      "stockStatus": "",
+      "updatedAt": "2026-12-30T18:52:39.389513+00:00",
+      "seoTitle": "Tủ lạnh Toshiba 180 lít GR-RT234WE-PMV(52) - Anh Minh Store"
+    },
+    {
+      "id": "toshiba-gr-rt252we-pmv52-194-lit",
+      "fullName": "Tủ lạnh Toshiba 194 lít GR-RT252WE-PMV(52)",
+      "brand": "Toshiba",
+      "model": "GR-RT252WE-PMV(52)",
+      "size": "194 lít",
+      "type": "Tủ lạnh",
+      "condition": "Hàng mới",
+      "conditionType": "new",
+      "category": "san-pham-gia-dinh",
+      "subcategory": "tu-lanh",
+      "price": "5.899.000",
+      "priceValue": 5899000,
+      "priceStatus": "valid",
+      "oldPrice": "6.590.000",
+      "price_reference": {
+        "kind": "list",
+        "checked": "2026-12-31"
+      },
+      "description": "Tủ lạnh Toshiba Inverter 194 lít GR-RT252WE-PMV(52). Căn bếp nhỏ vẫn có chỗ cho thực phẩm tươi.",
+      "features": [
+        "Ngăn đông trên, 2 cửa, dung tích sử dụng 194 lít",
+        "Làm lạnh đa chiều",
+        "Ngăn đông mềm, đèn LED",
+        "Origin Inverter",
+        "Pure BIO"
+      ],
+      "images": [
+        "https://urmpvtwmjsdptvhuains.supabase.co/storage/v1/object/public/product-images/imports/v1/925e0ab6-b4b5-4495-812c-f0ed912ec8fc/1/d1da9e2aab7ef1a1bdbdcb99e621f791fd21e608258ced089d406c2a47ab3180.webp",
+        "https://urmpvtwmjsdptvhuains.supabase.co/storage/v1/object/public/product-images/imports/v1/925e0ab6-b4b5-4495-812c-f0ed912ec8fc/1/116d16a85d15d968484d4c504a6c83e63d6dc5b972e1c362941a5970169c71b7.webp",
+        "https://urmpvtwmjsdptvhuains.supabase.co/storage/v1/object/public/product-images/imports/v1/925e0ab6-b4b5-4495-812c-f0ed912ec8fc/1/b8bf122291f9c22e42163a8d7dd0ef75d63199cdc786cb4e8724a17c058bf4a8.webp"
+      ],
+      "warranty": "",
+      "specifications": [
+        {
+          "group": "Tổng quan",
+          "rows": [
+            {
+              "label": "Dung tích sử dụng",
+              "value": "194 lít"
+            },
+            {
+              "label": "Kiểu tủ",
+              "value": "Ngăn đông trên"
+            },
+            {
+              "label": "Số cửa",
+              "value": "2 cửa"
+            }
+          ]
+        },
+        {
+          "group": "Làm lạnh và bảo quản",
+          "rows": [
+            {
+              "label": "Inverter",
+              "value": "Origin Inverter"
+            },
+            {
+              "label": "Công nghệ làm lạnh",
+              "value": "Làm lạnh đa chiều"
+            },
+            {
+              "label": "Khử mùi",
+              "value": "Pure BIO"
+            }
+          ]
+        },
+        {
+          "group": "Thông tin lắp đặt",
+          "rows": [
+            {
+              "label": "Kích thước",
+              "value": "Rộng × sâu × cao: 545 × 623 × 1355 mm"
+            },
+            {
+              "label": "Khối lượng",
+              "value": "37 kg"
+            }
+          ]
+        },
+        {
+          "group": "Tiện ích",
+          "rows": [
+            {
+              "label": "Tiện ích",
+              "value": "Ngăn đông mềm, đèn LED"
+            }
+          ]
+        }
+      ],
+      "isActive": true,
+      "stockStatus": "",
+      "updatedAt": "2026-12-30T18:51:26.275914+00:00",
+      "seoTitle": "Tủ lạnh Toshiba 194 lít GR-RT252WE-PMV(52) - Anh Minh Store"
+    },
+    {
+      "id": "toshiba-gr-rt303we-pmv52-233-lit",
+      "fullName": "Tủ lạnh Toshiba 233 lít GR-RT303WE-PMV(52)",
+      "brand": "Toshiba",
+      "model": "GR-RT303WE-PMV(52)",
+      "size": "233 lít",
+      "type": "Tủ lạnh",
+      "condition": "Hàng mới",
+      "conditionType": "new",
+      "category": "san-pham-gia-dinh",
+      "subcategory": "tu-lanh",
+      "price": "6.299.000",
+      "priceValue": 6299000,
+      "priceStatus": "valid",
+      "oldPrice": "6.990.000",
+      "price_reference": {
+        "kind": "list",
+        "checked": "2026-12-31"
+      },
+      "description": "Tủ lạnh Toshiba Inverter 233 lít GR-RT303WE-PMV(52). Tăng sức chứa theo chiều cao.",
+      "features": [
+        "Ngăn đông trên, 2 cửa, dung tích sử dụng 233 lít",
+        "Làm lạnh đa chiều",
+        "Ngăn đông mềm, kệ cửa, đèn LED",
+        "Origin Inverter",
+        "Pure BIO"
+      ],
+      "images": [
+        "https://urmpvtwmjsdptvhuains.supabase.co/storage/v1/object/public/product-images/imports/v1/0233d0bb-b25f-4b23-87e0-44640589945a/1/9c22d371963b7312ea940d64240eb9dee8e309bb5358981e4c74dc6e43c325d6.webp",
+        "https://urmpvtwmjsdptvhuains.supabase.co/storage/v1/object/public/product-images/imports/v1/0233d0bb-b25f-4b23-87e0-44640589945a/1/cbd771f4cec8f593c022d1465e305592dcd4464bb2af76c93a9511b4362025ef.webp",
+        "https://urmpvtwmjsdptvhuains.supabase.co/storage/v1/object/public/product-images/imports/v1/0233d0bb-b25f-4b23-87e0-44640589945a/1/3284717637c68703cd5a665f142658a3bcc15780b00695c2d13be8ee333ee7b2.webp"
+      ],
+      "warranty": "",
+      "specifications": [
+        {
+          "group": "Tổng quan",
+          "rows": [
+            {
+              "label": "Dung tích sử dụng",
+              "value": "233 lít"
+            },
+            {
+              "label": "Kiểu tủ",
+              "value": "Ngăn đông trên"
+            },
+            {
+              "label": "Số cửa",
+              "value": "2 cửa"
+            }
+          ]
+        },
+        {
+          "group": "Làm lạnh và bảo quản",
+          "rows": [
+            {
+              "label": "Inverter",
+              "value": "Origin Inverter"
+            },
+            {
+              "label": "Công nghệ làm lạnh",
+              "value": "Làm lạnh đa chiều"
+            },
+            {
+              "label": "Khử mùi",
+              "value": "Pure BIO"
+            }
+          ]
+        },
+        {
+          "group": "Thông tin lắp đặt",
+          "rows": [
+            {
+              "label": "Kích thước",
+              "value": "Rộng × sâu × cao: 545 × 623 × 1545 mm"
+            },
+            {
+              "label": "Khối lượng",
+              "value": "41 kg"
+            }
+          ]
+        },
+        {
+          "group": "Tiện ích",
+          "rows": [
+            {
+              "label": "Tiện ích",
+              "value": "Ngăn đông mềm, kệ cửa, đèn LED"
+            }
+          ]
+        }
+      ],
+      "isActive": true,
+      "stockStatus": "",
+      "updatedAt": "2026-12-30T18:49:20.282187+00:00",
+      "seoTitle": "Tủ lạnh Toshiba 233 lít GR-RT303WE-PMV(52) - Anh Minh Store"
     },
     {
       "id": "xioami-l32mb-apsea-32-inch",

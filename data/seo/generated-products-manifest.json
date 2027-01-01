@@ -47,7 +47,7 @@
       "id": "hisense-40q5s-40-inch",
       "slug": "hisense-40q5s",
       "url": "/san-pham/hisense-40q5s.html",
-      "sourceHash": "ba2b566e7e05684baad7e9e202b12c3f3c63b66b0781a051e1872fe478bd4b8d"
+      "sourceHash": "4f33211abd66f44fae1b57624eabf2045991885186591569febbf5e180c054b1"
     },
     {
       "id": "hisense-43a4q-43-inch",
@@ -65,37 +65,91 @@
       "id": "hisense-50a4q-50-inch",
       "slug": "hisense-50a4q",
       "url": "/san-pham/hisense-50a4q.html",
-      "sourceHash": "348e0d4aaae68d6db75c6c15a00469460a8f9242ea664e1a49757b01b0b2430e"
+      "sourceHash": "90d67ddd3f9e7a71dc50cd9cd27b72948c24e5259dc2622df42069d1ca31682c"
     },
     {
       "id": "hisense-50a6q-50-inch",
       "slug": "hisense-50a6q",
       "url": "/san-pham/hisense-50a6q.html",
-      "sourceHash": "47d061bb3209153aeddfde122b8ebeb896fdfff93028046a73347c8f5bb543fd"
+      "sourceHash": "0a144be7d9ddba994941cbe2c163f1ff14cb7bbdfc6a284a1f51541c723eedeb"
     },
     {
       "id": "hisense-58a6q-58-inch",
       "slug": "hisense-58a6q",
       "url": "/san-pham/hisense-58a6q.html",
-      "sourceHash": "692707c859715768034fef4a558a6103c1596a91f992fd10033df0ca2b04a92b"
+      "sourceHash": "6cf90aa0a0fecd512132d51a7a8dc59a10252c729cd3a2d59b40ebf771a054aa"
     },
     {
       "id": "hisense-65a6q-65-inch",
       "slug": "hisense-65a6q",
       "url": "/san-pham/hisense-65a6q.html",
-      "sourceHash": "ddb8ba3c60285fb3ad8c78f06c4dfbeb7057439b333447364efede5656661f69"
+      "sourceHash": "e097d082d7fee198ed4d4b3b2839f35d244a5afb08b7712e3b9f1c54f3482a59"
     },
     {
       "id": "hisense-75a6q-75-inch",
       "slug": "hisense-75a6q",
       "url": "/san-pham/hisense-75a6q.html",
-      "sourceHash": "e7a206bc8b32356028f8a7c2fe59656624c09013b94e03dc403293538110eede"
+      "sourceHash": "9446b4fed9431d2bdb7093149d7fab0bee019835ccb852f8b532d97ef1928066"
+    },
+    {
+      "id": "hisense-hr05db-45-lit",
+      "slug": "hisense-hr05db",
+      "url": "/san-pham/hisense-hr05db.html",
+      "sourceHash": "4c96642480c9275d8699ed3779a3f54280607091846379f38f77235593b4bcee"
+    },
+    {
+      "id": "hisense-hr09db-94-lit",
+      "slug": "hisense-hr09db",
+      "url": "/san-pham/hisense-hr09db.html",
+      "sourceHash": "ba9edcbd2f791b797e0cf4afdf11ca0adeb652b846e5fde660a3125bc75a3571"
+    },
+    {
+      "id": "hisense-rq559n4ebu-427-lit",
+      "slug": "hisense-rq559n4ebu",
+      "url": "/san-pham/hisense-rq559n4ebu.html",
+      "sourceHash": "49b3d60f90196275084d9ee88d3271da9b4ed28dbbef1fc95a1fc018d3c19472"
+    },
+    {
+      "id": "hisense-rs708n4ebn-544-lit",
+      "slug": "hisense-rs708n4ebn",
+      "url": "/san-pham/hisense-rs708n4ebn.html",
+      "sourceHash": "77b0bfb486d9f0a7ae48a951927aec2696641713f6583f020e47a6028a786548"
+    },
+    {
+      "id": "hisense-rs708n4ebnd-550-lit",
+      "slug": "hisense-rs708n4ebnd",
+      "url": "/san-pham/hisense-rs708n4ebnd.html",
+      "sourceHash": "1f7bc5e0878c904b6e864f60716d13fde8fbf80a6e21de1f3774341fc569ac2e"
+    },
+    {
+      "id": "hisense-rt256n4ebn-205-lit",
+      "slug": "hisense-rt256n4ebn",
+      "url": "/san-pham/hisense-rt256n4ebn.html",
+      "sourceHash": "f2b671e3e2de7b75dab67125677933e21caedda0787fa6393d82d0795440bc0f"
+    },
+    {
+      "id": "hisense-rt328n4ebnd-249-lit",
+      "slug": "hisense-rt328n4ebnd",
+      "url": "/san-pham/hisense-rt328n4ebnd.html",
+      "sourceHash": "5d103384cc49a34b87b72b07e1e34c5c5d81d25a48595a5ba031d91ef6559961"
+    },
+    {
+      "id": "hisense-rt469n4ebnd-324-lit",
+      "slug": "hisense-rt469n4ebnd",
+      "url": "/san-pham/hisense-rt469n4ebnd.html",
+      "sourceHash": "a5cd40a738b874aac7e02cffbde564a5b0692337540540ac4777cc751e56df0b"
+    },
+    {
+      "id": "hisense-rt469n4ebu-324-lit",
+      "slug": "hisense-rt469n4ebu",
+      "url": "/san-pham/hisense-rt469n4ebu.html",
+      "sourceHash": "150dbf5fc5c9e5e4debf0cb5f645c579273f963d8ebeb2a1420fc5aa94ae00a4"
     },
     {
       "id": "lg-43lb6550psa-43-inch",
       "slug": "lg-43lb6550psa",
       "url": "/san-pham/lg-43lb6550psa.html",
-      "sourceHash": "41384ba3c248124bf46183cd25313a18745fc272330b04b69b6d19222898211d"
+      "sourceHash": "090a0d1c6ad015c0eb8d55e38d570c7111d4d5973ad6a76898998134ef1af47c"
     },
     {
       "id": "lg-43lm5750ptc-43-inch",
@@ -137,7 +191,7 @@
       "id": "lg-50nu805bpsc-50-inch",
       "slug": "lg-50nu805bpsc",
       "url": "/san-pham/lg-50nu805bpsc.html",
-      "sourceHash": "06ffca7904c1237fd42fa70d31a4ecbb34187c8d04d1117eba55883c92fd7608"
+      "sourceHash": "59e896f03847ce34b8d194f86cbc98cd457a643d3d9b17c2562004e4624cdfbb"
     },
     {
       "id": "lg-50ua7350psb-50-inch",
@@ -216,6 +270,78 @@
       "slug": "lg-85nu805bpsb",
       "url": "/san-pham/lg-85nu805bpsb.html",
       "sourceHash": "34c9572ea5808c398f33280ae9f2d8a18ac447ea605490a951e84cfc3c1e3a16"
+    },
+    {
+      "id": "lg-b33bg-335-lit",
+      "slug": "lg-b33bg",
+      "url": "/san-pham/lg-b33bg.html",
+      "sourceHash": "a348a93172e40f1d4cb50257ad84f4ece0ec93a0a770ea5f069031af939c79be"
+    },
+    {
+      "id": "lg-b33bga-340-lit",
+      "slug": "lg-b33bga",
+      "url": "/san-pham/lg-b33bga.html",
+      "sourceHash": "1e749fd2d2c5e2fde53e989f68b0f39828c6dd5495aa9c29a5c00ac5ee1805f3"
+    },
+    {
+      "id": "lg-f40bg-400-lit",
+      "slug": "lg-f40bg",
+      "url": "/san-pham/lg-f40bg.html",
+      "sourceHash": "11d2fb6f6cec375c5243105fb2f7dd4441ace44403b2cb2f2a4f2bddfc5244d7"
+    },
+    {
+      "id": "lg-f50bg-502-lit",
+      "slug": "lg-f50bg",
+      "url": "/san-pham/lg-f50bg.html",
+      "sourceHash": "c280d6b6988c03ad5707a464224211877a34b311635b137b3c6e6628febc3225"
+    },
+    {
+      "id": "lg-fv1410s4m1-10-kg",
+      "slug": "lg-fv1410s4m1",
+      "url": "/san-pham/lg-fv1410s4m1.html",
+      "sourceHash": "fe8cddc9ce971b107e9a18dbe01463a78f8232cf4bf9f9d8df11ea8a08a57fb9"
+    },
+    {
+      "id": "lg-fx1410n5g-10-kg",
+      "slug": "lg-fx1410n5g",
+      "url": "/san-pham/lg-fx1410n5g.html",
+      "sourceHash": "7b4ccb5e079d7a043598c49885e6de5dd36e5b5715b58d09f78cfede69e0e0d5"
+    },
+    {
+      "id": "lg-fx1412n5g-12-kg",
+      "slug": "lg-fx1412n5g",
+      "url": "/san-pham/lg-fx1412n5g.html",
+      "sourceHash": "e8255d162f7ebd16168ea16de99ee7101b33f5f21b51babb5774faf03d5d19e3"
+    },
+    {
+      "id": "lg-ltd37blm-374-lit",
+      "slug": "lg-ltd37blm",
+      "url": "/san-pham/lg-ltd37blm.html",
+      "sourceHash": "f3b2c41093c81a3d2c5a02bc6065b7b01268a8abfd8b83442581c5016bd6a95d"
+    },
+    {
+      "id": "lg-t21bg-217-lit",
+      "slug": "lg-t21bg",
+      "url": "/san-pham/lg-t21bg.html",
+      "sourceHash": "a5277d3d1393c510b563bca573dcb36030e7e0d83b7ddc3bd754f4f0312bf16b"
+    },
+    {
+      "id": "lg-t26bg-266-lit",
+      "slug": "lg-t26bg",
+      "url": "/san-pham/lg-t26bg.html",
+      "sourceHash": "b18f24d913c27cc35ec7e40d9d62b03ace23184499086e41b6cccd64216fd2f0"
+    },
+    {
+      "id": "lg-tx2312dt3o-12-kg",
+      "slug": "lg-tx2312dt3o",
+      "url": "/san-pham/lg-tx2312dt3o.html",
+      "sourceHash": "2fd4e1dba040909c24e2dfb35e3e55ad51d9d155ea605dd32ee6842ec63bfd59"
+    },
+    {
+      "id": "lg-tx2516dt3o-16-kg",
+      "slug": "lg-tx2516dt3o",
+      "url": "/san-pham/lg-tx2516dt3o.html",
+      "sourceHash": "895f431225da49985cb683022c4d3fc965b707410bedc4336da69b3b5ec39ec7"
     },
     {
       "id": "samsung-49q65rak-49-inch",
@@ -311,7 +437,7 @@
       "id": "samsung-qa75qn70f-75-inch",
       "slug": "samsung-qa75qn70f",
       "url": "/san-pham/samsung-qa75qn70f.html",
-      "sourceHash": "ce9a46bee7ecc57c6be11d8ad1e5c38624e38da3b89706ab430df41ee30aac59"
+      "sourceHash": "bf62d0dc0b3a0865826146a12ed5ae7e6618b4456be7d9b048578d218512d2fe"
     },
     {
       "id": "samsung-qa85q7fa-85-inch",
@@ -384,6 +510,30 @@
       "slug": "samsung-ua85bu8000",
       "url": "/san-pham/samsung-ua85bu8000.html",
       "sourceHash": "4c173a8f2598a6ece27cfafe73ff267fd097ad658f4ee6e51333abd2672fb01d"
+    },
+    {
+      "id": "sharp-sj-x198v-dg-181-lit",
+      "slug": "sharp-sj-x198v-dg",
+      "url": "/san-pham/sharp-sj-x198v-dg.html",
+      "sourceHash": "c90075c998860e42031f2597227b7f6b410c1089b56e57f85606ac7ee9825107"
+    },
+    {
+      "id": "sharp-sj-x198v-sl-181-lit",
+      "slug": "sharp-sj-x198v-sl",
+      "url": "/san-pham/sharp-sj-x198v-sl.html",
+      "sourceHash": "cc78ae2ad0de4486944234f1806fbcf3db95e1ba7e8e5cf1dfb15964289f4f24"
+    },
+    {
+      "id": "sharp-sj-x215v-dg-197-lit",
+      "slug": "sharp-sj-x215v-dg",
+      "url": "/san-pham/sharp-sj-x215v-dg.html",
+      "sourceHash": "0b7676b26f33d23aed891e905f41a6905fdb333e13cfd9b08980ad855c2ae8b6"
+    },
+    {
+      "id": "sharp-sj-x215v-sl-197-lit",
+      "slug": "sharp-sj-x215v-sl",
+      "url": "/san-pham/sharp-sj-x215v-sl.html",
+      "sourceHash": "28162034de5c597494f3bf5a812e7cbacb1ea2ef1e6160742affec7e5f5de822"
     },
     {
       "id": "sony-32w830k-32-inch",
@@ -624,6 +774,54 @@
       "slug": "toshiba-75c350lp",
       "url": "/san-pham/toshiba-75c350lp.html",
       "sourceHash": "c51ae505951cfccf834147991bc2b6fa43c07b438e9321a4b03514bfc4ade6a0"
+    },
+    {
+      "id": "toshiba-aw-dm1100jvmk-10-kg",
+      "slug": "toshiba-aw-dm1100jv-mk",
+      "url": "/san-pham/toshiba-aw-dm1100jv-mk.html",
+      "sourceHash": "5b89f09412cabe65c8494a2cbe4f10a6a623c2db0236a1f0af35d8d923abc3be"
+    },
+    {
+      "id": "toshiba-aw-dm1400lvmk-13-kg",
+      "slug": "toshiba-aw-dm1400lv-mk",
+      "url": "/san-pham/toshiba-aw-dm1400lv-mk.html",
+      "sourceHash": "36d8b11190693d92dee169e2c3243e9f12684c733a1acb0e0d69354c789fd62b"
+    },
+    {
+      "id": "toshiba-aw-dun1800mvsg-17-kg",
+      "slug": "toshiba-aw-dun1800mv-sg",
+      "url": "/san-pham/toshiba-aw-dun1800mv-sg.html",
+      "sourceHash": "0b3fa54e701a24d081cf7eb5278895e51445e35a35b39d630569b53417880861"
+    },
+    {
+      "id": "toshiba-aw-m1000fvmk-9-kg",
+      "slug": "toshiba-aw-m1000fv-mk",
+      "url": "/san-pham/toshiba-aw-m1000fv-mk.html",
+      "sourceHash": "499ca572ebc1aa0acb2ebf73df2381d3f9ada64e3db2ed90f5325ddf2d94cdef"
+    },
+    {
+      "id": "toshiba-aw-m1100jvmk-10-kg",
+      "slug": "toshiba-aw-m1100jv-mk",
+      "url": "/san-pham/toshiba-aw-m1100jv-mk.html",
+      "sourceHash": "7dfc4498b51626ae04580b080df587c8606b5b8bd37a48e38b27037d6bb1d7e7"
+    },
+    {
+      "id": "toshiba-gr-rt234we-pmv52-180-lit",
+      "slug": "toshiba-gr-rt234we-pmv-52",
+      "url": "/san-pham/toshiba-gr-rt234we-pmv-52.html",
+      "sourceHash": "81f2c72fa8a6feba81fc778bdc58c543feb478c09875f9bee8fd9101dfb79ea7"
+    },
+    {
+      "id": "toshiba-gr-rt252we-pmv52-194-lit",
+      "slug": "toshiba-gr-rt252we-pmv-52",
+      "url": "/san-pham/toshiba-gr-rt252we-pmv-52.html",
+      "sourceHash": "f8c6beb2ebea647113de7b451b2b3a735c8ab005983f8073701ce64fc8ecb657"
+    },
+    {
+      "id": "toshiba-gr-rt303we-pmv52-233-lit",
+      "slug": "toshiba-gr-rt303we-pmv-52",
+      "url": "/san-pham/toshiba-gr-rt303we-pmv-52.html",
+      "sourceHash": "19cd0e1fa2956cfcfadd6d53e34f8b7244726f9971400f97b542324e30f311fa"
     },
     {
       "id": "xioami-l32mb-apsea-32-inch",
