@@ -1,4 +1,5 @@
-import {escapeHtml as e,slugify,articlePath,SITE,mediaReferences,mediaPath} from './content.mjs';
+import {escapeHtml as e,slugify,articlePath,SITE,mediaReferences,mediaPath,AI_IMAGE_KIND} from './content.mjs';
+import {compressWebp} from './image.mjs';
 import {article} from './view.mjs';
 
 const states={review:'Chờ duyệt AI',draft:'Bản nháp',rejected:'Đã từ chối',trash:'Thùng rác'};
@@ -16,26 +17,6 @@ const bytes=async blob=>{
  return btoa(s);
 };
 
-export async function compressWebp(file){
- if(!file||!/^image\/(?:png|jpeg|webp|avif)$/.test(file.type)||file.size>15e6)throw Error('Chọn ảnh PNG, JPEG, WebP hoặc AVIF không quá 15 MB.');
- const bitmap=await createImageBitmap(file);
- const canvas=document.createElement('canvas');
- try{
-  const draw=canvas.getContext('2d');
-  if(!draw||!bitmap.width||!bitmap.height)throw Error('Không đọc được ảnh.');
-  for(const max of [1600,1280,1000,800,640,480]){
-   const ratio=Math.min(1,max/Math.max(bitmap.width,bitmap.height));
-   canvas.width=Math.max(1,Math.round(bitmap.width*ratio));
-   canvas.height=Math.max(1,Math.round(bitmap.height*ratio));
-   draw.drawImage(bitmap,0,0,canvas.width,canvas.height);
-   for(const quality of [.86,.76,.64,.55]){
-     const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/webp',quality));
-     if(blob?.type==='image/webp'&&blob.size<200000)return blob;
-   }
-  }
-  throw Error('Không nén được WebP dưới 200.000 bytes.');
- }finally{bitmap.close();}
-}
 
 export function mount(host,client,signal){
  let categories=[],snapshot=null,page=0,active=null,pane='list',busy=false,mediaPurpose='cover',mediaPage=0;
@@ -61,6 +42,7 @@ export function mount(host,client,signal){
    const detail=await error.context?.json?.().catch(()=>null);
    throw Error((detail?.error==='Duplicate slug'?'Slug đã tồn tại.':
      detail?.error==='Duplicate content'?'Nội dung trùng một bài hiện có.':
+     detail?.error==='Research sources required'?'Thêm nguồn tham khảo đã kiểm chứng trước khi xuất bản.':
      detail?.error==='Incomplete article'?'Cần danh mục đang bật, tác giả, nội dung, mô tả, ảnh bìa và alt text.':
      detail?.error)||'Không thực hiện được. Kiểm tra phiên Admin, PIN và dịch vụ Cẩm nang.');
  };
@@ -216,7 +198,9 @@ export function mount(host,client,signal){
  function library(purpose,standalone=false){
    mediaPurpose=purpose;mediaPage=0;
    const form='<p>Thư viện chỉ nhận ảnh minh họa do AI tạo. Chú thích AI được hiển thị tự động khi xem trước và xuất bản. Ảnh sản phẩm thật sử dụng từ catalog.</p><form class="guide-cms-bar" data-upload><label>Ảnh mới<input name="file" type="file" accept="image/png,image/jpeg,image/webp,image/avif" required></label>'+
-       '<label>Alt text<input name="alt" maxlength="240"></label><label>Chú thích<input name="caption" maxlength="240"></label><button type="submit">Nén và tải lên</button></form>'+
+       '<label>Alt text<input name="alt" maxlength="240"></label><label>Chú thích bổ sung<input name="caption" maxlength="240"></label>'+
+       '<label><span><input type="checkbox" name="ai_illustration" required> Ảnh AI, không phải ảnh sản phẩm hay kết quả thử nghiệm thực tế</span></label>'+
+       '<button type="submit">Nén và tải lên</button></form>'+
      '<form class="guide-cms-bar" data-image-search><label>Tìm ảnh<input name="q" type="search" maxlength="100"></label><button type="submit">Tìm</button></form>'+
      '<div class="guide-cms-scroll" data-media-results></div><div class="guide-cms-bar">'+b('Trang ảnh trước','media-prev')+b('Trang ảnh sau','media-next')+'</div>';
    if(standalone){pane='media';view.innerHTML='<h3>Thư viện ảnh</h3>'+form;}
@@ -275,8 +259,9 @@ export function mount(host,client,signal){
      }
      if(f.matches('[data-image-search]')){mediaPage=0;await mediaList();}
      if(f.matches('[data-upload]')){
+       if(!f.elements.ai_illustration.checked)throw Error('Chỉ tải ảnh minh họa được tạo bằng AI.');
        const original=f.elements.file.files[0],webp=await compressWebp(original);
-       await req('upload',{name:original.name,data:await bytes(webp),alt:f.elements.alt.value,caption:f.elements.caption.value});
+       await req('upload',{kind:AI_IMAGE_KIND,name:original.name,data:await bytes(webp),alt:f.elements.alt.value,caption:f.elements.caption.value});
        f.reset();mediaPage=0;await mediaList();
        say(new Intl.NumberFormat('vi-VN').format(original.size)+' → '+new Intl.NumberFormat('vi-VN').format(webp.size)+' bytes · WebP');
      }

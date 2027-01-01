@@ -1,7 +1,8 @@
 import path from 'node:path';
 import {readFile} from 'node:fs/promises';
-import {normalizeArticle,uid,mediaPath,validWebp,suggestDraft} from '../../assets/guides/content.mjs';
+import {normalizeArticle,uid,mediaPath,suggestDraft,AI_IMAGE_KIND} from '../../assets/guides/content.mjs';
 import {connector} from './transport.mjs';
+import {imageOptimizer} from './image-optimizer.mjs';
 
 export function prepare(doc,uploads={}){
  const values=suggestDraft(doc);
@@ -23,19 +24,25 @@ async function main(){
  const media=content.media||{};
  if(Object.keys(media).length>80)throw Error('Too many images.');
  const assets={};
- for(const [id,a] of Object.entries(media)){
-   if(!/^[a-z0-9_-]{1,50}$/.test(id)||!a.file?.endsWith('.webp'))throw Error('Expected precompressed WebP attachments.');
-   const image=await readFile(path.resolve(path.dirname(file),a.file));
-   if(!validWebp(image))throw Error('Invalid WebP '+id);
-   assets[id]={id:'01234567-89ab-4cde-8f01-'+String(Object.keys(assets).length).padStart(12,'0'),name:path.basename(a.file),
-     alt:String(a.alt??''),caption:String(a.caption??''),data:image.toString('base64')};
+ const optimizer=imageOptimizer();
+ try{
+  for(const [id,a] of Object.entries(media)){
+   if(!/^[a-z0-9_-]{1,50}$/.test(id)||typeof a?.file!=='string'||a.kind!==AI_IMAGE_KIND)
+     throw Error('All editorial attachments must declare kind: ai_illustration.');
+   const {data,before}=await optimizer.webp(path.resolve(path.dirname(file),a.file));
+   assets[id]={id:'01234567-89ab-4cde-8f01-'+String(Object.keys(assets).length).padStart(12,'0'),
+     name:path.basename(a.file,path.extname(a.file))+'.webp',alt:String(a.alt??''),caption:String(a.caption??''),data:data.toString('base64')};
+   console.log(id+': '+before+' -> '+data.length+' bytes WebP');
+  }
+ }finally{
+   await optimizer.close();
  }
  const docs=content.items.map(doc=>prepare(doc,assets));
  if(new Set(docs.map(d=>d.slug)).size!==docs.length)throw Error('Duplicate slug within batch.');
  if(mode==='--check'){console.log({articles:docs.length,images:Object.keys(assets).length,submitted:false});return;}
  const call=connector('ingest');
  for(const a of Object.values(assets)){
-   const {id}=await call('upload',{name:a.name,alt:a.alt,caption:a.caption,data:a.data});
+   const {id}=await call('upload',{kind:AI_IMAGE_KIND,name:a.name,alt:a.alt,caption:a.caption,data:a.data});
    a.id=id;
  }
  const result=await call('intake',{key:content.key,items:content.items.map(doc=>prepare(doc,assets))});

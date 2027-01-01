@@ -5,6 +5,8 @@ on:
     branches:
       - main
   workflow_dispatch:
+  schedule:
+    - cron: '7,22,37,52 * * * *'
 
 permissions:
   contents: read
@@ -18,16 +20,48 @@ concurrency:
 
 jobs:
   build:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
+    environment: guides-publication
+    outputs:
+      publish: ${{ steps.gate.outputs.publish }}
+      receipts: ${{ steps.guides.outputs.receipts }}
     steps:
       - name: Checkout
         uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+
+      - name: Check scheduled Cẩm nang releases
+        id: gate
+        env:
+          GUIDES_ENABLED: ${{ vars.GUIDES_CMS_ENABLED }}
+          GUIDES_WORKER_SECRET: ${{ secrets.GUIDES_WORKER_SECRET }}
+          GUIDES_CMS_URL: https://urmpvtwmjsdptvhuains.supabase.co/functions/v1/guides-cms
+          GUIDES_PRODUCTION_TARGET: https://www.anhminhstore.io.vn
+        run: |
+          set -euo pipefail
+          if [[ "$GITHUB_EVENT_NAME" == schedule ]]; then
+            if [[ "$GUIDES_ENABLED" != true ]]; then
+              echo 'publish=false' >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+            due="$(node scripts/guides/worker.mjs pending)"
+            live="$(curl -fsS --max-time 10 "https://www.anhminhstore.io.vn/_release/guides-pages-sha.txt?head=$GITHUB_SHA" || true)"
+            if [[ "$due" == false && "$live" == "$GITHUB_SHA" ]]; then
+              echo 'publish=false' >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+          fi
+          echo 'publish=true' >> "$GITHUB_OUTPUT"
 
       - name: Configure GitHub Pages
+        if: steps.gate.outputs.publish == 'true'
         id: pages
         uses: actions/configure-pages@v5
 
       - name: Validate site sources
+        if: steps.gate.outputs.publish == 'true'
         run: |
           set -euo pipefail
 
@@ -70,6 +104,7 @@ jobs:
           done
 
       - name: Prepare Pages artifact
+        if: steps.gate.outputs.publish == 'true'
         run: |
           mkdir -p _site
           rsync -a --delete \
@@ -78,13 +113,40 @@ jobs:
             --exclude '_site' \
             ./ _site/
           touch _site/.nojekyll
+          mkdir -p _site/_release
+          printf '%s\n' "$GITHUB_SHA" > _site/_release/guides-pages-sha.txt
+
+      - name: Build Cẩm nang HTML and sitemap
+        if: steps.gate.outputs.publish == 'true' && vars.GUIDES_CMS_ENABLED == 'true'
+        id: guides
+        env:
+          GUIDES_WORKER_SECRET: ${{ secrets.GUIDES_WORKER_SECRET }}
+          GUIDES_CMS_URL: https://urmpvtwmjsdptvhuains.supabase.co/functions/v1/guides-cms
+          GUIDES_PRODUCTION_TARGET: https://www.anhminhstore.io.vn
+        run: |
+          set -euo pipefail
+          node scripts/guides/worker.mjs build "$RUNNER_TEMP/guides-job" sitemap.xml
+          node scripts/guides/pages-artifact.mjs "$RUNNER_TEMP/guides-job/artifact" _site
+          count="$(node -p "require(process.env.RUNNER_TEMP+'/guides-job/artifact.receipts.json').length")"
+          echo "receipts=$count" >> "$GITHUB_OUTPUT"
+
+      - name: Preserve Cẩm nang publication receipts
+        if: steps.guides.outputs.receipts != '' && steps.guides.outputs.receipts != '0'
+        uses: actions/upload-artifact@v4
+        with:
+          name: guides-publication-receipts
+          path: ${{ runner.temp }}/guides-job/artifact.receipts.json
+          retention-days: 1
+          if-no-files-found: error
 
       - name: Upload artifact
+        if: steps.gate.outputs.publish == 'true'
         uses: actions/upload-pages-artifact@v4
         with:
           path: ./_site
 
   deploy:
+    if: needs.build.outputs.publish == 'true'
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
@@ -94,3 +156,27 @@ jobs:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v5
+
+  verify-guides:
+    if: github.ref == 'refs/heads/main' && needs.build.outputs.receipts != '' && needs.build.outputs.receipts != '0'
+    runs-on: ubuntu-latest
+    environment: guides-publication
+    permissions:
+      contents: read
+    needs: [build, deploy]
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - name: Read Cẩm nang publication receipts
+        uses: actions/download-artifact@v4
+        with:
+          name: guides-publication-receipts
+          path: ${{ runner.temp }}/guides-job
+      - name: Verify live HTML before marking articles published
+        env:
+          GUIDES_WORKER_SECRET: ${{ secrets.GUIDES_WORKER_SECRET }}
+          GUIDES_CMS_URL: https://urmpvtwmjsdptvhuains.supabase.co/functions/v1/guides-cms
+          GUIDES_PRODUCTION_TARGET: https://www.anhminhstore.io.vn
+        run: node scripts/guides/worker.mjs confirm "$RUNNER_TEMP/guides-job"

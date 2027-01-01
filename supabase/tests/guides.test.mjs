@@ -41,7 +41,7 @@ Deno.test('AI staging → Admin approval → build evidence → public → withd
   }
   await db.exec('set role service_role');
   const call=async(op,args={})=>(await db.query('select public.am_guides_cms($1,$2) v',[op,JSON.stringify(args)])).rows[0].v;
-  await call('media-add',{id:cover,name:'fixture.webp',bytes:1024,sha:'0'.repeat(64)});
+  await call('media-add',{id:cover,kind:'ai_illustration',name:'fixture.webp',bytes:1024,sha:'0'.repeat(64)});
   const categories=await call('categories',{actor});
   assert.equal(categories.length,8);
   const category_id=categories[0].id;
@@ -83,16 +83,19 @@ Deno.test('AI staging → Admin approval → build evidence → public → withd
   assert.equal((await edge('list',{},signed)).status,403);
   pin=true;
   assert.equal((await edge('snapshot',{},signed)).status,403);
+  assert.equal((await edge('pending',{},intake)).status,403);
+  assert.deepEqual(await (await edge('pending',{},worker)).json(),{due:false});
   assert.equal((await edge('approve',{items:[]},intake)).status,403);
   assert.equal((await edge('intake',{key,items:[d]},{...intake,Origin:SITE})).status,403);
   assert.equal((await edge('upload',{name:'fake',data:btoa('not a webp')},intake)).status,422);
   const webp=Deno.readFileSync(new URL('../../assets/v3/banners/repair.webp',import.meta.url));
   const image=btoa(Array.from(webp,b=>String.fromCharCode(b)).join(''));
-  const upload=await edge('upload',{name:'demo.webp',alt:'Ảnh thử',data:image},intake);
+  assert.equal((await edge('upload',{name:'catalog.webp',kind:'catalog',data:image},intake)).status,422);
+  const upload=await edge('upload',{kind:'ai_illustration',name:'demo.webp',alt:'Ảnh thử',data:image},intake);
   assert.equal(upload.status,201);
   assert.equal(media.size,1);
   const newImage=(await upload.json()).id;
-  const reuse=await edge('upload',{name:'reused.webp',data:image},intake);
+  const reuse=await edge('upload',{kind:'ai_illustration',name:'reused.webp',data:image},intake);
   assert.equal(reuse.status,200);
   assert.equal((await reuse.json()).id,newImage);
   assert.equal(media.size,1);
@@ -115,8 +118,10 @@ Deno.test('AI staging → Admin approval → build evidence → public → withd
   assert.equal(duplic.status,200,await duplic.clone().text());
   assert.equal((await edge('publish',{id,rev,at:'2099-03-01T00:00:00+07:00'},signed)).status,200);
   assert.equal((await call('snapshot')).rows.length,0);
+  assert.deepEqual(await call('pending'),{due:false});
   assert.equal((await edge('cancel',{id,rev},signed)).status,200);
   assert.equal((await edge('publish',{id,rev},signed)).status,200);
+  assert.deepEqual(await (await edge('pending',{},worker)).json(),{due:true});
   const snapshot=await (await edge('snapshot',{},worker)).json(), stage=renderRelease(snapshot);
   const receipt=stage.receipts[0];
   assert.equal(stage.receipts.length,1);
@@ -129,6 +134,7 @@ Deno.test('AI staging → Admin approval → build evidence → public → withd
   assert.equal((await edge('confirm',{id:receipt.id},worker)).status,409);
   publicFiles=stage.files;
   assert.equal((await edge('confirm',{id:receipt.id},worker)).status,200);
+  assert.deepEqual(await call('pending'),{due:false});
   assert.equal((await call('get',{actor,id})).live_rev,1);
   const copied=await duplic.json();
   assert.equal((await edge('publish',{id:copied.id,rev:1},signed)).status,409);

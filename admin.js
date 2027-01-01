@@ -2107,7 +2107,7 @@
         if (preview) preview.close();
         panel.replaceChildren();
       };
-      import('./assets/guides/admin.mjs?v=1').then(({ mount }) => {
+      import('./assets/guides/admin.mjs?v=2').then(({ mount }) => {
         if (!signal.aborted) mount(panel, client, signal);
       }).catch(() => { if (!signal.aborted) panel.textContent = 'Không tải được Cẩm nang.'; });
     }
