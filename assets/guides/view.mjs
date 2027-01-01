@@ -1,4 +1,4 @@
-import {SITE,escapeHtml as e,articlePath,mediaPath,readingTime,dateLabel,renderMarkdown,safeLink} from './content.mjs';
+import {SITE,escapeHtml as e,articlePath,mediaPath,readingTime,dateLabel,renderMarkdown,safeLink,guideImageCaption,GUIDE_AI_IMAGE_LABEL} from './content.mjs';
 
 const logo='<img src="/assets/v3/branding/anh-minh.webp" width="56" height="56" alt="">';
 export const header='<header class="guide-site-head"><div class="guide-wrap guide-head-inner"><a class="guide-logo" href="/" aria-label="Trang chủ Anh Minh Store">'+logo+'<strong>Anh Minh Store</strong></a>'+
@@ -10,7 +10,7 @@ export function card(a){
  if(!href)return '';
  const image=mediaPath(a.cover_id);
  return '<article class="guide-card"><a href="'+href+'" class="guide-card-link">'+
-   (image?'<img src="'+image+'" alt="'+e(a.cover_alt)+'" loading="lazy" width="640" height="360">':'')+
+   (image?'<img src="'+image+'" alt="'+e(a.cover_alt)+'" loading="lazy" width="640" height="360"><small class="guide-card-image-note">'+GUIDE_AI_IMAGE_LABEL+'</small>':'')+
    '<div class="guide-card-copy"><span class="guide-kicker">'+e(a.category)+'</span><h3>'+e(a.title)+'</h3><p>'+e(a.description)+'</p>'+
    '<small><time datetime="'+e(a.published_at)+'">'+dateLabel(a.published_at)+'</time> · '+a.minutes+' phút đọc</small></div></a></article>';
 }
@@ -30,7 +30,7 @@ export function article(a,{related=[],preview=false,cover,images={}}={}){
  return '<div class="guide-wrap">'+breadcrumb(a)+'<article class="guide-story"><header class="guide-story-head"><span class="guide-kicker">'+e(a.category)+'</span><h1>'+e(a.title)+'</h1>'+
  '<p class="guide-lead">'+e(a.description)+'</p><p class="guide-byline">'+e(a.author)+' · '+dates+readingTime(a.body)+' phút đọc</p></header>'+
  (img?'<figure class="guide-cover"><img src="'+e(img)+'" alt="'+e(a.cover_alt)+'" width="1280" height="720" fetchpriority="high">'+
- (a.cover_caption?'<figcaption>'+e(a.cover_caption)+'</figcaption>':'')+'</figure>':'')+
+ guideImageCaption(a.cover_caption)+'</figure>':'')+
  (toc.length?'<nav class="guide-toc" aria-label="Mục lục"><strong>Mục lục</strong><ol>'+
    toc.map(t=>'<li class="guide-level-'+t.level+'">'+pathLink(t.label,'#'+t.id)+'</li>').join('')+'</ol></nav>':'')+
  '<div class="guide-prose">'+html+'</div>'+
