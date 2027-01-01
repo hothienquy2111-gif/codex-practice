@@ -87,6 +87,8 @@ export const generateIsolatedReleaseCandidate = async (args) => {
     const supportFiles = new Set([
       'sitemap.xml', 'sitemap-static.xml', 'index.html', 'lien-he.html', 'tivi-cu-da-nang.html', 'sua-tivi.html',
       'other-products.html', 'san-pham-gia-dinh.html',
+      'cam-nang/index.html', 'cam-nang/index.json', 'cam-nang/search.json',
+      'assets/guides/guides.css', 'assets/guides/store.mjs', 'assets/guides/view.mjs', 'assets/guides/content.mjs',
       'styles.css', 'product-static.css', 'product-detail.js', 'product-static.js',
       'assets/v3/storefront.css', 'assets/v3/review.css', 'assets/v3/interactions.js',
       'assets/v3/product-card.js', 'assets/v3/branding/anh-minh.webp',
