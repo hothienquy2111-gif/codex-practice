@@ -6,6 +6,8 @@ import path from 'node:path';
 import {renderRelease,appendSitemap} from './build.mjs';
 import {overlay} from './pages-artifact.mjs';
 import {prepare} from './intake.mjs';
+import {article,card} from '../../assets/guides/view.mjs';
+import {GUIDE_AI_IMAGE_LABEL,renderMarkdown} from '../../assets/guides/content.mjs';
 const cover='22222222-2222-4222-8222-222222222222';
 const category='44444444-4444-4444-8444-444444444444';
 const job='eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee';
@@ -55,4 +57,25 @@ test('AI proposal fills safe slug and resolves attachments, does not return publ
  assert.equal(result.cover_id,cover);
  assert(!('state' in result));
  assert.throws(()=>prepare({...row(1).doc,sources:[]}),/source/);
+});
+
+test('AI illustration attribution survives static build and admin preview, without article AI badge',()=>{
+ const base=row(1);
+ base.doc.body+='\n\n![Minh họa](/cam-nang/media/'+cover+'.webp "<ảnh & chú thích>")';
+ base.doc.cover_caption='Màn hình minh họa';
+ const output=renderRelease({rows:[base],retired:[]});
+ const html=output.files.get('cam-nang/tivi-thu-1/index.html');
+ const count=(str)=>str.split(GUIDE_AI_IMAGE_LABEL).length-1;
+ assert.equal(count(html),2);
+ assert.match(html,/Màn hình minh họa/);
+ assert.match(html,/&lt;ảnh &amp; chú thích&gt;/);
+ assert(!html.includes('Bài viết được biên soạn với sự hỗ trợ của AI'));
+ assert.equal(count(output.files.get('cam-nang/index.html')),2); // featured and latest card
+ const preview=article({...base.doc,category:base.category},{preview:true,cover:'blob:cover',images:{[cover]:'blob:body'}});
+ assert.equal(count(preview),2);
+ assert.match(preview,/src="blob:body"/);
+ assert.equal(count(renderMarkdown('![Ảnh](/cam-nang/media/'+cover+'.webp)').html),1);
+ assert.equal(count(renderMarkdown('![Ảnh](/cam-nang/media/'+cover+'.webp "'+GUIDE_AI_IMAGE_LABEL+'")').html),1);
+ assert.equal(count(card({slug:'bai-khong-anh',title:'Không ảnh',description:'',category:'Khác',published_at:base.published_at,minutes:1})),0);
+ assert.equal(count(article({title:'Không ảnh',description:'',author:'Anh Minh Store',body:'Nội dung kiến thức'},{preview:true,cover:''})),0);
 });
