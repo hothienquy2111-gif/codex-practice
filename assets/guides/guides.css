@@ -35,6 +35,8 @@
 .guide-story img { display:block; max-width:100%; width:100%; height:auto; border-radius:6px; }
 .guide-cover img { aspect-ratio:16/9; object-fit:cover; }
 .guide-story figcaption { margin-top:4px; }
+.guide-ai-image-note { display:block; color:#586169; font-size:12px; }
+.guide-card small.guide-card-image-note { display:block; padding:4px 12px 0; color:#586169; font-size:11px; line-height:1.4; }
 .guide-toc,.guide-note,.guide-prose blockquote { border-inline-start:3px solid #267156; background:#edf3f0; padding:12px 16px; margin:16px 0; }
 .guide-level-3 { margin-inline-start:1em; }
 .guide-level-4 { margin-inline-start:2em; }
