@@ -1,13 +1,13 @@
 {
-  "discovered": 119,
-  "eligible": 119,
-  "generated": 119,
+  "discovered": 152,
+  "eligible": 152,
+  "generated": 152,
   "continuity": {
-    "previousCount": 107,
-    "currentCount": 119,
-    "retainedCount": 107,
+    "previousCount": 119,
+    "currentCount": 152,
+    "retainedCount": 119,
     "removedCount": 0,
-    "addedCount": 12,
+    "addedCount": 33,
     "retentionRatio": 1,
     "removalRatio": 0,
     "countDropRatio": 0,
@@ -3039,6 +3039,114 @@
       "ownerApprovalRequired": false
     },
     {
+      "productId": "hisense-hr05db-45-lit",
+      "severity": "INFO",
+      "errorCode": "STOCK_NOT_INFERRED_FROM_ACTIVE",
+      "source": "public products REST via publishable/anon access",
+      "evidence": {
+        "isActive": true,
+        "stockStatus": ""
+      },
+      "suggestedAction": "Giữ availability trống khi chưa có nguồn tồn kho đã xác minh.",
+      "ownerApprovalRequired": false
+    },
+    {
+      "productId": "hisense-hr09db-94-lit",
+      "severity": "INFO",
+      "errorCode": "STOCK_NOT_INFERRED_FROM_ACTIVE",
+      "source": "public products REST via publishable/anon access",
+      "evidence": {
+        "isActive": true,
+        "stockStatus": ""
+      },
+      "suggestedAction": "Giữ availability trống khi chưa có nguồn tồn kho đã xác minh.",
+      "ownerApprovalRequired": false
+    },
+    {
+      "productId": "hisense-rq559n4ebu-427-lit",
+      "severity": "INFO",
+      "errorCode": "STOCK_NOT_INFERRED_FROM_ACTIVE",
+      "source": "public products REST via publishable/anon access",
+      "evidence": {
+        "isActive": true,
+        "stockStatus": ""
+      },
+      "suggestedAction": "Giữ availability trống khi chưa có nguồn tồn kho đã xác minh.",
+      "ownerApprovalRequired": false
+    },
+    {
+      "productId": "hisense-rs708n4ebn-544-lit",
+      "severity": "INFO",
+      "errorCode": "STOCK_NOT_INFERRED_FROM_ACTIVE",
+      "source": "public products REST via publishable/anon access",
+      "evidence": {
+        "isActive": true,
+        "stockStatus": ""
+      },
+      "suggestedAction": "Giữ availability trống khi chưa có nguồn tồn kho đã xác minh.",
+      "ownerApprovalRequired": false
+    },
+    {
+      "productId": "hisense-rs708n4ebnd-550-lit",
+      "severity": "INFO",
+      "errorCode": "STOCK_NOT_INFERRED_FROM_ACTIVE",
+      "source": "public products REST via publishable/anon access",
+      "evidence": {
+        "isActive": true,
+        "stockStatus": ""
+      },
+      "suggestedAction": "Giữ availability trống khi chưa có nguồn tồn kho đã xác minh.",
+      "ownerApprovalRequired": false
+    },
+    {
+      "productId": "hisense-rt256n4ebn-205-lit",
+      "severity": "INFO",
+      "errorCode": "STOCK_NOT_INFERRED_FROM_ACTIVE",
+      "source": "public products REST via publishable/anon access",
+      "evidence": {
+        "isActive": true,
+        "stockStatus": ""
+      },
+      "suggestedAction": "Giữ availability trống khi chưa có nguồn tồn kho đã xác minh.",
+      "ownerApprovalRequired": false
+    },
+    {
+      "productId": "hisense-rt328n4ebnd-249-lit",
+      "severity": "INFO",
+      "errorCode": "STOCK_NOT_INFERRED_FROM_ACTIVE",
+      "source": "public products REST via publishable/anon access",
+      "evidence": {
+        "isActive": true,
+        "stockStatus": ""
+      },
+      "suggestedAction": "Giữ availability trống khi chưa có nguồn tồn kho đã xác minh.",
+      "ownerApprovalRequired": false
+    },
+    {
+      "productId": "hisense-rt469n4ebnd-324-lit",
+      "severity": "INFO",
+      "errorCode": "STOCK_NOT_INFERRED_FROM_ACTIVE",
+      "source": "public products REST via publishable/anon access",
+      "evidence": {
+        "isActive": true,
+        "stockStatus": ""
+      },
+      "suggestedAction": "Giữ availability trống khi chưa có nguồn tồn kho đã xác minh.",
+      "ownerApprovalRequired": false
+    },
+    {
+      "productId": "hisense-rt469n4ebu-324-lit",
+      "severity": "INFO",
+      "errorCode": "STOCK_NOT_INFERRED_FROM_ACTIVE",
+      "source": "public products REST via publishable/anon access",
+      "evidence": {
+        "isActive": true,
+        "stockStatus": ""
+      },
+      "suggestedAction": "Giữ availability trống khi chưa có nguồn tồn kho đã xác minh.",
+      "ownerApprovalRequired": false
+    },
+    {
       "productId": "lg-43lb6550psa-43-inch",
       "severity": "INFO",
       "errorCode": "STOCK_NOT_INFERRED_FROM_ACTIVE",
@@ -3280,6 +3388,150 @@
     },
     {
       "productId": "lg-85nu805bpsb-85-inch",
+      "severity": "INFO",
+      "errorCode": "STOCK_NOT_INFERRED_FROM_ACTIVE",
+      "source": "public products REST via publishable/anon access",
+      "evidence": {
+        "isActive": true,
+        "stockStatus": ""
+      },
+      "suggestedAction": "Giữ availability trống khi chưa có nguồn tồn kho đã xác minh.",
+      "ownerApprovalRequired": false
+    },
+    {
+      "productId": "lg-b33bg-335-lit",
+      "severity": "INFO",
+      "errorCode": "STOCK_NOT_INFERRED_FROM_ACTIVE",
+      "source": "public products REST via publishable/anon access",
+      "evidence": {
+        "isActive": true,
+        "stockStatus": ""
+      },
+      "suggestedAction": "Giữ availability trống khi chưa có nguồn tồn kho đã xác minh.",
+      "ownerApprovalRequired": false
+    },
+    {
+      "productId": "lg-b33bga-340-lit",
+      "severity": "INFO",
+      "errorCode": "STOCK_NOT_INFERRED_FROM_ACTIVE",
+      "source": "public products REST via publishable/anon access",
+      "evidence": {
+        "isActive": true,
+        "stockStatus": ""
+      },
+      "suggestedAction": "Giữ availability trống khi chưa có nguồn tồn kho đã xác minh.",
+      "ownerApprovalRequired": false
+    },
+    {
+      "productId": "lg-f40bg-400-lit",
+      "severity": "INFO",
+      "errorCode": "STOCK_NOT_INFERRED_FROM_ACTIVE",
+      "source": "public products REST via publishable/anon access",
+      "evidence": {
+        "isActive": true,
+        "stockStatus": ""
+      },
+      "suggestedAction": "Giữ availability trống khi chưa có nguồn tồn kho đã xác minh.",
+      "ownerApprovalRequired": false
+    },
+    {
+      "productId": "lg-f50bg-502-lit",
+      "severity": "INFO",
+      "errorCode": "STOCK_NOT_INFERRED_FROM_ACTIVE",
+      "source": "public products REST via publishable/anon access",
+      "evidence": {
+        "isActive": true,
+        "stockStatus": ""
+      },
+      "suggestedAction": "Giữ availability trống khi chưa có nguồn tồn kho đã xác minh.",
+      "ownerApprovalRequired": false
+    },
+    {
+      "productId": "lg-fv1410s4m1-10-kg",
+      "severity": "INFO",
+      "errorCode": "STOCK_NOT_INFERRED_FROM_ACTIVE",
+      "source": "public products REST via publishable/anon access",
+      "evidence": {
+        "isActive": true,
+        "stockStatus": ""
+      },
+      "suggestedAction": "Giữ availability trống khi chưa có nguồn tồn kho đã xác minh.",
+      "ownerApprovalRequired": false
+    },
+    {
+      "productId": "lg-fx1410n5g-10-kg",
+      "severity": "INFO",
+      "errorCode": "STOCK_NOT_INFERRED_FROM_ACTIVE",
+      "source": "public products REST via publishable/anon access",
+      "evidence": {
+        "isActive": true,
+        "stockStatus": ""
+      },
+      "suggestedAction": "Giữ availability trống khi chưa có nguồn tồn kho đã xác minh.",
+      "ownerApprovalRequired": false
+    },
+    {
+      "productId": "lg-fx1412n5g-12-kg",
+      "severity": "INFO",
+      "errorCode": "STOCK_NOT_INFERRED_FROM_ACTIVE",
+      "source": "public products REST via publishable/anon access",
+      "evidence": {
+        "isActive": true,
+        "stockStatus": ""
+      },
+      "suggestedAction": "Giữ availability trống khi chưa có nguồn tồn kho đã xác minh.",
+      "ownerApprovalRequired": false
+    },
+    {
+      "productId": "lg-ltd37blm-374-lit",
+      "severity": "INFO",
+      "errorCode": "STOCK_NOT_INFERRED_FROM_ACTIVE",
+      "source": "public products REST via publishable/anon access",
+      "evidence": {
+        "isActive": true,
+        "stockStatus": ""
+      },
+      "suggestedAction": "Giữ availability trống khi chưa có nguồn tồn kho đã xác minh.",
+      "ownerApprovalRequired": false
+    },
+    {
+      "productId": "lg-t21bg-217-lit",
+      "severity": "INFO",
+      "errorCode": "STOCK_NOT_INFERRED_FROM_ACTIVE",
+      "source": "public products REST via publishable/anon access",
+      "evidence": {
+        "isActive": true,
+        "stockStatus": ""
+      },
+      "suggestedAction": "Giữ availability trống khi chưa có nguồn tồn kho đã xác minh.",
+      "ownerApprovalRequired": false
+    },
+    {
+      "productId": "lg-t26bg-266-lit",
+      "severity": "INFO",
+      "errorCode": "STOCK_NOT_INFERRED_FROM_ACTIVE",
+      "source": "public products REST via publishable/anon access",
+      "evidence": {
+        "isActive": true,
+        "stockStatus": ""
+      },
+      "suggestedAction": "Giữ availability trống khi chưa có nguồn tồn kho đã xác minh.",
+      "ownerApprovalRequired": false
+    },
+    {
+      "productId": "lg-tx2312dt3o-12-kg",
+      "severity": "INFO",
+      "errorCode": "STOCK_NOT_INFERRED_FROM_ACTIVE",
+      "source": "public products REST via publishable/anon access",
+      "evidence": {
+        "isActive": true,
+        "stockStatus": ""
+      },
+      "suggestedAction": "Giữ availability trống khi chưa có nguồn tồn kho đã xác minh.",
+      "ownerApprovalRequired": false
+    },
+    {
+      "productId": "lg-tx2516dt3o-16-kg",
       "severity": "INFO",
       "errorCode": "STOCK_NOT_INFERRED_FROM_ACTIVE",
       "source": "public products REST via publishable/anon access",
@@ -3616,6 +3868,54 @@
     },
     {
       "productId": "samsung-ua85bu8000-85-inch",
+      "severity": "INFO",
+      "errorCode": "STOCK_NOT_INFERRED_FROM_ACTIVE",
+      "source": "public products REST via publishable/anon access",
+      "evidence": {
+        "isActive": true,
+        "stockStatus": ""
+      },
+      "suggestedAction": "Giữ availability trống khi chưa có nguồn tồn kho đã xác minh.",
+      "ownerApprovalRequired": false
+    },
+    {
+      "productId": "sharp-sj-x198v-dg-181-lit",
+      "severity": "INFO",
+      "errorCode": "STOCK_NOT_INFERRED_FROM_ACTIVE",
+      "source": "public products REST via publishable/anon access",
+      "evidence": {
+        "isActive": true,
+        "stockStatus": ""
+      },
+      "suggestedAction": "Giữ availability trống khi chưa có nguồn tồn kho đã xác minh.",
+      "ownerApprovalRequired": false
+    },
+    {
+      "productId": "sharp-sj-x198v-sl-181-lit",
+      "severity": "INFO",
+      "errorCode": "STOCK_NOT_INFERRED_FROM_ACTIVE",
+      "source": "public products REST via publishable/anon access",
+      "evidence": {
+        "isActive": true,
+        "stockStatus": ""
+      },
+      "suggestedAction": "Giữ availability trống khi chưa có nguồn tồn kho đã xác minh.",
+      "ownerApprovalRequired": false
+    },
+    {
+      "productId": "sharp-sj-x215v-dg-197-lit",
+      "severity": "INFO",
+      "errorCode": "STOCK_NOT_INFERRED_FROM_ACTIVE",
+      "source": "public products REST via publishable/anon access",
+      "evidence": {
+        "isActive": true,
+        "stockStatus": ""
+      },
+      "suggestedAction": "Giữ availability trống khi chưa có nguồn tồn kho đã xác minh.",
+      "ownerApprovalRequired": false
+    },
+    {
+      "productId": "sharp-sj-x215v-sl-197-lit",
       "severity": "INFO",
       "errorCode": "STOCK_NOT_INFERRED_FROM_ACTIVE",
       "source": "public products REST via publishable/anon access",
@@ -4096,6 +4396,102 @@
     },
     {
       "productId": "toshiba-75c350lp-75-inch",
+      "severity": "INFO",
+      "errorCode": "STOCK_NOT_INFERRED_FROM_ACTIVE",
+      "source": "public products REST via publishable/anon access",
+      "evidence": {
+        "isActive": true,
+        "stockStatus": ""
+      },
+      "suggestedAction": "Giữ availability trống khi chưa có nguồn tồn kho đã xác minh.",
+      "ownerApprovalRequired": false
+    },
+    {
+      "productId": "toshiba-aw-dm1100jvmk-10-kg",
+      "severity": "INFO",
+      "errorCode": "STOCK_NOT_INFERRED_FROM_ACTIVE",
+      "source": "public products REST via publishable/anon access",
+      "evidence": {
+        "isActive": true,
+        "stockStatus": ""
+      },
+      "suggestedAction": "Giữ availability trống khi chưa có nguồn tồn kho đã xác minh.",
+      "ownerApprovalRequired": false
+    },
+    {
+      "productId": "toshiba-aw-dm1400lvmk-13-kg",
+      "severity": "INFO",
+      "errorCode": "STOCK_NOT_INFERRED_FROM_ACTIVE",
+      "source": "public products REST via publishable/anon access",
+      "evidence": {
+        "isActive": true,
+        "stockStatus": ""
+      },
+      "suggestedAction": "Giữ availability trống khi chưa có nguồn tồn kho đã xác minh.",
+      "ownerApprovalRequired": false
+    },
+    {
+      "productId": "toshiba-aw-dun1800mvsg-17-kg",
+      "severity": "INFO",
+      "errorCode": "STOCK_NOT_INFERRED_FROM_ACTIVE",
+      "source": "public products REST via publishable/anon access",
+      "evidence": {
+        "isActive": true,
+        "stockStatus": ""
+      },
+      "suggestedAction": "Giữ availability trống khi chưa có nguồn tồn kho đã xác minh.",
+      "ownerApprovalRequired": false
+    },
+    {
+      "productId": "toshiba-aw-m1000fvmk-9-kg",
+      "severity": "INFO",
+      "errorCode": "STOCK_NOT_INFERRED_FROM_ACTIVE",
+      "source": "public products REST via publishable/anon access",
+      "evidence": {
+        "isActive": true,
+        "stockStatus": ""
+      },
+      "suggestedAction": "Giữ availability trống khi chưa có nguồn tồn kho đã xác minh.",
+      "ownerApprovalRequired": false
+    },
+    {
+      "productId": "toshiba-aw-m1100jvmk-10-kg",
+      "severity": "INFO",
+      "errorCode": "STOCK_NOT_INFERRED_FROM_ACTIVE",
+      "source": "public products REST via publishable/anon access",
+      "evidence": {
+        "isActive": true,
+        "stockStatus": ""
+      },
+      "suggestedAction": "Giữ availability trống khi chưa có nguồn tồn kho đã xác minh.",
+      "ownerApprovalRequired": false
+    },
+    {
+      "productId": "toshiba-gr-rt234we-pmv52-180-lit",
+      "severity": "INFO",
+      "errorCode": "STOCK_NOT_INFERRED_FROM_ACTIVE",
+      "source": "public products REST via publishable/anon access",
+      "evidence": {
+        "isActive": true,
+        "stockStatus": ""
+      },
+      "suggestedAction": "Giữ availability trống khi chưa có nguồn tồn kho đã xác minh.",
+      "ownerApprovalRequired": false
+    },
+    {
+      "productId": "toshiba-gr-rt252we-pmv52-194-lit",
+      "severity": "INFO",
+      "errorCode": "STOCK_NOT_INFERRED_FROM_ACTIVE",
+      "source": "public products REST via publishable/anon access",
+      "evidence": {
+        "isActive": true,
+        "stockStatus": ""
+      },
+      "suggestedAction": "Giữ availability trống khi chưa có nguồn tồn kho đã xác minh.",
+      "ownerApprovalRequired": false
+    },
+    {
+      "productId": "toshiba-gr-rt303we-pmv52-233-lit",
       "severity": "INFO",
       "errorCode": "STOCK_NOT_INFERRED_FROM_ACTIVE",
       "source": "public products REST via publishable/anon access",
